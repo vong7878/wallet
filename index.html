@@ -571,6 +571,69 @@
     </div>
   </div>
 
+  <!-- 4. Modal ບັນຊີເງິນຈິງ (Real Account Funding, KYC & Settlement) -->
+  <div class="modal-backdrop" id="real-account-modal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size: 1.05rem;">💵 ຈັດການບັນຊີເງິນຈິງ (Real Account)</h3>
+        <button class="btn" id="btn-close-real-modal">ປິດ</button>
+      </div>
+
+      <div class="info-box">
+        <div class="info-row">
+          <span>ໂໝດບັນຊີປັດຈຸບັນ:</span>
+          <strong id="real-mode-badge" class="warn">DEMO (ເງິນຈຳລອງ)</strong>
+        </div>
+        <div class="info-row">
+          <span>ສະຖານະຢືນຢັນຕົວຕົນ (KYC):</span>
+          <strong id="real-kyc-status" class="warn">ຍັງບໍ່ໄດ້ຢືນຢັນ (Unverified)</strong>
+        </div>
+        <div class="info-row" style="margin-bottom:0;">
+          <span>ຍອດເງິນຈິງ (Real USD):</span>
+          <strong id="real-bal-display" class="up">$0.00</strong>
+        </div>
+      </div>
+
+      <div class="tabs-2">
+        <button class="btn btn-green" id="btn-activate-real-mode">ເປີດໃຊ້ບັນຊີເງິນຈິງ (REAL)</button>
+        <button class="btn" id="btn-activate-demo-mode">ກັບໄປບັນຊີທົດລອງ (DEMO)</button>
+      </div>
+
+      <div class="form-group">
+        <label><span>ຊື່-ນາມສະກຸນ ຕາມບັດ/ບັນຊີ (KYC Full Name)</span></label>
+        <input type="text" id="real-kyc-name" placeholder="ປ້ອນຊື່-ນາມສະກຸນ ເພື່ອຢືນຢັນຕົວຕົນ" />
+      </div>
+      <div class="form-group">
+        <label><span>ເລກບັດປະຈຳຕົວ / Passport / ID</span></label>
+        <input type="text" id="real-kyc-id" placeholder="ປ້ອນເລກເອກະສານຢືນຢັນຕົວຕົນ" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" id="btn-submit-kyc">✅ ຢືນຢັນ KYC ບັນຊີເງິນຈິງ</button>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 10px;">
+        <h4 style="font-size: 0.92rem; margin-bottom: 8px;">ຝາກເງິນຈິງ (Real Deposit — Bank / Crypto / Backend)</h4>
+        <div class="form-group">
+          <label><span>ຊ່ອງທາງຝາກເງິນຈິງ</span></label>
+          <select id="real-dep-channel">
+            <option value="Bank Transfer (BCEL / LDB / VCB / KBANK)">ໂອນຜ່ານທະນາຄານ (Bank Transfer)</option>
+            <option value="Crypto On-Chain (USDT / BTC / ETH)">ໂອນຄຣິບໂຕ On-Chain (USDT / BTC / ETH)</option>
+            <option value="Live Payment Gateway / Backend API">ເຊື່ອມຕໍ່ Backend / Payment API ຈິງ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><span>ເລກອ້າງອີງ / Hash / Slip Ref</span></label>
+          <input type="text" id="real-dep-ref" placeholder="ເຊັ່ນ: TX-REAL-889911 ຫຼື 0x..." />
+        </div>
+        <div class="form-group">
+          <label><span>ຈຳນວນເງິນຈິງ (USD)</span></label>
+          <input type="number" id="real-dep-usd" step="0.01" min="1" placeholder="100.00" />
+        </div>
+        <button class="btn btn-green" style="width:100%;" id="btn-submit-real-deposit">📥 ຢືນຢັນຝາກເງິນຈິງ (REAL)</button>
+      </div>
+
+      <div class="msg" id="real-modal-msg"></div>
+    </div>
+  </div>
+
   <!-- Header -->
   <header>
     <div class="brand-pair">
@@ -650,6 +713,7 @@
         </div>
         <small id="badge-uid">UID: -</small>
       </div>
+      <button class="btn" id="btn-switch-account-mode" style="border-color: var(--green); color: #6ee7b7;">💼 ບັນຊີ: DEMO</button>
       <button class="btn" id="btn-open-security">🛡 ຕັ້ງຄ່າ 2FA</button>
       <button class="btn btn-primary" id="btn-open-auth">ລັອກອິນ / ສະໝັກ</button>
       <button class="btn" id="btn-logout">ລັອກເອົາ</button>
@@ -2788,7 +2852,7 @@
       futSide = 'short';
       document.getElementById('fut-side-short').classList.add('active');
       document.getElementById('fut-side-long').classList.remove('active');
-      const lev = document.getElementById('fut-leverage').value;
+  const lev = document.getElementById('fut-leverage').value;
       document.getElementById('btn-open-future').className = 'btn btn-red';
       document.getElementById('btn-open-future').style.width = '100%';
       document.getElementById('btn-open-future').textContent = `ເປີດອໍເດີ Futures Short (${lev}x)`;
@@ -3179,6 +3243,287 @@
     });
 
     document.getElementById('btn-bank-submit')?.addEventListener('click', handleBankTransfer);
+
+    // --- 12. ລະບົບບັນຊີເງິນຈິງ (REAL) ແຍກຈາກບັນຊີທົດລອງ (DEMO) ---
+    let activeAccountType = localStorage.getItem('vongtrade_active_account_type') || 'demo'; // 'demo' | 'real'
+
+    function ensureRealWalletFields(user) {
+      if (!user) return;
+      if (!user.realBalances) {
+        user.realBalances = { USD: 0, BTC: 0, ETH: 0, SOL: 0 };
+      } else {
+        user.realBalances.USD = Number(user.realBalances.USD || 0);
+      }
+      if (!user.realAvgEntry) {
+        user.realAvgEntry = {};
+      }
+      CMC_TOP_60.forEach(c => {
+        if (user.realBalances[c.sym] === undefined) user.realBalances[c.sym] = 0;
+        else user.realBalances[c.sym] = Number(user.realBalances[c.sym] || 0);
+        if (!user.realAvgEntry[c.sym]) user.realAvgEntry[c.sym] = c.base;
+      });
+      if (!Array.isArray(user.realHistory)) user.realHistory = [];
+      if (!user.kyc) user.kyc = { verified: false, fullName: '', docId: '', verifiedAt: null };
+    }
+
+    function getActiveBalances(user) {
+      ensureAccountFields(user);
+      ensureRealWalletFields(user);
+      return activeAccountType === 'real' ? user.realBalances : user.balances;
+    }
+
+    function getActiveAvgEntry(user) {
+      ensureAccountFields(user);
+      ensureRealWalletFields(user);
+      return activeAccountType === 'real' ? user.realAvgEntry : user.avgEntry;
+    }
+
+    function getActiveHistory(user) {
+      ensureAccountFields(user);
+      ensureRealWalletFields(user);
+      return activeAccountType === 'real' ? user.realHistory : user.history;
+    }
+
+    function setActiveAccountType(type) {
+      activeAccountType = type === 'real' ? 'real' : 'demo';
+      localStorage.setItem('vongtrade_active_account_type', activeAccountType);
+      const swBtn = document.getElementById('btn-switch-account-mode');
+      if (swBtn) {
+        if (activeAccountType === 'real') {
+          swBtn.textContent = '💵 ບັນຊີ: REAL (ເງິນຈິງ)';
+          swBtn.style.borderColor = 'var(--green)';
+          swBtn.style.color = '#6ee7b7';
+        } else {
+          swBtn.textContent = '💼 ບັນຊີ: DEMO';
+          swBtn.style.borderColor = 'var(--accent)';
+          swBtn.style.color = '#93c5fd';
+        }
+      }
+      renderRealModalUI();
+      renderAllUI();
+    }
+
+    function renderRealModalUI() {
+      const badge = document.getElementById('real-mode-badge');
+      const kycEl = document.getElementById('real-kyc-status');
+      const balEl = document.getElementById('real-bal-display');
+      if (!badge || !kycEl || !balEl) return;
+
+      badge.textContent = activeAccountType === 'real' ? 'REAL (ເປີດໃຊ້ບັນຊີເງິນຈິງ)' : 'DEMO (ກຳລັງໃຊ້ເງິນຈຳລອງ)';
+      badge.className = activeAccountType === 'real' ? 'up' : 'warn';
+
+      const user = getCurrentUser();
+      if (!user) {
+        kycEl.textContent = 'ກະລຸນາລັອກອິນ';
+        kycEl.className = 'warn';
+        balEl.textContent = '$0.00';
+        return;
+      }
+      ensureRealWalletFields(user);
+      if (user.kyc && user.kyc.verified) {
+        kycEl.textContent = `ຢືນຢັນແລ້ວ (${user.kyc.fullName})`;
+        kycEl.className = 'up';
+      } else {
+        kycEl.textContent = 'ຍັງບໍ່ໄດ້ຢືນຢັນ (Unverified)';
+        kycEl.className = 'warn';
+      }
+      balEl.textContent = formatUSD(user.realBalances.USD || 0);
+    }
+
+    async function recordRealDepositInCloud(user, rec) {
+      if (!window.vongCloud || !window.vongCloud.db) return;
+      try {
+        const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        await setDoc(doc(window.vongCloud.db, "vongtrade_real_deposits", rec.refId), {
+          ...rec,
+          userUid: user.uid,
+          userEmail: user.email,
+          createdAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    document.getElementById('btn-switch-account-mode')?.addEventListener('click', () => {
+      renderRealModalUI();
+      document.getElementById('real-modal-msg').textContent = '';
+      document.getElementById('real-account-modal').classList.add('open');
+    });
+
+    document.getElementById('btn-close-real-modal')?.addEventListener('click', () => {
+      document.getElementById('real-account-modal').classList.remove('open');
+    });
+
+    document.getElementById('btn-activate-real-mode')?.addEventListener('click', () => {
+      const msg = document.getElementById('real-modal-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      setActiveAccountType('real');
+      msg.style.color = 'var(--green)';
+      msg.textContent = 'ປ່ຽນໄປໃຊ້ບັນຊີເງິນຈິງ (REAL) ແລ້ວ — ຍອດເງິນ ແລະ ປະຫວັດຖືກແຍກຈາກ DEMO';
+    });
+
+    document.getElementById('btn-activate-demo-mode')?.addEventListener('click', () => {
+      setActiveAccountType('demo');
+      const msg = document.getElementById('real-modal-msg');
+      msg.style.color = 'var(--accent)';
+      msg.textContent = 'ປ່ຽນກັບໄປໃຊ້ບັນຊີທົດລອງ (DEMO) ແລ້ວ';
+    });
+
+    document.getElementById('btn-submit-kyc')?.addEventListener('click', () => {
+      const msg = document.getElementById('real-modal-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureRealWalletFields(user);
+      const fullName = document.getElementById('real-kyc-name').value.trim();
+      const docId = document.getElementById('real-kyc-id').value.trim();
+      if (!fullName || docId.length < 4) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນຊື່-ນາມສະກຸນ ແລະ ເລກເອກະສານ KYC ໃຫ້ຖືກຕ້ອງ';
+        return;
+      }
+      user.kyc = {
+        verified: true,
+        fullName,
+        docId,
+        verifiedAt: new Date().toLocaleString('lo-LA')
+      };
+      getActiveHistory(user).unshift({
+        time: new Date().toLocaleTimeString('lo-LA'),
+        type: 'KYC VERIFIED',
+        asset: 'REAL',
+        amount: '-',
+        detail: `${fullName} (${docId})`,
+        statusOrPnl: 'Verified'
+      });
+      saveStore();
+      renderRealModalUI();
+      renderAllUI();
+      msg.style.color = 'var(--green)';
+      msg.textContent = 'ຢືນຢັນ KYC ສຳເລັດ! ພ້ອມໃຊ້ບັນຊີເງິນຈິງ';
+    });
+
+    document.getElementById('btn-submit-real-deposit')?.addEventListener('click', () => {
+      const msg = document.getElementById('real-modal-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureRealWalletFields(user);
+      const channel = document.getElementById('real-dep-channel').value;
+      const refInput = document.getElementById('real-dep-ref').value.trim();
+      const usdAmt = parseFloat(document.getElementById('real-dep-usd').value);
+
+      if (!usdAmt || usdAmt <= 0) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນຈຳນວນເງິນຈິງ (USD) ໃຫ້ຖືກຕ້ອງ';
+        return;
+      }
+
+      const refId = refInput || ('REAL-' + Date.now().toString(36).toUpperCase());
+      runWith2FAGuard(`ຢືນຢັນຝາກເງິນຈິງ ${formatUSD(usdAmt)} ຜ່ານ ${channel} (${refId})`, () => {
+        user.realBalances.USD = (user.realBalances.USD || 0) + usdAmt;
+        user.realHistory.unshift({
+          time: new Date().toLocaleTimeString('lo-LA'),
+          type: 'REAL DEPOSIT',
+          asset: 'USD',
+          amount: formatUSD(usdAmt),
+          detail: `${channel} • Ref: ${refId}`,
+          statusOrPnl: 'Confirmed'
+        });
+        if (user.realHistory.length > 60) user.realHistory.pop();
+        document.getElementById('real-dep-usd').value = '';
+        document.getElementById('real-dep-ref').value = '';
+        saveStore();
+        renderRealModalUI();
+        renderAllUI();
+        recordRealDepositInCloud(user, { refId, channel, usdAmount: usdAmt });
+        msg.style.color = 'var(--green)';
+        msg.textContent = `ຝາກເງິນຈິງ ${formatUSD(usdAmt)} (${refId}) ສຳເລັດ!`;
+      });
+    });
+
+    // ຜູກການອ່ານ/ຂຽນ ຍອດເງິນ ແລະ ປະຫວັດ ຂອງເທຣດ/ຝາກ/ຖອນ/ໂອນ ໃຫ້ອີງຕາມ activeAccountType (DEMO / REAL)
+    const _origExecuteTrade = executeTrade;
+    executeTrade = function() {
+      const user = getCurrentUser();
+      if (!user) return _origExecuteTrade();
+      const actBal = getActiveBalances(user);
+      const actAvg = getActiveAvgEntry(user);
+      const actHist = getActiveHistory(user);
+      const origBal = user.balances, origAvg = user.avgEntry, origHist = user.history;
+      user.balances = actBal; user.avgEntry = actAvg; user.history = actHist;
+      try {
+        _origExecuteTrade();
+      } finally {
+        user.balances = origBal; user.avgEntry = origAvg; user.history = origHist;
+      }
+    };
+
+    const _origHandleDepositWithdraw = handleDepositWithdraw;
+    handleDepositWithdraw = function() {
+      const user = getCurrentUser();
+      if (!user) return _origHandleDepositWithdraw();
+      const actBal = getActiveBalances(user);
+      const actHist = getActiveHistory(user);
+      const origBal = user.balances, origHist = user.history;
+      user.balances = actBal; user.history = actHist;
+      try {
+        _origHandleDepositWithdraw();
+      } finally {
+        user.balances = origBal; user.history = origHist;
+      }
+    };
+
+    const _origHandleExternalTransfer = handleExternalTransfer;
+    handleExternalTransfer = function() {
+      const user = getCurrentUser();
+      if (!user) return _origHandleExternalTransfer();
+      const actBal = getActiveBalances(user);
+      const actHist = getActiveHistory(user);
+      const origBal = user.balances, origHist = user.history;
+      user.balances = actBal; user.history = actHist;
+      try {
+        _origHandleExternalTransfer();
+      } finally {
+        user.balances = origBal; user.history = origHist;
+      }
+    };
+
+    const _origHandleBankTransfer = handleBankTransfer;
+    handleBankTransfer = function() {
+      const user = getCurrentUser();
+      if (!user) return _origHandleBankTransfer();
+      const actBal = getActiveBalances(user);
+      const actHist = getActiveHistory(user);
+      const origBal = user.balances, origHist = user.history;
+      user.balances = actBal; user.history = actHist;
+      try {
+        _origHandleBankTransfer();
+      } finally {
+        user.balances = origBal; user.history = origHist;
+      }
+    };
+
+    const _origRenderAllUINow = _renderAllUINow;
+    _renderAllUINow = function() {
+      const user = getCurrentUser();
+      if (!user) return _origRenderAllUINow();
+      const actBal = getActiveBalances(user);
+      const actAvg = getActiveAvgEntry(user);
+      const actHist = getActiveHistory(user);
+      const origBal = user.balances, origAvg = user.avgEntry, origHist = user.history;
+      user.balances = actBal; user.avgEntry = actAvg; user.history = actHist;
+      try {
+        _origRenderAllUINow();
+      } finally {
+        user.balances = origBal; user.avgEntry = origAvg; user.history = origHist;
+      }
+      const modeTag = activeAccountType === 'real' ? '💵 REAL' : '💼 DEMO';
+      const titleEl = document.getElementById('trade-title');
+      if (titleEl && !titleEl.textContent.includes(modeTag)) {
+        titleEl.textContent = `${titleEl.textContent} [${modeTag}]`;
+      }
+    };
+
+    setActiveAccountType(activeAccountType);
 
     // ເລີ່ມຕົ້ນລະບົບ
     const bootUser = getCurrentUser();
