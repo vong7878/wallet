@@ -378,13 +378,25 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 480px) {
+  @media (max-width: 980px) {
+    .assets-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #tv-chart-container, #chart-container {
+      height: clamp(240px, 42vh, 360px) !important;
+    }
+  }
+  @media (max-width: 600px) {
     .live-price {
       font-size: 1.05rem;
-      min-width: 96px;
+      min-width: 94px;
+    }
+    .price-change {
+      min-width: 58px;
+      font-size: 0.78rem;
     }
     .card {
-      padding: 11px;
+      padding: 10px;
     }
     .btn {
       padding: 6px 9px;
@@ -393,6 +405,23 @@
     .assets-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
+    }
+    th, td {
+      padding: 6px 6px;
+      font-size: 0.75rem;
+    }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    header {
+      padding: 6px 12px;
+      gap: 6px;
+    }
+    #tv-chart-container, #chart-container {
+      height: clamp(200px, 55vh, 300px) !important;
+    }
+    .main-grid {
+      padding: 8px 10px;
+      gap: 8px;
     }
   }
 </style>
@@ -1173,7 +1202,6 @@
                 if (openP > 0) market[sym].base = openP;
                 market[sym].liveConnected = true;
                 updateSimCandleWithLivePrice(sym, p);
-                renderAllUI();
               }
             }
           } catch (_) {}
@@ -1343,9 +1371,15 @@
       renderAllUI();
     }
 
+    let uiRefreshTimer = null;
     function startTimer() {
       if (tickTimer) clearInterval(tickTimer);
-      tickTimer = setInterval(tickMarket, tickMs);
+      tickTimer = setInterval(tickMarket, Math.max(tickMs, 1500));
+      if (!uiRefreshTimer) {
+        uiRefreshTimer = setInterval(() => {
+          renderAllUI();
+        }, 1500);
+      }
     }
 
     // --- 4. ລະບົບ Auth + 2FA Login + ບັນທຶກການເຂົ້າລະບົບຄັ້ງທຳອິດ ---
