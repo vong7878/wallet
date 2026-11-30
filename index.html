@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VongTrade Exchange — Spot, Futures, Options & Copy Trade</title>
+<title>VongTrade Exchange 2027 (On-Chain Ready) — Spot, Futures, Options & Copy Trade</title>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -574,7 +574,7 @@
   <!-- Header -->
   <header>
     <div class="brand-pair">
-      <div class="logo">⚡ VongTrade Exchange</div>
+      <div class="logo">⚡ VongTrade Exchange 2027 (On-Chain Ready)</div>
       <select id="symbol-select">
         <option value="BTC">#1 BTC/USD (Bitcoin)</option>
         <option value="ETH">#2 ETH/USD (Ethereum)</option>
@@ -1079,7 +1079,7 @@
     }
 
     // --- 2. ຖານຂໍ້ມູນຜູ້ໃຊ້ໃນ LocalStorage ---
-    const STORAGE_KEY = 'tradesim_exchange_2fa_v1';
+    const STORAGE_KEY = 'tradesim_exchange_2fa_2027_v13';
 
     function createDefaultAccount(name, email, password, uid, enable2FA = false) {
       return {
@@ -1817,6 +1817,33 @@
 
     setInterval(updateLiveTotpDisplays, 1000);
 
+    // --- Real Crypto / Backend Bridge Config (Set WITHDRAW_API_URL to your live/testnet backend) ---
+    const REAL_CRYPTO_CONFIG = {
+      enabled: false, // ປ່ຽນເປັນ true ເມື່ອມີ Backend Server / Cloud Functions ແລ້ວ
+      apiBaseUrl: "", // ຕົວຢ່າງ: "https://your-backend.example.com"
+      network: "BSC_TESTNET" // ຕົວຢ່າງ: "SEPOLIA", "BSC_TESTNET", "SOLANA_DEVNET", "MAINNET"
+    };
+
+    async function callRealWithdrawBackend(payload) {
+      if (!REAL_CRYPTO_CONFIG.enabled || !REAL_CRYPTO_CONFIG.apiBaseUrl) {
+        return { simulated: true, txHash: null };
+      }
+      const endpoint = REAL_CRYPTO_CONFIG.apiBaseUrl.replace(/\/+$/, "") + "/api/withdraw/request";
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...payload,
+          chainEnv: REAL_CRYPTO_CONFIG.network
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || "Backend withdraw request failed");
+      }
+      return data;
+    }
+
     // --- 7. ເທຣດ, ຝາກ/ຖອນ, ໂອນພາຍໃນແລະພາຍນອກ ---
     function pushHistory(user, type, asset, amount, detail, statusOrPnl) {
       user.history.unshift({
@@ -2030,17 +2057,44 @@
 
       const txId = 'EXT-' + Date.now().toString(36).toUpperCase();
       const shortAddr = address.length > 14 ? `${address.slice(0, 7)}...${address.slice(-6)}` : address;
-      runWith2FAGuard(`ໂອນອອກນອກເອກເຊນໄປ ${exchange} (${formatCoin(amt, asset)} → ${shortAddr}, ${network})`, () => {
+      runWith2FAGuard(`ໂອນອອກນອກເອກເຊນໄປ ${exchange} (${formatCoin(amt, asset)} → ${shortAddr}, ${network})`, async () => {
         const netReceive = amt - fee;
-        user.balances[asset] = Math.max(0, (user.balances[asset] || 0) - amt);
         const memoTag = memo ? ` [Memo:${memo}]` : '';
+        let backendRes = { simulated: true, txHash: null };
+
+        if (REAL_CRYPTO_CONFIG.enabled && REAL_CRYPTO_CONFIG.apiBaseUrl) {
+          msg.style.color = 'var(--muted)';
+          msg.textContent = 'ກຳລັງສົ່ງຄຳຮ້ອງຖອນ On-Chain ໄປຫາ Backend...';
+          try {
+            backendRes = await callRealWithdrawBackend({
+              txId,
+              userEmail: user.email,
+              userUid: user.uid,
+              exchange,
+              asset,
+              network,
+              toAddress: address,
+              memo,
+              amount: amt,
+              fee,
+              netReceive
+            });
+          } catch (err) {
+            msg.style.color = 'var(--red)';
+            msg.textContent = `ສົ່ງຄຳຮ້ອງຖອນບໍ່ສຳເລັດ: ${err.message}`;
+            return;
+          }
+        }
+
+        user.balances[asset] = Math.max(0, (user.balances[asset] || 0) - amt);
+        const hashLabel = backendRes.txHash ? ` • TxHash: ${backendRes.txHash}` : '';
         pushHistory(
           user,
-          'TRANSFER EXT',
+          backendRes.txHash ? 'ON-CHAIN WDR' : 'TRANSFER EXT',
           asset,
           formatCoin(amt, asset),
-          `${exchange} (${network}) → ${shortAddr}${memoTag} • ${txId}`,
-          'Recorded (2FA)'
+          `${exchange} (${network}) → ${shortAddr}${memoTag} • ${txId}${hashLabel}`,
+          backendRes.txHash ? 'Broadcasted' : 'Recorded (2FA)'
         );
         document.getElementById('ext-amount').value = '';
         saveStore();
@@ -2054,10 +2108,14 @@
           memo,
           amount: amt,
           fee,
-          netReceive
+          netReceive,
+          txHash: backendRes.txHash || null,
+          chainEnv: REAL_CRYPTO_CONFIG.network
         });
         msg.style.color = 'var(--green)';
-        msg.textContent = `ບັນທຶກການໂອນໄປ ${exchange} (${formatCoin(netReceive, asset)} • ${network} • ${txId}) ສຳເລັດ`;
+        msg.textContent = backendRes.txHash
+          ? `ສົ່ງ Transaction On-Chain (${backendRes.txHash}) ສຳເລັດ!`
+          : `ບັນທຶກການໂອນໄປ ${exchange} (${formatCoin(netReceive, asset)} • ${network} • ${txId}) ສຳເລັດ`;
       });
     }
 
