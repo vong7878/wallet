@@ -525,8 +525,14 @@
 
       <div class="card">
         <div class="card-header">
-          <h2>ຍອດຊັບສິນໃນກະເປົາ (Portfolio Balances)</h2>
-          <span style="font-size: 0.82rem; color: var(--muted);">ມູນຄ່າລວມປະມານ: <strong id="total-equity-usd" style="color: #fff;">$0.00</strong></span>
+          <div>
+            <h2>ຍອດຊັບສິນ & ຜົນກຳໄລ/ຫຼຸບທຶນແບບລຽວທາມ (Real-Time PnL)</h2>
+            <small id="price-feed-badge" style="color: var(--muted); font-size: 0.75rem;">ກຳລັງເຊື່ອມຕໍ່ລາຄາສົດ...</small>
+          </div>
+          <div style="text-align:right; font-size: 0.82rem;">
+            <div style="color: var(--muted);">ມູນຄ່າລວມ: <strong id="total-equity-usd" style="color: #fff;">$0.00</strong></div>
+            <div style="color: var(--muted);">ກຳໄລ/ຫຼຸບທຶນລວມທຸກຫຼຽນ: <strong id="total-unrealized-pnl">$0.00 (0.00%)</strong></div>
+          </div>
         </div>
         <div class="assets-grid" id="assets-grid"></div>
       </div>
@@ -560,6 +566,12 @@
         <div class="card-header">
           <h2 id="trade-title">ເທຣດ BTC/USD</h2>
           <span id="unrealized-box" style="font-size: 0.82rem;">PnL: $0.00</span>
+        </div>
+        <div class="info-box" id="live-position-box" style="margin-bottom:10px;">
+          <div class="info-row"><span>ຫຼຽນທີ່ຖືຄອງ (<span id="pos-asset-label">BTC</span>)</span><strong id="pos-qty">0.0000</strong></div>
+          <div class="info-row"><span>ລາຄາທຶນສະເລ່ຍ (Avg Entry)</span><strong id="pos-avg">$0.00</strong></div>
+          <div class="info-row"><span>ມູນຄ່າປັດຈຸບັນ (Current Value)</span><strong id="pos-cur-val">$0.00</strong></div>
+          <div class="info-row"><span>ກຳໄລ / ຫຼຸບທຶນລຽວທາມ</span><strong id="pos-live-pnl">$0.00 (0.00%)</strong></div>
         </div>
         <div class="tabs-2">
           <button class="sub-tab buy active" id="trade-side-buy">ຊື້ (BUY)</button>
@@ -807,10 +819,70 @@
     let tickTimer = null;
 
     const market = {
-      BTC: { base: 68000, price: 68000, candles: [], extFee: 0.0005 },
-      ETH: { base: 3400, price: 3400, candles: [], extFee: 0.005 },
-      SOL: { base: 165, price: 165, candles: [], extFee: 0.02 }
+      BTC: { base: 68000, price: 68000, candles: [], extFee: 0.0005, liveConnected: false },
+      ETH: { base: 3400, price: 3400, candles: [], extFee: 0.005, liveConnected: false },
+      SOL: { base: 165, price: 165, candles: [], extFee: 0.02, liveConnected: false }
     };
+
+    // ເຊື່ອມຕໍ່ລາຄາສົດ Real-Time ຈາກ Binance (Public Stream / API) ເພື່ອໃຫ້ກົງກັບ TradingView ແລະ ຄິດໄລ່ກຳໄລ/ຫຼຸບທຶນແບບລຽວທາມ
+    let liveWs = null;
+    function connectLivePrices() {
+      fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]')
+        .then(r => r.json())
+        .then(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(item => {
+            const sym = item.symbol.replace('USDT', '');
+            if (market[sym]) {
+              const p = parseFloat(item.lastPrice);
+              const openP = parseFloat(item.openPrice);
+              if (p > 0) {
+                market[sym].price = p;
+                if (openP > 0) market[sym].base = openP;
+                market[sym].liveConnected = true;
+              }
+            }
+          });
+          renderAllUI();
+        })
+        .catch(() => {});
+
+      try {
+        if (liveWs) liveWs.close();
+        liveWs = new WebSocket('wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker/solusdt@miniTicker');
+        liveWs.onmessage = (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            const d = msg && msg.data;
+            if (!d || !d.s) return;
+            const sym = d.s.replace('USDT', '');
+            if (market[sym]) {
+              const p = parseFloat(d.c);
+              const openP = parseFloat(d.o);
+              if (p > 0) {
+                market[sym].price = p;
+                if (openP > 0) market[sym].base = openP;
+                market[sym].liveConnected = true;
+                updateSimCandleWithLivePrice(sym, p);
+                renderAllUI();
+              }
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+
+    function updateSimCandleWithLivePrice(asset, price) {
+      const m = market[asset];
+      if (!m || !m.candles.length) return;
+      const last = m.candles[m.candles.length - 1];
+      last.close = price;
+      last.high = Math.max(last.high, price);
+      last.low = Math.min(last.low, price);
+      if (asset === currentAsset && chartSource === 'sim') {
+        candleSeries.update(last);
+      }
+    }
 
     let chartSource = 'tv'; // 'tv' = TradingView International, 'sim' = LightweightCharts Simulation
     const tvSymbolMap = {
@@ -931,6 +1003,10 @@
 
     function tickMarket() {
       const m = market[currentAsset];
+      if (m.liveConnected) {
+        renderAllUI();
+        return;
+      }
       const last = m.candles[m.candles.length - 1];
       const vol = m.base * 0.0025;
       const nextP = Math.max(0.01, roundPrice(m.price + (Math.random() - 0.49) * vol, m.base));
@@ -1563,23 +1639,68 @@
 
         const coinBal = user.balances[currentAsset] || 0;
         const avg = user.avgEntry[currentAsset] || m.price;
-        const uPnl = coinBal > 0 ? (m.price - avg) * coinBal : 0;
-        document.getElementById('unrealized-box').innerHTML = `PnL: <strong class="${uPnl >= 0 ? 'up' : 'down'}">${uPnl >= 0 ? '+' : ''}${formatUSD(uPnl)}</strong>`;
+        const costBasis = coinBal * avg;
+        const curPosVal = coinBal * m.price;
+        const uPnl = coinBal > 0 ? (curPosVal - costBasis) : 0;
+        const uPnlPct = costBasis > 0 ? (uPnl / costBasis) * 100 : 0;
+        const pnlSign = uPnl >= 0 ? '+' : '';
+        const pnlCls = uPnl >= 0 ? 'up' : 'down';
+
+        document.getElementById('unrealized-box').innerHTML = `PnL: <strong class="${pnlCls}">${pnlSign}${formatUSD(uPnl)} (${pnlSign}${uPnlPct.toFixed(2)}%)</strong>`;
+        document.getElementById('pos-asset-label').textContent = currentAsset;
+        document.getElementById('pos-qty').textContent = formatCoin(coinBal, currentAsset);
+        document.getElementById('pos-avg').textContent = coinBal > 0 ? formatUSD(avg) : '-';
+        document.getElementById('pos-cur-val').textContent = formatUSD(curPosVal);
+        document.getElementById('pos-live-pnl').className = pnlCls;
+        document.getElementById('pos-live-pnl').textContent = `${pnlSign}${formatUSD(uPnl)} (${pnlSign}${uPnlPct.toFixed(2)}%)`;
+
+        const feedBadge = document.getElementById('price-feed-badge');
+        if (feedBadge) {
+          feedBadge.textContent = market[currentAsset].liveConnected
+            ? '🟢 ລາຄາສົດ Real-Time (Binance Live Stream)'
+            : '🟡 ໂໝດລາຄາຈຳລອງ (Offline Simulation)';
+        }
 
         document.getElementById('trade-avail').textContent = tradeSide === 'buy'
           ? `USD: ${formatUSD(user.balances.USD)}`
           : `${currentAsset}: ${coinBal.toFixed(4)}`;
 
-        const equity = (user.balances.USD || 0)
-          + (user.balances.BTC || 0) * market.BTC.price
-          + (user.balances.ETH || 0) * market.ETH.price
-          + (user.balances.SOL || 0) * market.SOL.price;
+        let totalCoinsCost = 0;
+        let totalCoinsNow = 0;
+        ['BTC', 'ETH', 'SOL'].forEach(sym => {
+          const q = user.balances[sym] || 0;
+          const entry = user.avgEntry[sym] || market[sym].price;
+          totalCoinsCost += q * entry;
+          totalCoinsNow += q * market[sym].price;
+        });
+        const totalPnl = totalCoinsNow - totalCoinsCost;
+        const totalPnlPct = totalCoinsCost > 0 ? (totalPnl / totalCoinsCost) * 100 : 0;
+        const tSign = totalPnl >= 0 ? '+' : '';
+        const totalPnlEl = document.getElementById('total-unrealized-pnl');
+        totalPnlEl.className = totalPnl >= 0 ? 'up' : 'down';
+        totalPnlEl.textContent = `${tSign}${formatUSD(totalPnl)} (${tSign}${totalPnlPct.toFixed(2)}%)`;
+
+        const equity = (user.balances.USD || 0) + totalCoinsNow;
         document.getElementById('total-equity-usd').textContent = formatUSD(equity);
 
         document.getElementById('assets-grid').innerHTML = ['USD', 'BTC', 'ETH', 'SOL'].map(a => {
           const val = user.balances[a] || 0;
-          const usdVal = a === 'USD' ? val : val * market[a].price;
-          return `<div class="asset-tile"><span>${a}</span><strong>${a === 'USD' ? formatUSD(val) : val.toFixed(4)}</strong><small style="color:var(--muted)">≈ ${formatUSD(usdVal)}</small></div>`;
+          if (a === 'USD') {
+            return `<div class="asset-tile"><span>USD (Cash)</span><strong>${formatUSD(val)}</strong><small style="color:var(--muted)">ຍອດເງິນສົດພ້ອມເທຣດ</small></div>`;
+          }
+          const usdVal = val * market[a].price;
+          const aEntry = user.avgEntry[a] || market[a].price;
+          const aCost = val * aEntry;
+          const aPnl = val > 0 ? (usdVal - aCost) : 0;
+          const aPct = aCost > 0 ? (aPnl / aCost) * 100 : 0;
+          const s = aPnl >= 0 ? '+' : '';
+          const c = aPnl >= 0 ? 'up' : 'down';
+          return `<div class="asset-tile">
+            <span>${a} <small style="color:var(--muted)">(ທຶນ ${formatUSD(aEntry)})</small></span>
+            <strong>${val.toFixed(4)} ${a}</strong>
+            <small style="color:var(--muted);display:block;">ມູນຄ່າ: ${formatUSD(usdVal)}</small>
+            <small class="${c}" style="font-weight:700;display:block;margin-top:2px;">PnL: ${s}${formatUSD(aPnl)} (${s}${aPct.toFixed(2)}%)</small>
+          </div>`;
         }).join('');
 
         const dwAsset = document.getElementById('dw-asset').value;
@@ -1788,6 +1909,7 @@
     initCandles(currentAsset);
     candleSeries.setData(market[currentAsset].candles);
     applyChartSourceMode();
+    connectLivePrices();
     initGoogleSignIn();
     updateLiveTotpDisplays();
     renderAllUI();
