@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TradeSim Exchange — Candlestick, Wallet & 2FA</title>
+<title>VongTrade Exchange — Spot, Futures, Options & Copy Trade</title>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -339,7 +339,7 @@
       <div id="login-form">
         <div class="form-group">
           <label><span>ອີເມວ (Email)</span></label>
-          <input type="email" id="login-email" placeholder="demo@tradesim.app" />
+          <input type="email" id="login-email" placeholder="demo@vongtrade.app" />
         </div>
         <div class="form-group">
           <label><span>ລະຫັດຜ່ານ</span></label>
@@ -399,7 +399,7 @@
 
       <div class="msg" id="auth-msg"></div>
       <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.75rem; color: var(--muted);">ບັນຊີທົດລອງ: demo@tradesim.app / 1234</span>
+        <span style="font-size: 0.75rem; color: var(--muted);">ບັນຊີທົດລອງ: demo@vongtrade.app / 1234</span>
         <button class="btn" id="btn-close-auth">ປິດ</button>
       </div>
     </div>
@@ -473,11 +473,68 @@
   <!-- Header -->
   <header>
     <div class="brand-pair">
-      <div class="logo">🕯 TradeSim Exchange</div>
+      <div class="logo">⚡ VongTrade Exchange</div>
       <select id="symbol-select">
-        <option value="BTC">BTC/USD</option>
-        <option value="ETH">ETH/USD</option>
-        <option value="SOL">SOL/USD</option>
+        <option value="BTC">#1 BTC/USD (Bitcoin)</option>
+        <option value="ETH">#2 ETH/USD (Ethereum)</option>
+        <option value="USDT">#3 USDT/USD (Tether USDt)</option>
+        <option value="BNB">#4 BNB/USD (BNB)</option>
+        <option value="USDC">#5 USDC/USD (USDC)</option>
+        <option value="XRP">#6 XRP/USD (XRP)</option>
+        <option value="SOL">#7 SOL/USD (Solana)</option>
+        <option value="TRX">#8 TRX/USD (TRON)</option>
+        <option value="HYPE">#9 HYPE/USD (Hyperliquid)</option>
+        <option value="ZEC">#10 ZEC/USD (Zcash)</option>
+        <option value="DOGE">#11 DOGE/USD (Dogecoin)</option>
+        <option value="LEO">#12 LEO/USD (UNUS SED LEO)</option>
+        <option value="XMR">#13 XMR/USD (Monero)</option>
+        <option value="LINK">#14 LINK/USD (Chainlink)</option>
+        <option value="ADA">#15 ADA/USD (Cardano)</option>
+        <option value="USDe">#16 USDe/USD (Ethena USDe)</option>
+        <option value="XLM">#17 XLM/USD (Stellar)</option>
+        <option value="DAI">#18 DAI/USD (Dai)</option>
+        <option value="BCH">#19 BCH/USD (Bitcoin Cash)</option>
+        <option value="NEAR">#20 NEAR/USD (NEAR Protocol)</option>
+        <option value="LTC">#21 LTC/USD (Litecoin)</option>
+        <option value="CC">#22 CC/USD (Canton)</option>
+        <option value="UNI">#23 UNI/USD (Uniswap)</option>
+        <option value="AVAX">#24 AVAX/USD (Avalanche)</option>
+        <option value="GRAM">#25 GRAM/USD (Gram)</option>
+        <option value="RLUSD">#26 RLUSD/USD (Ripple USD)</option>
+        <option value="XAUt">#27 XAUt/USD (Tether Gold)</option>
+        <option value="SUI">#28 SUI/USD (Sui)</option>
+        <option value="USDG">#29 USDG/USD (Global Dollar)</option>
+        <option value="USD1">#30 USD1/USD (World Liberty Financial USD)</option>
+        <option value="HBAR">#31 HBAR/USD (Hedera)</option>
+        <option value="PYUSD">#32 PYUSD/USD (PayPal USD)</option>
+        <option value="TAO">#33 TAO/USD (Bittensor)</option>
+        <option value="SHIB">#34 SHIB/USD (Shiba Inu)</option>
+        <option value="CRO">#35 CRO/USD (Cronos)</option>
+        <option value="M">#36 M/USD (MemeCore)</option>
+        <option value="OKB">#37 OKB/USD (OKB)</option>
+        <option value="QNT">#38 QNT/USD (Quant)</option>
+        <option value="PAXG">#39 PAXG/USD (PAX Gold)</option>
+        <option value="U">#40 U/USD (United Stables)</option>
+        <option value="USDD">#41 USDD/USD (USDD)</option>
+        <option value="PEPE">#42 PEPE/USD (Pepe)</option>
+        <option value="AAVE">#43 AAVE/USD (AAVE)</option>
+        <option value="ASTER">#44 ASTER/USD (Aster)</option>
+        <option value="ONDO">#45 ONDO/USD (Ondo)</option>
+        <option value="ENA">#46 ENA/USD (Ethena)</option>
+        <option value="MNT">#47 MNT/USD (Mantle)</option>
+        <option value="VVV">#48 VVV/USD (Venice Token)</option>
+        <option value="JST">#49 JST/USD (JUST)</option>
+        <option value="PUMP">#50 PUMP/USD (Pump.fun)</option>
+        <option value="PIEVERSE">#51 PIEVERSE/USD (Pieverse)</option>
+        <option value="SKY">#52 SKY/USD (Sky)</option>
+        <option value="DOT">#53 DOT/USD (Polkadot)</option>
+        <option value="ICP">#54 ICP/USD (Internet Computer)</option>
+        <option value="BGB">#55 BGB/USD (Bitget Token)</option>
+        <option value="MORPHO">#56 MORPHO/USD (Morpho)</option>
+        <option value="WLD">#57 WLD/USD (Worldcoin)</option>
+        <option value="ETC">#58 ETC/USD (Ethereum Classic)</option>
+        <option value="NIGHT">#59 NIGHT/USD (Midnight)</option>
+        <option value="ZRO">#60 ZRO/USD (LayerZero)</option>
       </select>
       <div>
         <span id="live-price" class="live-price">$68,000.00</span>
@@ -644,7 +701,7 @@
           </div>
           <div class="form-group">
             <label><span>ຜູ້ຮັບ (Email ຫຼື UID ໃນເອກເຊນ)</span></label>
-            <input type="text" id="int-recipient" placeholder="alice@tradesim.app ຫຼື UID-1002" />
+            <input type="text" id="int-recipient" placeholder="alice@vongtrade.app ຫຼື UID-1002" />
           </div>
           <div class="form-group">
             <label>
@@ -692,6 +749,112 @@
           <button class="btn btn-primary" style="width: 100%;" id="btn-ext-submit">ຖອນ / ໂອນອອກນອກເອກເຊນ</button>
         </div>
         <div class="msg" id="wallet-msg"></div>
+      </div>
+
+      <!-- ຟັ່ງຊັ່ນເທຣດຟິວເຈີ (Futures), ອັອບຊັນ (Options) ແລະ ກັອບປີ້ເທຣດ (Copy Trade) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>⚡ Futures • Options • Copy Trade</h2>
+          <span id="pro-mode-badge" style="font-size:0.76rem; color:var(--accent); font-weight:700;">VongTrade Pro</span>
+        </div>
+        <div class="tabs-3" id="pro-feature-tabs">
+          <button class="sub-tab active" data-pro="futures">Futures</button>
+          <button class="sub-tab" data-pro="options">Options</button>
+          <button class="sub-tab" data-pro="copy">Copy Trade</button>
+        </div>
+
+        <!-- Tab 1: Futures Perpetual -->
+        <div id="pro-tab-futures">
+          <div class="tabs-2">
+            <button class="sub-tab buy active" id="fut-side-long">Long (ຂາຂຶ້ນ)</button>
+            <button class="sub-tab sell" id="fut-side-short">Short (ຂາລົງ)</button>
+          </div>
+          <div class="form-group">
+            <label>
+              <span>Leverage (ຄວາມສາມາດກູ້ຢືມ)</span>
+              <strong id="fut-lev-val" style="color:var(--accent);">10x</strong>
+            </label>
+            <input type="range" id="fut-leverage" min="1" max="100" step="1" value="10" style="padding:0;" />
+          </div>
+          <div class="form-group">
+            <label>
+              <span>Margin (USD)</span>
+              <span id="fut-avail-usd">USD: $0.00</span>
+            </label>
+            <input type="number" id="fut-margin" step="1" min="1" placeholder="100.00" />
+          </div>
+          <div class="info-box">
+            <div class="info-row"><span>Position Size (USD)</span><strong id="fut-pos-size">$0.00</strong></div>
+            <div class="info-row"><span>Entry Price</span><strong id="fut-entry-price">$0.00</strong></div>
+            <div class="info-row"><span>Est. Liq. Price</span><strong id="fut-liq-price" class="warn">$0.00</strong></div>
+          </div>
+          <button class="btn btn-green" style="width:100%;" id="btn-open-future">ເປີດອໍເດີ Futures Long (10x)</button>
+          <div id="fut-positions-list" style="margin-top:10px; font-size:0.78rem;"></div>
+        </div>
+
+        <!-- Tab 2: Options (Call / Put) -->
+        <div id="pro-tab-options" class="hidden">
+          <div class="tabs-2">
+            <button class="sub-tab buy active" id="opt-type-call">CALL (ຄາດລາຄາຂຶ້ນ)</button>
+            <button class="sub-tab sell" id="opt-type-put">PUT (ຄາດລາຄາລົງ)</button>
+          </div>
+          <div class="form-group">
+            <label><span>Expiry (ໄລຍະໝົດອາຍຸ)</span></label>
+            <select id="opt-expiry">
+              <option value="1m">1 นาที (Demo Fast)</option>
+              <option value="5m">5 นาที</option>
+              <option value="1h">1 ชั่วโมง</option>
+              <option value="1d">24 ชั่วโมง (Daily)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><span>Strike Price (USD)</span></label>
+            <input type="number" id="opt-strike" step="0.01" min="0.000001" placeholder="ລາຄາ Strike" />
+          </div>
+          <div class="form-group">
+            <label>
+              <span>Contracts / Premium (USD)</span>
+              <span id="opt-avail-usd">USD: $0.00</span>
+            </label>
+            <input type="number" id="opt-cost" step="1" min="1" placeholder="50.00" />
+          </div>
+          <div class="info-box">
+            <div class="info-row"><span>Implied Premium Rate</span><strong>3.5%</strong></div>
+            <div class="info-row"><span>Payoff Rule</span><strong class="up">IT-M Profit × 1.85x</strong></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" id="btn-buy-option">ຊື້ສັນຍາ CALL Option</button>
+          <div id="opt-positions-list" style="margin-top:10px; font-size:0.78rem;"></div>
+        </div>
+
+        <!-- Tab 3: Copy Trading -->
+        <div id="pro-tab-copy" class="hidden">
+          <div class="form-group">
+            <label><span>ເລືອກ Master Trader</span></label>
+            <select id="copy-leader-select">
+              <option value="LaoQuant_Pro">LaoQuant_Pro (+48.6% 30d • Win 74%)</option>
+              <option value="MekongScalper">MekongScalper (+31.2% 30d • Win 68%)</option>
+              <option value="SafeSwing_99">SafeSwing_99 (+19.8% 30d • Win 81%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>
+              <span>ຈັດສັນທຶນ Copy (USD)</span>
+              <span id="copy-avail-usd">USD: $0.00</span>
+            </label>
+            <input type="number" id="copy-alloc-usd" step="1" min="10" placeholder="200.00" />
+          </div>
+          <div class="info-box">
+            <div class="info-row"><span>Copy Ratio</span><strong>1:1 Proportional</strong></div>
+            <div class="info-row"><span>Profit Share</span><strong>10% Master Fee</strong></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-green" style="flex:1;" id="btn-start-copy">ເລີ່ມ Copy Trade</button>
+            <button class="btn btn-red" style="flex:1;" id="btn-stop-copy">ຢຸດ Copy</button>
+          </div>
+          <div id="copy-status-box" style="margin-top:10px; font-size:0.78rem;"></div>
+        </div>
+
+        <div class="msg" id="pro-msg"></div>
       </div>
     </div>
   </div>
@@ -783,10 +946,10 @@
         try { return JSON.parse(raw); } catch (_) {}
       }
       const initial = {
-        currentUserEmail: 'demo@tradesim.app',
+        currentUserEmail: 'demo@vongtrade.app',
         users: {
-          'demo@tradesim.app': createDefaultAccount('Demo Trader', 'demo@tradesim.app', '1234', 'UID-1001', true),
-          'alice@tradesim.app': createDefaultAccount('Alice', 'alice@tradesim.app', '1234', 'UID-1002', false)
+          'demo@vongtrade.app': createDefaultAccount('Demo Trader', 'demo@vongtrade.app', '1234', 'UID-1001', true),
+          'alice@vongtrade.app': createDefaultAccount('Alice', 'alice@vongtrade.app', '1234', 'UID-1002', false)
         }
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
@@ -818,16 +981,89 @@
     let tickMs = 1000;
     let tickTimer = null;
 
-    const market = {
-      BTC: { base: 68000, price: 68000, candles: [], extFee: 0.0005, liveConnected: false },
-      ETH: { base: 3400, price: 3400, candles: [], extFee: 0.005, liveConnected: false },
-      SOL: { base: 165, price: 165, candles: [], extFee: 0.02, liveConnected: false }
-    };
+    const CMC_TOP_60 = [
+      { rank: 1, sym: "BTC", name: "Bitcoin", base: 60048.52, tv: "BINANCE:BTCUSDT", extFee: 0.0005 },
+      { rank: 2, sym: "ETH", name: "Ethereum", base: 1658.09, tv: "BINANCE:ETHUSDT", extFee: 0.005 },
+      { rank: 3, sym: "USDT", name: "Tether USDt", base: 0.9989, tv: "BINANCE:USDTUSD", extFee: 1.0 },
+      { rank: 4, sym: "BNB", name: "BNB", base: 554.76, tv: "BINANCE:BNBUSDT", extFee: 0.01 },
+      { rank: 5, sym: "USDC", name: "USDC", base: 0.9999, tv: "BINANCE:USDCUSDT", extFee: 1.0 },
+      { rank: 6, sym: "XRP", name: "XRP", base: 0.9393, tv: "BINANCE:XRPUSDT", extFee: 1.0 },
+      { rank: 7, sym: "SOL", name: "Solana", base: 71.35, tv: "BINANCE:SOLUSDT", extFee: 0.02 },
+      { rank: 8, sym: "TRX", name: "TRON", base: 0.2978, tv: "BINANCE:TRXUSDT", extFee: 5.0 },
+      { rank: 9, sym: "HYPE", name: "Hyperliquid", base: 65.42, tv: "BINANCE:HYPEUSDT", extFee: 0.1 },
+      { rank: 10, sym: "ZEC", name: "Zcash", base: 766.45, tv: "BINANCE:ZECUSDT", extFee: 0.01 },
+      { rank: 11, sym: "DOGE", name: "Dogecoin", base: 0.05733, tv: "BINANCE:DOGEUSDT", extFee: 10.0 },
+      { rank: 12, sym: "LEO", name: "UNUS SED LEO", base: 9.16, tv: "OKX:LEOUSDT", extFee: 0.5 },
+      { rank: 13, sym: "XMR", name: "Monero", base: 411.77, tv: "BINANCE:XMRUSDT", extFee: 0.01 },
+      { rank: 14, sym: "LINK", name: "Chainlink", base: 9.1, tv: "BINANCE:LINKUSDT", extFee: 0.2 },
+      { rank: 15, sym: "ADA", name: "Cardano", base: 0.144, tv: "BINANCE:ADAUSDT", extFee: 2.0 },
+      { rank: 16, sym: "USDe", name: "Ethena USDe", base: 0.9997, tv: "BINANCE:USDEUSDT", extFee: 1.0 },
+      { rank: 17, sym: "XLM", name: "Stellar", base: 0.122, tv: "BINANCE:XLMUSDT", extFee: 5.0 },
+      { rank: 18, sym: "DAI", name: "Dai", base: 0.9993, tv: "BINANCE:DAIUSDT", extFee: 1.0 },
+      { rank: 19, sym: "BCH", name: "Bitcoin Cash", base: 209.58, tv: "BINANCE:BCHUSDT", extFee: 0.005 },
+      { rank: 20, sym: "NEAR", name: "NEAR Protocol", base: 2.96, tv: "BINANCE:NEARUSDT", extFee: 0.5 },
+      { rank: 21, sym: "LTC", name: "Litecoin", base: 43.54, tv: "BINANCE:LTCUSDT", extFee: 0.01 },
+      { rank: 22, sym: "CC", name: "Canton", base: 0.07411, tv: "BINANCE:CCUSDT", extFee: 10.0 },
+      { rank: 23, sym: "UNI", name: "Uniswap", base: 4.64, tv: "BINANCE:UNIUSDT", extFee: 0.5 },
+      { rank: 24, sym: "AVAX", name: "Avalanche", base: 6.38, tv: "BINANCE:AVAXUSDT", extFee: 0.1 },
+      { rank: 25, sym: "GRAM", name: "Gram", base: 0.9811, tv: "BINANCE:TONUSDT", extFee: 0.5 },
+      { rank: 26, sym: "RLUSD", name: "Ripple USD", base: 0.9999, tv: "CRYPTOCAP:USD", extFee: 1.0 },
+      { rank: 27, sym: "XAUt", name: "Tether Gold", base: 3675.13, tv: "BYBIT:XAUTUSDT", extFee: 0.002 },
+      { rank: 28, sym: "SUI", name: "Sui", base: 0.655, tv: "BINANCE:SUIUSDT", extFee: 1.0 },
+      { rank: 29, sym: "USDG", name: "Global Dollar", base: 1.0, tv: "CRYPTOCAP:USD", extFee: 1.0 },
+      { rank: 30, sym: "USD1", name: "World Liberty Financial USD", base: 0.9984, tv: "CRYPTOCAP:USD", extFee: 1.0 },
+      { rank: 31, sym: "HBAR", name: "Hedera", base: 0.05175, tv: "BINANCE:HBARUSDT", extFee: 10.0 },
+      { rank: 32, sym: "PYUSD", name: "PayPal USD", base: 0.9997, tv: "CRYPTOCAP:USD", extFee: 1.0 },
+      { rank: 33, sym: "TAO", name: "Bittensor", base: 185.28, tv: "BINANCE:TAOUSDT", extFee: 0.02 },
+      { rank: 34, sym: "SHIB", name: "Shiba Inu", base: 3.587e-06, tv: "BINANCE:SHIBUSDT", extFee: 100000.0 },
+      { rank: 35, sym: "CRO", name: "Cronos", base: 0.03925, tv: "CRYPTO:CROUSD", extFee: 10.0 },
+      { rank: 36, sym: "M", name: "MemeCore", base: 0.7679, tv: "BINANCE:BTCUSDT", extFee: 5.0 },
+      { rank: 37, sym: "OKB", name: "OKB", base: 84.23, tv: "OKX:OKBUSDT", extFee: 0.1 },
+      { rank: 38, sym: "QNT", name: "Quant", base: 136.62, tv: "BINANCE:QNTUSDT", extFee: 0.05 },
+      { rank: 39, sym: "PAXG", name: "PAX Gold", base: 3679.89, tv: "BINANCE:PAXGUSDT", extFee: 0.002 },
+      { rank: 40, sym: "U", name: "United Stables", base: 0.9991, tv: "CRYPTOCAP:USD", extFee: 1.0 },
+      { rank: 41, sym: "USDD", name: "USDD", base: 0.9957, tv: "CRYPTOCAP:USD", extFee: 1.0 },
+      { rank: 42, sym: "PEPE", name: "Pepe", base: 3.511e-06, tv: "BINANCE:PEPEUSDT", extFee: 200000.0 },
+      { rank: 43, sym: "AAVE", name: "AAVE", base: 91.43, tv: "BINANCE:AAVEUSDT", extFee: 0.05 },
+      { rank: 44, sym: "ASTER", name: "Aster", base: 0.492, tv: "BINANCE:ASTERUSDT", extFee: 5.0 },
+      { rank: 45, sym: "ONDO", name: "Ondo", base: 0.2765, tv: "BINANCE:ONDOUSDT", extFee: 5.0 },
+      { rank: 46, sym: "ENA", name: "Ethena", base: 0.09974, tv: "BINANCE:ENAUSDT", extFee: 10.0 },
+      { rank: 47, sym: "MNT", name: "Mantle", base: 0.3831, tv: "BINANCE:MNTUSDT", extFee: 5.0 },
+      { rank: 48, sym: "VVV", name: "Venice Token", base: 25.55, tv: "BINANCE:VVVUSDT", extFee: 0.2 },
+      { rank: 49, sym: "JST", name: "JUST", base: 0.1526, tv: "BINANCE:JSTUSDT", extFee: 20.0 },
+      { rank: 50, sym: "PUMP", name: "Pump.fun", base: 0.002676, tv: "BINANCE:PUMPUSDT", extFee: 500.0 },
+      { rank: 51, sym: "PIEVERSE", name: "Pieverse", base: 3.8, tv: "BINANCE:BTCUSDT", extFee: 1.0 },
+      { rank: 52, sym: "SKY", name: "Sky", base: 0.04698, tv: "BINANCE:SKYUSDT", extFee: 20.0 },
+      { rank: 53, sym: "DOT", name: "Polkadot", base: 0.6284, tv: "BINANCE:DOTUSDT", extFee: 1.0 },
+      { rank: 54, sym: "ICP", name: "Internet Computer", base: 1.91, tv: "BINANCE:ICPUSDT", extFee: 0.5 },
+      { rank: 55, sym: "BGB", name: "Bitget Token", base: 1.51, tv: "BITGET:BGBUSDT", extFee: 2.0 },
+      { rank: 56, sym: "MORPHO", name: "Morpho", base: 1.52, tv: "BINANCE:MORPHOUSDT", extFee: 2.0 },
+      { rank: 57, sym: "WLD", name: "Worldcoin", base: 0.2424, tv: "BINANCE:WLDUSDT", extFee: 5.0 },
+      { rank: 58, sym: "ETC", name: "Ethereum Classic", base: 5.72, tv: "BINANCE:ETCUSDT", extFee: 0.2 },
+      { rank: 59, sym: "NIGHT", name: "Midnight", base: 0.05383, tv: "BINANCE:BTCUSDT", extFee: 20.0 },
+      { rank: 60, sym: "ZRO", name: "LayerZero", base: 1.13, tv: "BINANCE:ZROUSDT", extFee: 2.0 }
+    ];
+
+    const market = {};
+    const tvSymbolMap = {};
+    CMC_TOP_60.forEach(c => {
+      market[c.sym] = {
+        rank: c.rank,
+        name: c.name,
+        base: c.base,
+        price: c.base,
+        candles: [],
+        extFee: c.extFee,
+        liveConnected: false
+      };
+      tvSymbolMap[c.sym] = c.tv;
+    });
 
     // ເຊື່ອມຕໍ່ລາຄາສົດ Real-Time ຈາກ Binance (Public Stream / API) ເພື່ອໃຫ້ກົງກັບ TradingView ແລະ ຄິດໄລ່ກຳໄລ/ຫຼຸບທຶນແບບລຽວທາມ
     let liveWs = null;
     function connectLivePrices() {
-      fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]')
+      const binanceSyms = CMC_TOP_60.map(c => `"${c.sym.toUpperCase()}USDT"`).join(',');
+      fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=[${binanceSyms}]`)
         .then(r => r.json())
         .then(list => {
           if (!Array.isArray(list)) return;
@@ -849,7 +1085,8 @@
 
       try {
         if (liveWs) liveWs.close();
-        liveWs = new WebSocket('wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker/solusdt@miniTicker');
+        const streams = CMC_TOP_60.map(c => `${c.sym.toLowerCase()}usdt@miniTicker`).join('/');
+        liveWs = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
         liveWs.onmessage = (evt) => {
           try {
             const msg = JSON.parse(evt.data);
@@ -885,11 +1122,6 @@
     }
 
     let chartSource = 'tv'; // 'tv' = TradingView International, 'sim' = LightweightCharts Simulation
-    const tvSymbolMap = {
-      BTC: 'BINANCE:BTCUSDT',
-      ETH: 'BINANCE:ETHUSDT',
-      SOL: 'BINANCE:SOLUSDT'
-    };
 
     function renderTradingViewChart(asset) {
       const tvBox = document.getElementById('tv-chart-container');
@@ -959,7 +1191,10 @@
     });
 
     function roundPrice(val, ref) {
-      return ref >= 100 ? Number(val.toFixed(2)) : Number(val.toFixed(4));
+      if (ref >= 100) return Number(val.toFixed(2));
+      if (ref >= 1) return Number(val.toFixed(4));
+      if (ref >= 0.01) return Number(val.toFixed(5));
+      return Number(val.toFixed(8));
     }
 
     function formatUSD(n) {
@@ -971,8 +1206,10 @@
 
     function formatCoin(n, asset) {
       if (asset === 'USD') return formatUSD(n);
-      const dec = asset === 'SOL' ? 3 : 4;
-      return `${Number(n || 0).toFixed(dec)} ${asset}`;
+      const num = Number(n || 0);
+      const p = market[asset]?.price || 1;
+      const dec = p < 0.01 ? 0 : (p < 1 ? 2 : 4);
+      return `${num.toFixed(dec)} ${asset}`;
     }
 
     function initCandles(asset) {
@@ -1047,13 +1284,15 @@
         user.balances = { USD: 10000, BTC: 0.05, ETH: 0.5, SOL: 10 };
       } else {
         user.balances.USD = Number(user.balances.USD ?? 10000);
-        user.balances.BTC = Number(user.balances.BTC ?? 0.05);
-        user.balances.ETH = Number(user.balances.ETH ?? 0.5);
-        user.balances.SOL = Number(user.balances.SOL ?? 10);
       }
       if (!user.avgEntry) {
-        user.avgEntry = { BTC: 68000, ETH: 3400, SOL: 165 };
+        user.avgEntry = {};
       }
+      CMC_TOP_60.forEach(c => {
+        if (user.balances[c.sym] === undefined) user.balances[c.sym] = 0;
+        else user.balances[c.sym] = Number(user.balances[c.sym] || 0);
+        if (!user.avgEntry[c.sym]) user.avgEntry[c.sym] = c.base;
+      });
       if (!Array.isArray(user.history)) {
         user.history = [];
       }
@@ -1319,7 +1558,7 @@
       // Render QR Code for Authenticator Apps
       const qrEl = document.getElementById('sec-qrcode');
       qrEl.innerHTML = '';
-      const otpAuthUri = `otpauth://totp/TradeSim:${encodeURIComponent(user.email)}?secret=${user.twoFactorSecret}&issuer=TradeSim`;
+      const otpAuthUri = `otpauth://totp/VongTrade:${encodeURIComponent(user.email)}?secret=${user.twoFactorSecret}&issuer=VongTrade`;
       if (typeof QRCode !== 'undefined') {
         new QRCode(qrEl, {
           text: otpAuthUri,
@@ -1531,7 +1770,7 @@
       const recipient = findUserByEmailOrUid(recipientQuery);
       if (!recipient) {
         msg.style.color = 'var(--red)';
-        msg.textContent = 'ບໍ່ພົບບັນຊີຜູ້ຮັບ (ລອງໃຊ້ alice@tradesim.app ຫຼື UID-1002)';
+        msg.textContent = 'ບໍ່ພົບບັນຊີຜູ້ຮັບ (ລອງໃຊ້ alice@vongtrade.app ຫຼື UID-1002)';
         return;
       }
       if (recipient.email === sender.email) {
@@ -1667,7 +1906,8 @@
 
         let totalCoinsCost = 0;
         let totalCoinsNow = 0;
-        ['BTC', 'ETH', 'SOL'].forEach(sym => {
+        CMC_TOP_60.forEach(c => {
+          const sym = c.sym;
           const q = user.balances[sym] || 0;
           const entry = user.avgEntry[sym] || market[sym].price;
           totalCoinsCost += q * entry;
@@ -1683,25 +1923,33 @@
         const equity = (user.balances.USD || 0) + totalCoinsNow;
         document.getElementById('total-equity-usd').textContent = formatUSD(equity);
 
-        document.getElementById('assets-grid').innerHTML = ['USD', 'BTC', 'ETH', 'SOL'].map(a => {
+        // Show USD + held coins + current selected coin + top 12 CMC coins in grid (with scroll/compact layout)
+        const visibleSyms = Array.from(new Set([
+          currentAsset,
+          ...CMC_TOP_60.filter(c => (user.balances[c.sym] || 0) > 0).map(c => c.sym),
+          ...CMC_TOP_60.slice(0, 12).map(c => c.sym)
+        ]));
+
+        const usdTile = `<div class="asset-tile"><span>USD (Cash)</span><strong>${formatUSD(user.balances.USD || 0)}</strong><small style="color:var(--muted)">ຍອດເງິນສົດພ້ອມເທຣດ</small></div>`;
+        const coinTiles = visibleSyms.map(a => {
           const val = user.balances[a] || 0;
-          if (a === 'USD') {
-            return `<div class="asset-tile"><span>USD (Cash)</span><strong>${formatUSD(val)}</strong><small style="color:var(--muted)">ຍອດເງິນສົດພ້ອມເທຣດ</small></div>`;
-          }
-          const usdVal = val * market[a].price;
-          const aEntry = user.avgEntry[a] || market[a].price;
+          const mInfo = market[a];
+          const usdVal = val * mInfo.price;
+          const aEntry = user.avgEntry[a] || mInfo.price;
           const aCost = val * aEntry;
           const aPnl = val > 0 ? (usdVal - aCost) : 0;
           const aPct = aCost > 0 ? (aPnl / aCost) * 100 : 0;
           const s = aPnl >= 0 ? '+' : '';
           const c = aPnl >= 0 ? 'up' : 'down';
+          const dec = mInfo.price < 0.01 ? 0 : (mInfo.price < 1 ? 2 : 4);
           return `<div class="asset-tile">
-            <span>${a} <small style="color:var(--muted)">(ທຶນ ${formatUSD(aEntry)})</small></span>
-            <strong>${val.toFixed(4)} ${a}</strong>
+            <span>#${mInfo.rank} ${a} <small style="color:var(--muted)">(${formatUSD(mInfo.price)})</small></span>
+            <strong>${val.toFixed(dec)} ${a}</strong>
             <small style="color:var(--muted);display:block;">ມູນຄ່າ: ${formatUSD(usdVal)}</small>
             <small class="${c}" style="font-weight:700;display:block;margin-top:2px;">PnL: ${s}${formatUSD(aPnl)} (${s}${aPct.toFixed(2)}%)</small>
           </div>`;
         }).join('');
+        document.getElementById('assets-grid').innerHTML = usdTile + coinTiles;
 
         const dwAsset = document.getElementById('dw-asset').value;
         document.getElementById('dw-bal-hint').textContent = `ຍອດ: ${formatCoin(user.balances[dwAsset] || 0, dwAsset)}`;
@@ -1743,6 +1991,7 @@
         document.getElementById('assets-grid').innerHTML = '<div style="color:var(--muted);font-size:0.85rem;">ກະລຸນາລັອກອິນເພື່ອເບິ່ງຍອດຊັບສິນ</div>';
         document.getElementById('tx-history-body').innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;">ກະລຸນາລັອກອິນ</td></tr>';
       }
+      renderProPanels();
     }
 
     // --- 9. Event Listeners ---
@@ -1782,7 +2031,7 @@
     document.getElementById('btn-login').addEventListener('click', handleLoginStep1);
     document.getElementById('btn-google-demo').addEventListener('click', () => {
       loginWithGoogleProfile({
-        email: 'google.user@tradesim.app',
+        email: 'google.user@vongtrade.app',
         name: 'Google Trader',
         provider: 'Google (Demo)'
       });
@@ -1899,6 +2148,351 @@
         renderAllUI();
       });
     });
+
+
+    // --- 10. VongTrade Pro: Futures, Options & Copy Trade ---
+    let futSide = 'long';
+    let optType = 'call';
+
+    function ensureProFields(user) {
+      if (!user) return;
+      if (!Array.isArray(user.futuresPositions)) user.futuresPositions = [];
+      if (!Array.isArray(user.optionsPositions)) user.optionsPositions = [];
+      if (!user.copyTrade) user.copyTrade = { active: false, leader: 'LaoQuant_Pro', allocated: 0, pnl: 0 };
+    }
+
+    function calcLiqPrice(entryPrice, lev, side) {
+      if (!entryPrice || lev <= 0) return 0;
+      const movePct = 0.85 / lev;
+      return side === 'long' ? Math.max(0, entryPrice * (1 - movePct)) : entryPrice * (1 + movePct);
+    }
+
+    function renderProPanels() {
+      const m = market[currentAsset];
+      const user = getCurrentUser();
+      const lev = parseInt(document.getElementById('fut-leverage')?.value || '10', 10);
+      const marginVal = parseFloat(document.getElementById('fut-margin')?.value || '0') || 0;
+      const posSize = marginVal * lev;
+      const liqP = calcLiqPrice(m.price, lev, futSide);
+
+      if (document.getElementById('fut-lev-val')) document.getElementById('fut-lev-val').textContent = `${lev}x`;
+      if (document.getElementById('fut-pos-size')) document.getElementById('fut-pos-size').textContent = formatUSD(posSize);
+      if (document.getElementById('fut-entry-price')) document.getElementById('fut-entry-price').textContent = formatUSD(m.price);
+      if (document.getElementById('fut-liq-price')) document.getElementById('fut-liq-price').textContent = formatUSD(liqP);
+
+      const strikeInput = document.getElementById('opt-strike');
+      if (strikeInput && !strikeInput.value) {
+        strikeInput.value = roundPrice(m.price, m.base);
+      }
+
+      if (!user) {
+        if (document.getElementById('fut-avail-usd')) document.getElementById('fut-avail-usd').textContent = 'USD: $0.00';
+        if (document.getElementById('opt-avail-usd')) document.getElementById('opt-avail-usd').textContent = 'USD: $0.00';
+        if (document.getElementById('copy-avail-usd')) document.getElementById('copy-avail-usd').textContent = 'USD: $0.00';
+        return;
+      }
+
+      ensureProFields(user);
+      document.getElementById('fut-avail-usd').textContent = `USD: ${formatUSD(user.balances.USD)}`;
+      document.getElementById('opt-avail-usd').textContent = `USD: ${formatUSD(user.balances.USD)}`;
+      document.getElementById('copy-avail-usd').textContent = `USD: ${formatUSD(user.balances.USD)}`;
+
+      // Render open Futures positions with live PnL
+      const futBox = document.getElementById('fut-positions-list');
+      if (futBox) {
+        if (!user.futuresPositions.length) {
+          futBox.innerHTML = '<div style="color:var(--muted);">ຍັງບໍ່ມີສະຖານະ Futures ເປີດຢູ່</div>';
+        } else {
+          futBox.innerHTML = user.futuresPositions.map((p, idx) => {
+            const curP = market[p.asset]?.price || p.entry;
+            const rawPnl = p.side === 'long'
+              ? ((curP - p.entry) / p.entry) * p.size
+              : ((p.entry - curP) / p.entry) * p.size;
+            const cls = rawPnl >= 0 ? 'up' : 'down';
+            return `<div class="info-box" style="margin-bottom:6px; padding:8px;">
+              <div class="info-row">
+                <span><strong>${p.asset} ${p.side.toUpperCase()} ${p.lev}x</strong> (Margin ${formatUSD(p.margin)})</span>
+                <span class="${cls}"><strong>${rawPnl >= 0 ? '+' : ''}${formatUSD(rawPnl)}</strong></span>
+              </div>
+              <div class="info-row" style="margin-bottom:0;">
+                <span>Entry ${formatUSD(p.entry)} → Now ${formatUSD(curP)}</span>
+                <button class="btn" style="padding:2px 8px; font-size:0.72rem;" onclick="closeFuturePosition(${idx})">ປິດສະຖານະ</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Render active Options
+      const optBox = document.getElementById('opt-positions-list');
+      if (optBox) {
+        if (!user.optionsPositions.length) {
+          optBox.innerHTML = '<div style="color:var(--muted);">ຍັງບໍ່ມີສັນຍາ Options</div>';
+        } else {
+          optBox.innerHTML = user.optionsPositions.map((o, idx) => {
+            const curP = market[o.asset]?.price || o.strike;
+            const itm = o.type === 'call' ? curP > o.strike : curP < o.strike;
+            return `<div class="info-box" style="margin-bottom:6px; padding:8px;">
+              <div class="info-row">
+                <span><strong>${o.asset} ${o.type.toUpperCase()}</strong> Strike ${formatUSD(o.strike)} (${o.expiry})</span>
+                <span class="${itm ? 'up' : 'warn'}">${itm ? 'IN-THE-MONEY' : 'AT/OUT'}</span>
+              </div>
+              <div class="info-row" style="margin-bottom:0;">
+                <span>Premium: ${formatUSD(o.cost)}</span>
+                <button class="btn" style="padding:2px 8px; font-size:0.72rem;" onclick="settleOption(${idx})">ໃຊ້ສິດ / ປິດ</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Render Copy Trade status
+      const copyBox = document.getElementById('copy-status-box');
+      if (copyBox) {
+        if (user.copyTrade.active) {
+          const simPnl = user.copyTrade.allocated * 0.024;
+          const sgn = simPnl >= 0 ? '+' : '';
+          copyBox.innerHTML = `<div class="info-box" style="padding:8px;">
+            <div class="info-row"><span>ສະຖານະ:</span><strong class="up">ACTIVE (${user.copyTrade.leader})</strong></div>
+            <div class="info-row"><span>ທຶນ Copy:</span><strong>${formatUSD(user.copyTrade.allocated)}</strong></div>
+            <div class="info-row" style="margin-bottom:0;"><span>Est. Copy PnL:</span><strong class="up">${sgn}${formatUSD(simPnl)} (+2.40%)</strong></div>
+          </div>`;
+        } else {
+          copyBox.innerHTML = '<div style="color:var(--muted);">ຍັງບໍ່ໄດ້ເປີດ Copy Trade</div>';
+        }
+      }
+    }
+
+    function openFutureOrder() {
+      const msg = document.getElementById('pro-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureProFields(user);
+      const lev = parseInt(document.getElementById('fut-leverage').value, 10);
+      const margin = parseFloat(document.getElementById('fut-margin').value);
+      const price = market[currentAsset].price;
+      if (!margin || margin <= 0) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນ Margin (USD)';
+        return;
+      }
+      if (margin > user.balances.USD + 1e-8) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ຍອດ USD ບໍ່ພຽງພໍສຳລັບ Margin';
+        return;
+      }
+      user.balances.USD = Math.max(0, user.balances.USD - margin);
+      const size = margin * lev;
+      user.futuresPositions.push({
+        asset: currentAsset,
+        side: futSide,
+        lev,
+        margin,
+        size,
+        entry: price
+      });
+      pushHistory(user, `FUT ${futSide.toUpperCase()} ${lev}x`, currentAsset, formatUSD(size), `Margin ${formatUSD(margin)} @ ${formatUSD(price)}`, 'OPEN');
+      document.getElementById('fut-margin').value = '';
+      saveStore();
+      renderAllUI();
+      msg.style.color = 'var(--green)';
+      msg.textContent = `ເປີດສະຖານະ Futures ${futSide.toUpperCase()} ${lev}x ສຳເລັດ`;
+    }
+
+    function closeFuturePosition(idx) {
+      const user = getCurrentUser();
+      if (!user) return;
+      ensureProFields(user);
+      const p = user.futuresPositions[idx];
+      if (!p) return;
+      const curP = market[p.asset]?.price || p.entry;
+      const pnl = p.side === 'long'
+        ? ((curP - p.entry) / p.entry) * p.size
+        : ((p.entry - curP) / p.entry) * p.size;
+      const returned = Math.max(0, p.margin + pnl);
+      user.balances.USD += returned;
+      user.futuresPositions.splice(idx, 1);
+      pushHistory(user, 'CLOSE FUT', p.asset, formatUSD(p.size), `Exit @ ${formatUSD(curP)}`, `${pnl >= 0 ? '+' : ''}${formatUSD(pnl)}`);
+      saveStore();
+      renderAllUI();
+    }
+
+    function buyOptionContract() {
+      const msg = document.getElementById('pro-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureProFields(user);
+      const expiry = document.getElementById('opt-expiry').value;
+      const strike = parseFloat(document.getElementById('opt-strike').value) || market[currentAsset].price;
+      const cost = parseFloat(document.getElementById('opt-cost').value);
+      if (!cost || cost <= 0) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນ Premium (USD)';
+        return;
+      }
+      if (cost > user.balances.USD + 1e-8) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ຍອດ USD ບໍ່ພຽງພໍ';
+        return;
+      }
+      user.balances.USD = Math.max(0, user.balances.USD - cost);
+      user.optionsPositions.push({
+        asset: currentAsset,
+        type: optType,
+        expiry,
+        strike,
+        cost
+      });
+      pushHistory(user, `OPT ${optType.toUpperCase()}`, currentAsset, formatUSD(cost), `Strike ${formatUSD(strike)} (${expiry})`, 'ACTIVE');
+      document.getElementById('opt-cost').value = '';
+      saveStore();
+      renderAllUI();
+      msg.style.color = 'var(--green)';
+      msg.textContent = `ຊື້ສັນຍາ ${optType.toUpperCase()} Option ສຳເລັດ`;
+    }
+
+    function settleOption(idx) {
+      const user = getCurrentUser();
+      if (!user) return;
+      ensureProFields(user);
+      const o = user.optionsPositions[idx];
+      if (!o) return;
+      const curP = market[o.asset]?.price || o.strike;
+      const itm = o.type === 'call' ? curP > o.strike : curP < o.strike;
+      const payout = itm ? o.cost * 1.85 : o.cost * 0.1;
+      const net = payout - o.cost;
+      user.balances.USD += payout;
+      user.optionsPositions.splice(idx, 1);
+      pushHistory(user, 'SETTLE OPT', o.asset, formatUSD(payout), `${o.type.toUpperCase()} Strike ${formatUSD(o.strike)}`, `${net >= 0 ? '+' : ''}${formatUSD(net)}`);
+      saveStore();
+      renderAllUI();
+    }
+
+    function startCopyTrade() {
+      const msg = document.getElementById('pro-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureProFields(user);
+      const leader = document.getElementById('copy-leader-select').value;
+      const alloc = parseFloat(document.getElementById('copy-alloc-usd').value);
+      if (!alloc || alloc < 10) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ຈັດສັນທຶນ Copy ຢ່າງໜ້ອຍ $10';
+        return;
+      }
+      if (alloc > user.balances.USD + 1e-8) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ຍອດ USD ບໍ່ພຽງພໍ';
+        return;
+      }
+      user.balances.USD = Math.max(0, user.balances.USD - alloc);
+      user.copyTrade = {
+        active: true,
+        leader,
+        allocated: (user.copyTrade.allocated || 0) + alloc,
+        pnl: 0
+      };
+      pushHistory(user, 'COPY START', 'USD', formatUSD(alloc), `Master: ${leader}`, 'ACTIVE');
+      document.getElementById('copy-alloc-usd').value = '';
+      saveStore();
+      renderAllUI();
+      msg.style.color = 'var(--green)';
+      msg.textContent = `ເລີ່ມ Copy Trade ກັບ ${leader} ສຳເລັດ`;
+    }
+
+    function stopCopyTrade() {
+      const msg = document.getElementById('pro-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureProFields(user);
+      if (!user.copyTrade.active) return;
+      const profit = user.copyTrade.allocated * 0.024;
+      const totalReturn = user.copyTrade.allocated + profit;
+      user.balances.USD += totalReturn;
+      const leader = user.copyTrade.leader;
+      user.copyTrade = { active: false, leader, allocated: 0, pnl: 0 };
+      pushHistory(user, 'COPY STOP', 'USD', formatUSD(totalReturn), `Closed ${leader}`, `+${formatUSD(profit)}`);
+      saveStore();
+      renderAllUI();
+      msg.style.color = 'var(--green)';
+      msg.textContent = `ປິດ Copy Trade ແລະ ຄືນທຶນພ້ອມກຳໄລ ${formatUSD(totalReturn)} ແລ້ວ`;
+    }
+
+    document.getElementById('pro-feature-tabs')?.addEventListener('click', e => {
+      const btn = e.target.closest('.sub-tab');
+      if (!btn) return;
+      const tab = btn.dataset.pro;
+      document.querySelectorAll('#pro-feature-tabs .sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pro-tab-futures').classList.toggle('hidden', tab !== 'futures');
+      document.getElementById('pro-tab-options').classList.toggle('hidden', tab !== 'options');
+      document.getElementById('pro-tab-copy').classList.toggle('hidden', tab !== 'copy');
+      document.getElementById('pro-msg').textContent = '';
+      renderProPanels();
+    });
+
+    document.getElementById('fut-side-long')?.addEventListener('click', () => {
+      futSide = 'long';
+      document.getElementById('fut-side-long').classList.add('active');
+      document.getElementById('fut-side-short').classList.remove('active');
+      const lev = document.getElementById('fut-leverage').value;
+      document.getElementById('btn-open-future').className = 'btn btn-green';
+      document.getElementById('btn-open-future').style.width = '100%';
+      document.getElementById('btn-open-future').textContent = `ເປີດອໍເດີ Futures Long (${lev}x)`;
+      renderProPanels();
+    });
+
+    document.getElementById('fut-side-short')?.addEventListener('click', () => {
+      futSide = 'short';
+      document.getElementById('fut-side-short').classList.add('active');
+      document.getElementById('fut-side-long').classList.remove('active');
+      const lev = document.getElementById('fut-leverage').value;
+      document.getElementById('btn-open-future').className = 'btn btn-red';
+      document.getElementById('btn-open-future').style.width = '100%';
+      document.getElementById('btn-open-future').textContent = `ເປີດອໍເດີ Futures Short (${lev}x)`;
+      renderProPanels();
+    });
+
+    document.getElementById('fut-leverage')?.addEventListener('input', () => {
+      const lev = document.getElementById('fut-leverage').value;
+      const btn = document.getElementById('btn-open-future');
+      if (btn) btn.textContent = `ເປີດອໍເດີ Futures ${futSide === 'long' ? 'Long' : 'Short'} (${lev}x)`;
+      renderProPanels();
+    });
+
+    document.getElementById('fut-margin')?.addEventListener('input', renderProPanels);
+    document.getElementById('btn-open-future')?.addEventListener('click', openFutureOrder);
+
+    document.getElementById('opt-type-call')?.addEventListener('click', () => {
+      optType = 'call';
+      document.getElementById('opt-type-call').classList.add('active');
+      document.getElementById('opt-type-put').classList.remove('active');
+      document.getElementById('btn-buy-option').textContent = 'ຊື້ສັນຍາ CALL Option';
+      renderProPanels();
+    });
+
+    document.getElementById('opt-type-put')?.addEventListener('click', () => {
+      optType = 'put';
+      document.getElementById('opt-type-put').classList.add('active');
+      document.getElementById('opt-type-call').classList.remove('active');
+      document.getElementById('btn-buy-option').textContent = 'ຊື້ສັນຍາ PUT Option';
+      renderProPanels();
+    });
+
+    document.getElementById('btn-buy-option')?.addEventListener('click', buyOptionContract);
+    document.getElementById('btn-start-copy')?.addEventListener('click', startCopyTrade);
+    document.getElementById('btn-stop-copy')?.addEventListener('click', stopCopyTrade);
+
+    // ເຕີມລາຍຊື່ຫຼຽນ 60 ອັນດັບ CoinMarketCap ໃນ dropdown ຝາກ/ໂອນ
+    (function populateCoinSelects() {
+      const opts = CMC_TOP_60.map(c => `<option value="${c.sym}">#${c.rank} ${c.sym} (${c.name})</option>`).join('');
+      const intSel = document.getElementById('int-asset');
+      const extSel = document.getElementById('ext-asset');
+      const dwSel = document.getElementById('dw-asset');
+      if (intSel) intSel.innerHTML = opts + '<option value="USD">USD</option>';
+      if (extSel) extSel.innerHTML = opts;
+      if (dwSel) dwSel.innerHTML = '<option value="USD">USD (Cash)</option>' + opts;
+    })();
 
     // ເລີ່ມຕົ້ນລະບົບ
     const bootUser = getCurrentUser();
