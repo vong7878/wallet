@@ -759,7 +759,8 @@
           <button class="sub-tab active" data-mode="deposit-withdraw">ຝາກ / ຖອນ</button>
           <button class="sub-tab" data-mode="internal">ໂອນໃນເອກເຊນ</button>
           <button class="sub-tab" data-mode="external">ໂອນນອກເອກເຊນ</button>
-          <button class="sub-tab" data-mode="web-bar" style="grid-column: span 3; border-color: var(--accent); color: #93c5fd;">🌐 ໂອນໄປເວັບບາ (Web App / URL Bridge)</button>
+          <button class="sub-tab" data-mode="bank">🏦 ທະນາຄານ (Bank)</button>
+          <button class="sub-tab" data-mode="web-bar" style="grid-column: span 2; border-color: var(--accent); color: #93c5fd;">🌐 ໂອນໄປເວັບບາ (Web App / URL Bridge)</button>
         </div>
 
         <!-- Mode A: ຝາກ / ຖອນ -->
@@ -867,6 +868,57 @@
           </div>
           <button class="btn btn-primary" style="width: 100%;" id="btn-ext-submit">ຖອນ / ໂອນອອກນອກເອກເຊນ</button>
         </div>
+        <!-- Mode E: ຝາກ / ຖອນ ຜ່ານທະນາຄານ (Bank Deposit / Withdraw) -->
+        <div id="mode-bank" class="hidden">
+          <div class="tabs-2">
+            <button class="sub-tab active" id="bank-type-deposit">ຝາກເຂົ້າທະນາຄານ</button>
+            <button class="sub-tab" id="bank-type-withdraw">ຖອນອອກທະນາຄານ</button>
+          </div>
+          <div class="form-group">
+            <label><span>ເລືອກທະນາຄານ (Bank)</span></label>
+            <select id="bank-name">
+              <option value="BCEL (ການຄ້າຕ່າງປະເທດລາວ)">BCEL (ການຄ້າຕ່າງປະເທດລາວ)</option>
+              <option value="LDB (ພັດທະນາລາວ)">LDB (ພັດທະນາລາວ)</option>
+              <option value="APB (ສົ່ງເສີມກະສິກຳ)">APB (ສົ່ງເສີມກະສິກຳ)</option>
+              <option value="JDB (ຮ່ວມພັດທະນາ)">JDB (ຮ່ວມພັດທະນາ)</option>
+              <option value="Vietcombank (VCB)">Vietcombank (VCB)</option>
+              <option value="MB Bank (MBB)">MB Bank (MBB)</option>
+              <option value="Techcombank (TCB)">Techcombank (TCB)</option>
+              <option value="KBANK (ກະສິກອນໄທ)">KBANK (ກະສິກອນໄທ)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><span>ສະກຸນເງິນ (Currency)</span></label>
+            <select id="bank-currency">
+              <option value="USD">USD (1:1 ກັບຍອດ USD ໃນລະບົບ)</option>
+              <option value="LAK">LAK (ອັດຕາອ້າງອີງ ~21,500 LAK/USD)</option>
+              <option value="VND">VND (ອັດຕາອ້າງອີງ ~25,400 VND/USD)</option>
+              <option value="THB">THB (ອັດຕາອ້າງອີງ ~34.50 THB/USD)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><span>ເລກບັນຊີທະນາຄານ (Account Number)</span></label>
+            <input type="text" id="bank-account-no" placeholder="ຕົວຢ່າງ: 010-12-00-123456-001" />
+          </div>
+          <div class="form-group">
+            <label><span>ຊື່ເຈົ້າຂອງບັນຊີ (Account Holder)</span></label>
+            <input type="text" id="bank-account-name" placeholder="ຊື່-ນາມສະກຸນ ເຈົ້າຂອງບັນຊີ" />
+          </div>
+          <div class="form-group">
+            <label>
+              <span>ຈຳນວນເງິນ</span>
+              <span id="bank-bal-hint">USD ພ້ອມໃຊ້: -</span>
+            </label>
+            <input type="number" id="bank-amount" step="0.01" min="0" placeholder="0.00" />
+          </div>
+          <div class="info-box">
+            <div class="info-row"><span>ເລກອ້າງອີງ (Ref / Transfer Note):</span><strong id="bank-ref-code">VT-BANK-...</strong></div>
+            <div class="info-row"><span>ເທົ່າກັບຍອດ USD ໃນລະບົບ:</span><strong id="bank-usd-equiv">$0.00</strong></div>
+            <div class="info-row"><span>ຄ່າທຳນຽມທະນາຄານ:</span><strong id="bank-fee-label">0.00 USD</strong></div>
+          </div>
+          <button class="btn btn-green" style="width: 100%;" id="btn-bank-submit">ຢືນຢັນການຝາກຜ່ານທະນາຄານ</button>
+        </div>
+
         <!-- Mode D: ໂອນໄປເວັບບາ (Web App / URL Bridge) -->
         <div id="mode-web-bar" class="hidden">
           <div class="form-group">
@@ -2278,6 +2330,7 @@
         document.getElementById('tx-history-body').innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;">ກະລຸນາລັອກອິນ</td></tr>';
       }
       renderProPanels();
+      updateBankPreview();
       updateWebBarPreview();
     }
 
@@ -2399,6 +2452,7 @@
       document.getElementById('mode-deposit-withdraw').classList.toggle('hidden', walletMode !== 'deposit-withdraw');
       document.getElementById('mode-internal').classList.toggle('hidden', walletMode !== 'internal');
       document.getElementById('mode-external').classList.toggle('hidden', walletMode !== 'external');
+      document.getElementById('mode-bank').classList.toggle('hidden', walletMode !== 'bank');
       document.getElementById('mode-web-bar').classList.toggle('hidden', walletMode !== 'web-bar');
       document.getElementById('wallet-msg').textContent = '';
       renderAllUI();
@@ -2939,6 +2993,192 @@
     });
 
     document.getElementById('btn-wb-submit')?.addEventListener('click', () => handleWebBarTransfer(true));
+
+    // --- 11. ຝາກ / ຖອນ ຜ່ານທະນາຄານ (Bank Transfer) ---
+    let bankActionType = 'deposit';
+    const BANK_RATES_PER_USD = {
+      USD: 1,
+      LAK: 21500,
+      VND: 25400,
+      THB: 34.5
+    };
+
+    function getBankRate(currency) {
+      return BANK_RATES_PER_USD[currency] || 1;
+    }
+
+    function formatBankAmount(amount, currency) {
+      const n = Number(amount || 0);
+      if (currency === 'USD') return formatUSD(n);
+      const dec = (currency === 'LAK' || currency === 'VND') ? 0 : 2;
+      return `${n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })} ${currency}`;
+    }
+
+    function updateBankPreview() {
+      const nameEl = document.getElementById('bank-name');
+      if (!nameEl) return;
+      const user = getCurrentUser();
+      const currency = document.getElementById('bank-currency').value;
+      const amt = parseFloat(document.getElementById('bank-amount').value) || 0;
+      const rate = getBankRate(currency);
+      const usdVal = currency === 'USD' ? amt : (amt / rate);
+      const feeUsd = bankActionType === 'withdraw' ? Math.max(0.5, usdVal * 0.002) : 0;
+
+      if (user) {
+        const usdBal = user.balances.USD || 0;
+        const maxInCur = currency === 'USD' ? usdBal : usdBal * rate;
+        document.getElementById('bank-bal-hint').textContent = `USD: ${formatUSD(usdBal)} (~${formatBankAmount(maxInCur, currency)})`;
+      } else {
+        document.getElementById('bank-bal-hint').textContent = 'ກະລຸນາລັອກອິນ';
+      }
+
+      document.getElementById('bank-usd-equiv').textContent = formatUSD(usdVal);
+      document.getElementById('bank-fee-label').textContent = bankActionType === 'withdraw'
+        ? `${formatUSD(feeUsd)} (${formatBankAmount(feeUsd * rate, currency)})`
+        : '0.00 USD (ຟຣີ)';
+    }
+
+    async function recordBankTransferInCloud(user, record) {
+      if (!window.vongCloud || !window.vongCloud.db) return;
+      try {
+        const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        await setDoc(doc(window.vongCloud.db, "vongtrade_bank_transfers", record.refCode), {
+          ...record,
+          userUid: user.uid,
+          userEmail: user.email,
+          createdAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    function handleBankTransfer() {
+      const msg = document.getElementById('wallet-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      ensureAccountFields(user);
+
+      const bankName = document.getElementById('bank-name').value;
+      const currency = document.getElementById('bank-currency').value;
+      const accNo = document.getElementById('bank-account-no').value.trim();
+      const accName = document.getElementById('bank-account-name').value.trim();
+      const amt = parseFloat(document.getElementById('bank-amount').value);
+
+      if (!accNo || accNo.length < 4) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນເລກບັນຊີທະນາຄານໃຫ້ຖືກຕ້ອງ';
+        return;
+      }
+      if (!accName) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນຊື່ເຈົ້າຂອງບັນຊີທະນາຄານ';
+        return;
+      }
+      if (!amt || amt <= 0) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ';
+        return;
+      }
+
+      const rate = getBankRate(currency);
+      const usdAmount = currency === 'USD' ? amt : (amt / rate);
+      const refCode = 'VT-BNK-' + Date.now().toString(36).toUpperCase();
+      document.getElementById('bank-ref-code').textContent = refCode;
+
+      if (bankActionType === 'deposit') {
+        user.balances.USD = (user.balances.USD || 0) + usdAmount;
+        pushHistory(
+          user,
+          'BANK DEPOSIT',
+          'USD',
+          formatUSD(usdAmount),
+          `${bankName} • ${accNo} (${accName}) • ${formatBankAmount(amt, currency)} • ${refCode}`,
+          'ສຳເລັດ'
+        );
+        document.getElementById('bank-amount').value = '';
+        saveStore();
+        renderAllUI();
+        recordBankTransferInCloud(user, {
+          refCode,
+          action: 'deposit',
+          bankName,
+          currency,
+          accountNo: accNo,
+          accountName: accName,
+          amountCurrency: amt,
+          usdAmount,
+          feeUsd: 0
+        });
+        msg.style.color = 'var(--green)';
+        msg.textContent = `ຝາກເງິນຜ່ານ ${bankName} (${formatBankAmount(amt, currency)} = ${formatUSD(usdAmount)}) • Ref: ${refCode} ສຳເລັດ!`;
+      } else {
+        const feeUsd = Math.max(0.5, usdAmount * 0.002);
+        const totalDeductUsd = usdAmount + feeUsd;
+        if (totalDeductUsd > (user.balances.USD || 0) + 1e-8) {
+          msg.style.color = 'var(--red)';
+          msg.textContent = `ຍອດ USD ບໍ່ພຽງພໍສຳລັບຖອນ + ຄ່າທຳນຽມ (ຕ້ອງການ ${formatUSD(totalDeductUsd)})`;
+          return;
+        }
+        runWith2FAGuard(`ຖອນເງິນ ${formatBankAmount(amt, currency)} (${formatUSD(usdAmount)}) ໄປ ${bankName} (${accNo})`, () => {
+          user.balances.USD = Math.max(0, (user.balances.USD || 0) - totalDeductUsd);
+          pushHistory(
+            user,
+            'BANK WITHDRAW',
+            'USD',
+            formatUSD(usdAmount),
+            `${bankName} • ${accNo} (${accName}) • ${formatBankAmount(amt, currency)} • Fee ${formatUSD(feeUsd)} • ${refCode}`,
+            'ສຳເລັດ (2FA)'
+          );
+          document.getElementById('bank-amount').value = '';
+          saveStore();
+          renderAllUI();
+          recordBankTransferInCloud(user, {
+            refCode,
+            action: 'withdraw',
+            bankName,
+            currency,
+            accountNo: accNo,
+            accountName: accName,
+            amountCurrency: amt,
+            usdAmount,
+            feeUsd
+          });
+          msg.style.color = 'var(--green)';
+          msg.textContent = `ຖອນເງິນຜ່ານ ${bankName} (${formatBankAmount(amt, currency)}) • Ref: ${refCode} ສຳເລັດ!`;
+        });
+      }
+    }
+
+    document.getElementById('bank-type-deposit')?.addEventListener('click', () => {
+      bankActionType = 'deposit';
+      document.getElementById('bank-type-deposit').classList.add('active');
+      document.getElementById('bank-type-withdraw').classList.remove('active');
+      const btn = document.getElementById('btn-bank-submit');
+      btn.className = 'btn btn-green';
+      btn.style.width = '100%';
+      btn.textContent = 'ຢືນຢັນການຝາກຜ່ານທະນາຄານ';
+      updateBankPreview();
+    });
+
+    document.getElementById('bank-type-withdraw')?.addEventListener('click', () => {
+      bankActionType = 'withdraw';
+      document.getElementById('bank-type-withdraw').classList.add('active');
+      document.getElementById('bank-type-deposit').classList.remove('active');
+      const btn = document.getElementById('btn-bank-submit');
+      btn.className = 'btn btn-red';
+      btn.style.width = '100%';
+      btn.textContent = 'ຢືນຢັນການຖອນຜ່ານທະນາຄານ';
+      updateBankPreview();
+    });
+
+    ['bank-name', 'bank-currency', 'bank-account-no', 'bank-account-name', 'bank-amount'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', updateBankPreview);
+        el.addEventListener('change', updateBankPreview);
+      }
+    });
+
+    document.getElementById('btn-bank-submit')?.addEventListener('click', handleBankTransfer);
 
     // ເລີ່ມຕົ້ນລະບົບ
     const bootUser = getCurrentUser();
