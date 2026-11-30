@@ -759,6 +759,7 @@
           <button class="sub-tab active" data-mode="deposit-withdraw">ຝາກ / ຖອນ</button>
           <button class="sub-tab" data-mode="internal">ໂອນໃນເອກເຊນ</button>
           <button class="sub-tab" data-mode="external">ໂອນນອກເອກເຊນ</button>
+          <button class="sub-tab" data-mode="web-bar" style="grid-column: span 3; border-color: var(--accent); color: #93c5fd;">🌐 ໂອນໄປເວັບບາ (Web App / URL Bridge)</button>
         </div>
 
         <!-- Mode A: ຝາກ / ຖອນ -->
@@ -817,6 +818,16 @@
         <!-- Mode C: ໂອນພາຍນອກເອກເຊນ -->
         <div id="mode-external" class="hidden">
           <div class="form-group">
+            <label><span>ເອກເຊນປາຍທາງ (External Exchange)</span></label>
+            <select id="ext-exchange">
+              <option value="Binance">Binance</option>
+              <option value="MEXC">MEXC</option>
+              <option value="OKX">OKX</option>
+              <option value="Bybit">Bybit</option>
+              <option value="External Wallet">External Wallet / Other</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label><span>ເລືອກຫຼຽນ</span></label>
             <select id="ext-asset">
               <option value="BTC">BTC</option>
@@ -829,12 +840,18 @@
             <select id="ext-network">
               <option value="Bitcoin Mainnet">Bitcoin Mainnet</option>
               <option value="ERC-20 (Ethereum)">ERC-20 (Ethereum)</option>
+              <option value="TRC-20 (TRON)">TRC-20 (TRON)</option>
+              <option value="BEP-20 (BNB Chain)">BEP-20 (BNB Chain)</option>
               <option value="Solana">Solana</option>
             </select>
           </div>
           <div class="form-group">
-            <label><span>ທີ່ຢູ່ກະເປົາພາຍນອກ (Wallet Address)</span></label>
-            <input type="text" id="ext-address" placeholder="ວາງ Wallet Address ປາຍທາງ..." />
+            <label><span>ທີ່ຢູ່ກະເປົາພາຍນອກ (Deposit Address)</span></label>
+            <input type="text" id="ext-address" placeholder="ວາງ Deposit Address ຂອງ Binance / MEXC / OKX..." />
+          </div>
+          <div class="form-group">
+            <label><span>Memo / Tag (ຖ້າມີ)</span></label>
+            <input type="text" id="ext-memo" placeholder="Optional Memo / Tag" />
           </div>
           <div class="form-group">
             <label>
@@ -844,11 +861,48 @@
             <input type="number" id="ext-amount" step="0.0001" min="0" placeholder="0.0000" />
           </div>
           <div class="info-box">
+            <div class="info-row"><span>ເອກເຊນປາຍທາງ</span><strong id="ext-exch-preview">Binance</strong></div>
             <div class="info-row"><span>ຄ່າທຳນຽມ Network</span><strong id="ext-fee">0.0005 BTC</strong></div>
             <div class="info-row"><span>ຍອດທີ່ຜູ້ຮັບຈະໄດ້ຮັບ</span><strong id="ext-net-receive">0.0000</strong></div>
           </div>
           <button class="btn btn-primary" style="width: 100%;" id="btn-ext-submit">ຖອນ / ໂອນອອກນອກເອກເຊນ</button>
         </div>
+        <!-- Mode D: ໂອນໄປເວັບບາ (Web App / URL Bridge) -->
+        <div id="mode-web-bar" class="hidden">
+          <div class="form-group">
+            <label><span>ເລືອກຫຼຽນ / ຊັບສິນ</span></label>
+            <select id="wb-asset">
+              <option value="USD">USD</option>
+              <option value="BTC">BTC</option>
+              <option value="ETH">ETH</option>
+              <option value="SOL">SOL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><span>URL ເວັບປາຍທາງ (Web Bar Target URL)</span></label>
+            <input type="text" id="wb-target-url" placeholder="https://example.com/receive" />
+          </div>
+          <div class="form-group">
+            <label><span>ບັນຊີ/ລະຫັດຜູ້ຮັບໃນເວັບປາຍທາງ (Optional)</span></label>
+            <input type="text" id="wb-recipient" placeholder="UID ຫຼື Email ໃນເວັບປາຍທາງ" />
+          </div>
+          <div class="form-group">
+            <label>
+              <span>ຈຳນວນທີ່ຕ້ອງການໂອນ</span>
+              <span id="wb-bal-hint">ພ້ອມໃຊ້: -</span>
+            </label>
+            <input type="number" id="wb-amount" step="0.0001" min="0" placeholder="0.0000" />
+          </div>
+          <div class="info-box">
+            <div class="info-row"><span>ໂໝດ:</span><strong>Web Bridge + Firestore Log</strong></div>
+            <div class="info-row"><span>Link ທີ່ຈະສົ່ງ:</span><strong id="wb-preview-link" style="font-size:0.74rem;">-</strong></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" style="flex:1;" id="btn-wb-copy-link">📋 ກັອບປີ້ Link</button>
+            <button class="btn btn-primary" style="flex:2;" id="btn-wb-submit">🚀 ໂອນ & ເປີດເວັບປາຍທາງ</button>
+          </div>
+        </div>
+
         <div class="msg" id="wallet-msg"></div>
       </div>
 
@@ -1933,19 +1987,34 @@
       });
     }
 
+    async function recordExternalTransferInCloud(user, record) {
+      if (!window.vongCloud || !window.vongCloud.db) return;
+      try {
+        const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        await setDoc(doc(window.vongCloud.db, "vongtrade_external_transfers", record.txId), {
+          ...record,
+          senderUid: user.uid,
+          senderEmail: user.email,
+          createdAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
     function handleExternalTransfer() {
       const msg = document.getElementById('wallet-msg');
       const user = requireAuth(msg);
       if (!user) return;
+      const exchange = document.getElementById('ext-exchange')?.value || 'External Exchange';
       const asset = document.getElementById('ext-asset').value;
       const network = document.getElementById('ext-network').value;
       const address = document.getElementById('ext-address').value.trim();
+      const memo = document.getElementById('ext-memo')?.value.trim() || '';
       const amt = parseFloat(document.getElementById('ext-amount').value);
       const fee = market[asset]?.extFee || 0;
 
       if (!address || address.length < 8) {
         msg.style.color = 'var(--red)';
-        msg.textContent = 'ກະລຸນາປ້ອນ Wallet Address ປາຍທາງໃຫ້ຖືກຕ້ອງ';
+        msg.textContent = 'ກະລຸນາປ້ອນ Deposit / Wallet Address ປາຍທາງໃຫ້ຖືກຕ້ອງ';
         return;
       }
       if (!amt || amt <= fee) {
@@ -1959,23 +2028,36 @@
         return;
       }
 
+      const txId = 'EXT-' + Date.now().toString(36).toUpperCase();
       const shortAddr = address.length > 14 ? `${address.slice(0, 7)}...${address.slice(-6)}` : address;
-      runWith2FAGuard(`ໂອນອອກນອກເອກເຊນ ${formatCoin(amt, asset)} ໄປ ${shortAddr} (${network})`, () => {
+      runWith2FAGuard(`ໂອນອອກນອກເອກເຊນໄປ ${exchange} (${formatCoin(amt, asset)} → ${shortAddr}, ${network})`, () => {
         const netReceive = amt - fee;
         user.balances[asset] = Math.max(0, (user.balances[asset] || 0) - amt);
+        const memoTag = memo ? ` [Memo:${memo}]` : '';
         pushHistory(
           user,
           'TRANSFER EXT',
           asset,
           formatCoin(amt, asset),
-          `${network} → ${shortAddr} (Fee ${fee})`,
-          'Broadcasted (2FA)'
+          `${exchange} (${network}) → ${shortAddr}${memoTag} • ${txId}`,
+          'Recorded (2FA)'
         );
         document.getElementById('ext-amount').value = '';
         saveStore();
         renderAllUI();
+        recordExternalTransferInCloud(user, {
+          txId,
+          exchange,
+          asset,
+          network,
+          address,
+          memo,
+          amount: amt,
+          fee,
+          netReceive
+        });
         msg.style.color = 'var(--green)';
-        msg.textContent = `ສົ່ງອອກນອກເອກເຊນ ${formatCoin(netReceive, asset)} (${network}) ສຳເລັດ`;
+        msg.textContent = `ບັນທຶກການໂອນໄປ ${exchange} (${formatCoin(netReceive, asset)} • ${network} • ${txId}) ສຳເລັດ`;
       });
     }
 
@@ -2102,9 +2184,11 @@
         const intAsset = document.getElementById('int-asset').value;
         document.getElementById('int-bal-hint').textContent = `ພ້ອມໃຊ້: ${formatCoin(user.balances[intAsset] || 0, intAsset)}`;
 
+        const extExch = document.getElementById('ext-exchange')?.value || 'Binance';
         const extAsset = document.getElementById('ext-asset').value;
         const fee = market[extAsset]?.extFee || 0;
         const extAmt = parseFloat(document.getElementById('ext-amount').value) || 0;
+        if (document.getElementById('ext-exch-preview')) document.getElementById('ext-exch-preview').textContent = extExch;
         document.getElementById('ext-bal-hint').textContent = `ພ້ອມໃຊ້: ${formatCoin(user.balances[extAsset] || 0, extAsset)}`;
         document.getElementById('ext-fee').textContent = `${fee} ${extAsset}`;
         document.getElementById('ext-net-receive').textContent = `${Math.max(0, extAmt - fee).toFixed(4)} ${extAsset}`;
@@ -2136,6 +2220,7 @@
         document.getElementById('tx-history-body').innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;">ກະລຸນາລັອກອິນ</td></tr>';
       }
       renderProPanels();
+      updateWebBarPreview();
     }
 
     // --- 9. Event Listeners ---
@@ -2256,6 +2341,7 @@
       document.getElementById('mode-deposit-withdraw').classList.toggle('hidden', walletMode !== 'deposit-withdraw');
       document.getElementById('mode-internal').classList.toggle('hidden', walletMode !== 'internal');
       document.getElementById('mode-external').classList.toggle('hidden', walletMode !== 'external');
+      document.getElementById('mode-web-bar').classList.toggle('hidden', walletMode !== 'web-bar');
       document.getElementById('wallet-msg').textContent = '';
       renderAllUI();
     });
@@ -2274,7 +2360,7 @@
       document.getElementById('btn-dw-submit').textContent = 'ຢືນຢັນການຖອນ';
     });
 
-    ['dw-asset', 'int-asset', 'ext-asset', 'ext-amount'].forEach(id => {
+    ['dw-asset', 'int-asset', 'ext-exchange', 'ext-asset', 'ext-amount'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderAllUI);
       document.getElementById(id).addEventListener('change', renderAllUI);
     });
@@ -2634,9 +2720,167 @@
       const extSel = document.getElementById('ext-asset');
       const dwSel = document.getElementById('dw-asset');
       if (intSel) intSel.innerHTML = opts + '<option value="USD">USD</option>';
+      const wbSel = document.getElementById('wb-asset');
+      if (wbSel) wbSel.innerHTML = '<option value="USD">USD (Cash)</option>' + opts;
       if (extSel) extSel.innerHTML = opts;
       if (dwSel) dwSel.innerHTML = '<option value="USD">USD (Cash)</option>' + opts;
     })();
+
+
+    function buildWebBarBridgeUrl(rawUrl, payload) {
+      let clean = (rawUrl || '').trim();
+      if (!clean) return '';
+      if (!/^https?:\/\//i.test(clean)) clean = 'https://' + clean;
+      try {
+        const u = new URL(clean);
+        u.searchParams.set('vt_tx', payload.txId);
+        u.searchParams.set('vt_from', payload.fromUid);
+        u.searchParams.set('vt_to', payload.toRef || '');
+        u.searchParams.set('vt_asset', payload.asset);
+        u.searchParams.set('vt_amount', String(payload.amount));
+        return u.toString();
+      } catch (_) {
+        const sep = clean.includes('?') ? '&' : '?';
+        return `${clean}${sep}vt_tx=${encodeURIComponent(payload.txId)}&vt_asset=${encodeURIComponent(payload.asset)}&vt_amount=${encodeURIComponent(payload.amount)}`;
+      }
+    }
+
+    function updateWebBarPreview() {
+      const wbAssetEl = document.getElementById('wb-asset');
+      if (!wbAssetEl) return;
+      const user = getCurrentUser();
+      const asset = wbAssetEl.value;
+      const amt = parseFloat(document.getElementById('wb-amount')?.value) || 0;
+      const targetUrl = document.getElementById('wb-target-url')?.value.trim() || '';
+      const toRef = document.getElementById('wb-recipient')?.value.trim() || '';
+      if (user) {
+        document.getElementById('wb-bal-hint').textContent = `ພ້ອມໃຊ້: ${formatCoin(user.balances[asset] || 0, asset)}`;
+      }
+      const previewEl = document.getElementById('wb-preview-link');
+      if (!previewEl) return;
+      if (!targetUrl || amt <= 0) {
+        previewEl.textContent = 'ປ້ອນ URL ແລະ ຈຳນວນເພື່ອສ້າງ Link';
+        return;
+      }
+      const urlBuilt = buildWebBarBridgeUrl(targetUrl, {
+        txId: 'VT-PREVIEW',
+        fromUid: user ? user.uid : 'GUEST',
+        toRef,
+        asset,
+        amount: amt
+      });
+      previewEl.textContent = urlBuilt;
+    }
+
+    async function recordWebBarTransferInCloud(user, txPayload, bridgeUrl) {
+      if (!window.vongCloud || !window.vongCloud.db) return;
+      try {
+        const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+        await setDoc(doc(window.vongCloud.db, "vongtrade_web_transfers", txPayload.txId), {
+          ...txPayload,
+          senderEmail: user.email,
+          bridgeUrl,
+          createdAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    function handleWebBarTransfer(openWindow = true) {
+      const msg = document.getElementById('wallet-msg');
+      const user = requireAuth(msg);
+      if (!user) return;
+      const asset = document.getElementById('wb-asset').value;
+      const rawUrl = document.getElementById('wb-target-url').value.trim();
+      const toRef = document.getElementById('wb-recipient').value.trim();
+      const amt = parseFloat(document.getElementById('wb-amount').value);
+
+      if (!rawUrl) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນ URL ເວັບປາຍທາງ (ເຊັ່ນ https://...)';
+        return;
+      }
+      if (!amt || amt <= 0) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ກະລຸນາປ້ອນຈຳນວນທີ່ຕ້ອງການໂອນໃຫ້ຖືກຕ້ອງ';
+        return;
+      }
+      if (amt > (user.balances[asset] || 0) + 1e-8) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = `ຍອດ ${asset} ບໍ່ພຽງພໍ`;
+        return;
+      }
+
+      const txId = 'VT-' + Date.now().toString(36).toUpperCase();
+      const txPayload = {
+        txId,
+        fromUid: user.uid,
+        toRef: toRef || rawUrl,
+        asset,
+        amount: amt
+      };
+      const bridgeUrl = buildWebBarBridgeUrl(rawUrl, txPayload);
+
+      runWith2FAGuard(`ໂອນ ${formatCoin(amt, asset)} ໄປເວັບບາ (${rawUrl})`, () => {
+        user.balances[asset] = Math.max(0, (user.balances[asset] || 0) - amt);
+        pushHistory(
+          user,
+          'WEB-BAR XFER',
+          asset,
+          formatCoin(amt, asset),
+          `→ ${toRef ? toRef + ' @ ' : ''}${rawUrl} (${txId})`,
+          'Dispatched'
+        );
+        document.getElementById('wb-amount').value = '';
+        saveStore();
+        renderAllUI();
+        recordWebBarTransferInCloud(user, txPayload, bridgeUrl);
+
+        if (openWindow && bridgeUrl) {
+          window.open(bridgeUrl, '_blank', 'noopener,noreferrer');
+        }
+        msg.style.color = 'var(--green)';
+        msg.textContent = `ສົ່ງຂໍ້ມູນໂອນ ${formatCoin(amt, asset)} ໄປເວັບບາ (${txId}) ສຳເລັດ!`;
+      });
+    }
+
+    ['wb-asset', 'wb-target-url', 'wb-recipient', 'wb-amount'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', updateWebBarPreview);
+        el.addEventListener('change', updateWebBarPreview);
+      }
+    });
+
+    document.getElementById('btn-wb-copy-link')?.addEventListener('click', async () => {
+      const msg = document.getElementById('wallet-msg');
+      const rawUrl = document.getElementById('wb-target-url').value.trim();
+      const amt = parseFloat(document.getElementById('wb-amount').value) || 0;
+      const asset = document.getElementById('wb-asset').value;
+      const toRef = document.getElementById('wb-recipient').value.trim();
+      const user = getCurrentUser();
+      if (!rawUrl) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = 'ປ້ອນ URL ເວັບປາຍທາງກ່ອນກັອບປີ້ Link';
+        return;
+      }
+      const link = buildWebBarBridgeUrl(rawUrl, {
+        txId: 'VT-' + Date.now().toString(36).toUpperCase(),
+        fromUid: user ? user.uid : 'GUEST',
+        toRef,
+        asset,
+        amount: amt
+      });
+      try {
+        await navigator.clipboard.writeText(link);
+        msg.style.color = 'var(--green)';
+        msg.textContent = 'ກັອບປີ້ Web Bridge Link ແລ້ວ!';
+      } catch (_) {
+        msg.style.color = 'var(--warn)';
+        msg.textContent = link;
+      }
+    });
+
+    document.getElementById('btn-wb-submit')?.addEventListener('click', () => handleWebBarTransfer(true));
 
     // ເລີ່ມຕົ້ນລະບົບ
     const bootUser = getCurrentUser();
