@@ -323,6 +323,78 @@
   }
   th { color: var(--muted); font-weight: 500; }
   .hidden { display: none !important; }
+
+  /* ປັບໃຫ້ພໍດີທຸກໜ້າຈໍ ແລະ ບໍ່ເຕັ້ນ (Anti-Jump / Responsive) */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .live-price, .price-change, .totp-code-big, td, th, .info-row strong, .asset-tile strong {
+    font-variant-numeric: tabular-nums;
+  }
+  .live-price {
+    display: inline-block;
+    min-width: 118px;
+    text-align: right;
+  }
+  .price-change {
+    display: inline-block;
+    min-width: 68px;
+    text-align: right;
+  }
+  #tv-chart-container, #chart-container {
+    height: clamp(260px, 46vh, 460px) !important;
+  }
+  @media (max-width: 1100px) {
+    .main-grid {
+      grid-template-columns: 1fr 340px;
+      padding: 12px 14px;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 980px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+      padding: 10px 12px;
+      gap: 12px;
+    }
+    header {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .brand-pair {
+      width: 100%;
+      justify-content: space-between;
+    }
+    #symbol-select {
+      max-width: 100%;
+      flex: 1 1 180px;
+    }
+    .header-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .assets-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    .live-price {
+      font-size: 1.05rem;
+      min-width: 96px;
+    }
+    .card {
+      padding: 11px;
+    }
+    .btn {
+      padding: 6px 9px;
+      font-size: 0.78rem;
+    }
+    .assets-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1844,7 +1916,15 @@
     }
 
     // --- 8. Render UI ---
+    let _renderRafId = null;
     function renderAllUI() {
+      if (_renderRafId !== null) return;
+      _renderRafId = requestAnimationFrame(() => {
+        _renderRafId = null;
+        _renderAllUINow();
+      });
+    }
+    function _renderAllUINow() {
       const m = market[currentAsset];
       const user = getCurrentUser();
       const pct = ((m.price - m.base) / m.base) * 100;
