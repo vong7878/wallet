@@ -1,336 +1,332 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeSim Exchange — Candlestick, Wallet & 2FA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <style>
-    :root {
-      --bg: #0b0e14;
-      --panel: #131822;
-      --panel-2: #1a2130;
-      --border: #263044;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
-      --green: #00c087;
-      --red: #ff3b5c;
-      --accent: #3b82f6;
-      --warn: #f59e0b;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Noto Sans Lao", system-ui, -apple-system, sans-serif;
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .brand-pair {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-    }
-    .logo {
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: #fff;
-    }
-    select, input {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    select:focus, input:focus { border-color: var(--accent); }
-    .live-price { font-size: 1.25rem; font-weight: 700; }
-    .price-change { font-size: 0.85rem; font-weight: 600; }
-    .up { color: var(--green); }
-    .down { color: var(--red); }
-    .warn { color: var(--warn); }
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .user-badge {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      line-height: 1.35;
-    }
-    .user-badge small { color: var(--muted); display: block; }
-    .badge-2fa {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-    .badge-2fa.on { background: rgba(0, 192, 135, 0.2); color: var(--green); }
-    .badge-2fa.off { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: border-color 0.15s, opacity 0.15s;
-    }
-    .btn:hover { border-color: var(--accent); }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
-    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
-    .btn-sm { padding: 4px 8px; font-size: 0.75rem; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TradeSim Exchange — Candlestick, Wallet & 2FA</title>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel-2: #1a2130;
+    --border: #263044;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --green: #00c087;
+    --red: #ff3b5c;
+    --accent: #3b82f6;
+    --warn: #f59e0b;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Sans Lao", system-ui, -apple-system, sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #fff;
+  }
+  select, input {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  .live-price { font-size: 1.25rem; font-weight: 700; }
+  .price-change { font-size: 0.85rem; font-weight: 600; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .warn { color: var(--warn); }
+  .header-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .user-badge {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+  .user-badge small { color: var(--muted); display: block; }
+  .badge-2fa {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .badge-2fa.on { background: rgba(0, 192, 135, 0.2); color: var(--green); }
+  .badge-2fa.off { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
 
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 13, 0.84);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 440px;
-      padding: 20px;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-    .modal-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .modal-tab {
-      padding: 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .modal-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .totp-helper {
-      background: var(--panel-2);
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-    }
-    .totp-code-big {
-      font-family: monospace;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 4px;
-      color: var(--green);
-    }
-    .qr-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #ffffff;
-      padding: 12px;
-      border-radius: 8px;
-      margin: 10px auto;
-      width: fit-content;
-    }
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 13, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 430px;
+    padding: 20px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .modal-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .modal-tab {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .modal-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .totp-helper {
+    background: var(--panel-2);
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+  }
+  .totp-code-big {
+    font-family: monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--green);
+  }
+  .qr-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 10px auto;
+    width: fit-content;
+  }
 
-    /* Main Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: 14px;
-      padding: 14px 20px;
-      flex: 1;
-    }
-    @media (max-width: 980px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-    .left-col, .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .card-header h2 { font-size: 1rem; font-weight: 600; }
-    .tf-buttons { display: flex; gap: 6px; }
-    .tf-btn {
-      background: var(--panel-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-    .tf-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    #chart-container { width: 100%; height: 360px; }
-    .tabs-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .tabs-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .sub-tab {
-      padding: 7px 6px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-align: center;
-    }
-    .sub-tab.active {
-      background: rgba(59, 130, 246, 0.2);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .sub-tab.buy.active {
-      background: rgba(0, 192, 135, 0.18);
-      color: var(--green);
-      border-color: var(--green);
-    }
-    .sub-tab.sell.active {
-      background: rgba(255, 59, 92, 0.18);
-      color: var(--red);
-      border-color: var(--red);
-    }
-    .form-group { margin-bottom: 10px; }
-    .form-group label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .form-group input, .form-group select { width: 100%; }
-    .info-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-    }
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      word-break: break-all;
-    }
-    .info-row:last-child { margin-bottom: 0; }
-    .msg {
-      margin-top: 8px;
-      font-size: 0.82rem;
-      min-height: 18px;
-    }
-    .assets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-    }
-    .asset-tile {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px;
-      font-size: 0.82rem;
-    }
-    .asset-tile strong {
-      display: block;
-      font-size: 0.95rem;
-      margin-top: 2px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-    th, td {
-      padding: 7px 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th { color: var(--muted); font-weight: 500; }
-    .hidden { display: none !important; }
-  </style>
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 14px;
+    padding: 14px 20px;
+    flex: 1;
+  }
+  @media (max-width: 980px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .left-col, .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-header h2 { font-size: 1rem; font-weight: 600; }
+  .tf-buttons { display: flex; gap: 6px; }
+  .tf-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .tf-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  #chart-container { width: 100%; height: 360px; }
+  .tabs-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tabs-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .sub-tab {
+    padding: 7px 6px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .sub-tab.active {
+    background: rgba(59, 130, 246, 0.2);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .sub-tab.buy.active {
+    background: rgba(0, 192, 135, 0.18);
+    color: var(--green);
+    border-color: var(--green);
+  }
+  .sub-tab.sell.active {
+    background: rgba(255, 59, 92, 0.18);
+    color: var(--red);
+    border-color: var(--red);
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .form-group input, .form-group select { width: 100%; }
+  .info-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    word-break: break-all;
+  }
+  .info-row:last-child { margin-bottom: 0; }
+  .msg {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    min-height: 18px;
+  }
+  .assets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .asset-tile {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 0.82rem;
+  }
+  .asset-tile strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-top: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  th, td {
+    padding: 7px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th { color: var(--muted); font-weight: 500; }
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
+
   <!-- 1. Modal ສະໝັກບັນຊີ / ລັອກອິນ (+ 2FA Step) -->
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal-card">
@@ -350,6 +346,15 @@
           <input type="password" id="login-password" placeholder="••••••" />
         </div>
         <button class="btn btn-primary" style="width: 100%;" id="btn-login">ຖັດໄປ / ເຂົ້າສູ່ລະບົບ</button>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div id="google-signin-btn-container" style="display:flex; justify-content:center; min-height:40px;"></div>
+          <button class="btn" style="width: 100%; margin-top: 8px; border-color: var(--accent);" id="btn-google-demo">
+            🔵 ເຂົ້າສູ່ລະບົບດ້ວຍ Google (ທົດລອງ / Offline)
+          </button>
+          <small id="google-auth-hint" style="display:block; margin-top:6px; font-size:0.74rem; color:var(--muted); text-align:center;">
+            ຖ້າຕັ້ງ Google Client ID ແລ້ວຈະໃຊ້ບັນຊີ Google ຈິງໄດ້; ຖ້າຍັງບໍ່ໄດ້ຕັ້ງສາມາດກົດປຸ່ມທົດລອງ Google ໄດ້ທັນທີ
+          </small>
+        </div>
       </div>
 
       <!-- Step 2: 2FA Verification on Login -->
@@ -361,10 +366,7 @@
         <div class="totp-helper">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span>ລະຫັດ Authenticator ປັດຈຸບັນ:</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="totp-code-big" id="login-live-totp">000000</span>
-              <button type="button" class="btn btn-sm" id="btn-fill-login-totp">ໃສ່ອັດຕະໂນມັດ</button>
-            </div>
+            <span class="totp-code-big" id="login-live-totp">000000</span>
           </div>
           <small style="color:var(--muted);">ປ່ຽນໃໝ່ໃນ <span id="login-totp-sec">30</span> ວິນາທີ</small>
         </div>
@@ -410,6 +412,7 @@
         <h3 style="font-size: 1.05rem;">🛡 ຕັ້ງຄ່າລະຫັດ 2 ຊັ້ນ (2FA)</h3>
         <button class="btn" id="btn-close-security">ປິດ</button>
       </div>
+
       <div class="info-box">
         <div class="info-row">
           <span>ສະຖານະ 2FA:</span>
@@ -417,29 +420,23 @@
         </div>
         <div class="info-row">
           <span>Secret Key (Base32):</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <strong id="sec-secret-key" style="font-family:monospace;">-</strong>
-            <button type="button" class="btn btn-sm" id="btn-copy-secret">ກັອບປີ້</button>
-          </div>
+          <strong id="sec-secret-key" style="font-family:monospace;">-</strong>
         </div>
-      </div>
-
-      <!-- QR Code ສຳລັບ Google Authenticator / Authy -->
-      <div style="text-align:center; margin-bottom:12px;">
-        <div style="font-size:0.8rem; color:var(--muted);">ສະແກນ QR Code ດ້ວຍ Google Authenticator ຫຼື Authy</div>
-        <div class="qr-wrapper" id="sec-qrcode"></div>
+        <div style="margin-top: 8px; text-align: center;">
+          <small style="color: var(--muted); display: block;">ສະແກນ QR Code ດ້ວຍ Google Authenticator / Authy</small>
+          <div class="qr-wrapper" id="sec-qrcode"></div>
+          <button class="btn" style="font-size: 0.76rem; padding: 4px 10px;" id="btn-copy-secret">📋 ກັອບປີ້ Secret Key</button>
+        </div>
       </div>
 
       <div class="totp-helper">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span>ລະຫັດ 6 ໂຕເລກ (Live TOTP):</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="totp-code-big" id="sec-live-totp">000000</span>
-            <button type="button" class="btn btn-sm" id="btn-fill-sec-totp">ໃສ່ອັດຕະໂນມັດ</button>
-          </div>
+          <span class="totp-code-big" id="sec-live-totp">000000</span>
         </div>
         <small style="color:var(--muted);">ປ່ຽນໃໝ່ໃນ <span id="sec-totp-sec">30</span> ວິນາທີ (ປ້ອນລະຫັດນີ້ເພື່ອເປີດ/ປິດ 2FA)</small>
       </div>
+
       <div class="form-group">
         <label><span>ຢືນຢັນດ້ວຍລະຫັດ 2FA 6 ໂຕເລກ</span></label>
         <input type="text" id="sec-totp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
@@ -449,7 +446,7 @@
     </div>
   </div>
 
-  <!-- 3. Modal ຢືນຢັນ 2FA ກ່ອນຖອນ/ໂອນ -->
+  <!-- 3. Modal ຢືນຢັນ 2FA ກ່ອນຖອນ / ໂອນ / ຣີເຊັດ -->
   <div class="modal-backdrop" id="tx-2fa-modal">
     <div class="modal-card">
       <h3 style="font-size: 1.05rem; margin-bottom: 8px;">🔐 ຢືນຢັນ 2FA ກ່ອນເຮັດທຸລະກຳ</h3>
@@ -457,10 +454,7 @@
       <div class="totp-helper">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span>ລະຫັດ Authenticator ປັດຈຸບັນ:</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="totp-code-big" id="tx-live-totp">000000</span>
-            <button type="button" class="btn btn-sm" id="btn-fill-tx-totp">ໃສ່ອັດຕະໂນມັດ</button>
-          </div>
+          <span class="totp-code-big" id="tx-live-totp">000000</span>
         </div>
         <small style="color:var(--muted);">ປ່ຽນໃໝ່ໃນ <span id="tx-totp-sec">30</span> ວິນາທີ</small>
       </div>
@@ -509,14 +503,24 @@
     <div class="left-col">
       <div class="card">
         <div class="card-header">
-          <h2 id="chart-title">ກຣາຟແທ່ງທຽນ BTC/USD</h2>
-          <div class="tf-buttons" id="tf-buttons">
-            <button class="tf-btn active" data-interval="1000">1 ວິ</button>
-            <button class="tf-btn" data-interval="2500">2.5 ວິ</button>
-            <button class="tf-btn" data-interval="5000">5 ວິ</button>
+          <div>
+            <h2 id="chart-title">ກຣາຟສາກົນ (TradingView) — BTC/USD</h2>
+            <small id="chart-mode-note" style="color: var(--muted); font-size: 0.76rem;">ກຣາຟແບບສາກົນ (International Real-Time Chart)</small>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="tf-buttons" id="chart-source-tabs">
+              <button class="tf-btn active" data-source="tv">ກຣາຟສາກົນ (TV)</button>
+              <button class="tf-btn" data-source="sim">ກຣາຟຈຳລອງ (Sim)</button>
+            </div>
+            <div class="tf-buttons" id="tf-buttons">
+              <button class="tf-btn active" data-interval="1000">1 ວິ</button>
+              <button class="tf-btn" data-interval="2500">2.5 ວິ</button>
+              <button class="tf-btn" data-interval="5000">5 ວິ</button>
+            </div>
           </div>
         </div>
-        <div id="chart-container"></div>
+        <div id="tv-chart-container" style="width: 100%; height: 420px;"></div>
+        <div id="chart-container" class="hidden" style="width: 100%; height: 420px;"></div>
       </div>
 
       <div class="card">
@@ -673,9 +677,8 @@
             <div class="info-row"><span>ຄ່າທຳນຽມ Network</span><strong id="ext-fee">0.0005 BTC</strong></div>
             <div class="info-row"><span>ຍອດທີ່ຜູ້ຮັບຈະໄດ້ຮັບ</span><strong id="ext-net-receive">0.0000</strong></div>
           </div>
-          <button class="btn btn-primary" style="width: 100%;" id="btn-ext-submit">ຖອນ/ໂອນອອກນອກເອກເຊນ</button>
+          <button class="btn btn-primary" style="width: 100%;" id="btn-ext-submit">ຖອນ / ໂອນອອກນອກເອກເຊນ</button>
         </div>
-
         <div class="msg" id="wallet-msg"></div>
       </div>
     </div>
@@ -696,14 +699,11 @@
 
     function base32ToBytes(base32) {
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-      const clean = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
-      let bits = 0;
-      let value = 0;
+      const clean = base32.toUpperCase().replace(/[^A-Z2-7]/g, '');
+      let bits = 0, value = 0;
       const out = [];
       for (let i = 0; i < clean.length; i++) {
-        const idx = alphabet.indexOf(clean[i]);
-        if (idx === -1) continue;
-        value = (value << 5) | idx;
+        value = (value << 5) | alphabet.indexOf(clean[i]);
         bits += 5;
         if (bits >= 8) {
           out.push((value >>> (bits - 8)) & 255);
@@ -723,11 +723,7 @@
       view.setUint32(4, counter >>> 0);
 
       const cryptoKey = await crypto.subtle.importKey(
-        'raw',
-        keyBytes,
-        { name: 'HMAC', hash: 'SHA-1' },
-        false,
-        ['sign']
+        'raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
       );
       const sig = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, buf));
       const offset = sig[sig.length - 1] & 0x0f;
@@ -772,9 +768,7 @@
     function loadStore() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        try {
-          return JSON.parse(raw);
-        } catch (_) {}
+        try { return JSON.parse(raw); } catch (_) {}
       }
       const initial = {
         currentUserEmail: 'demo@tradesim.app',
@@ -818,6 +812,57 @@
       SOL: { base: 165, price: 165, candles: [], extFee: 0.02 }
     };
 
+    let chartSource = 'tv'; // 'tv' = TradingView International, 'sim' = LightweightCharts Simulation
+    const tvSymbolMap = {
+      BTC: 'BINANCE:BTCUSDT',
+      ETH: 'BINANCE:ETHUSDT',
+      SOL: 'BINANCE:SOLUSDT'
+    };
+
+    function renderTradingViewChart(asset) {
+      const tvBox = document.getElementById('tv-chart-container');
+      tvBox.innerHTML = '';
+      if (typeof TradingView !== 'undefined' && TradingView.widget) {
+        const widgetId = 'tv_widget_' + asset + '_' + Date.now();
+        const innerDiv = document.createElement('div');
+        innerDiv.id = widgetId;
+        innerDiv.style.width = '100%';
+        innerDiv.style.height = '100%';
+        tvBox.appendChild(innerDiv);
+        new TradingView.widget({
+          autosize: true,
+          symbol: tvSymbolMap[asset] || 'BINANCE:BTCUSDT',
+          interval: '15',
+          timezone: 'Asia/Bangkok',
+          theme: 'dark',
+          style: '1',
+          locale: 'en',
+          enable_publishing: false,
+          hide_top_toolbar: false,
+          allow_symbol_change: true,
+          container_id: widgetId
+        });
+      } else {
+        tvBox.innerHTML = '<div style="padding:24px;color:var(--muted);font-size:0.85rem;">ບໍ່ສາມາດໂຫຼດ TradingView Widget ໄດ້ — ກຳລັງໃຊ້ກຣາຟຈຳລອງ (Sim)</div>';
+      }
+    }
+
+    function applyChartSourceMode() {
+      const isTv = chartSource === 'tv';
+      document.getElementById('tv-chart-container').classList.toggle('hidden', !isTv);
+      document.getElementById('chart-container').classList.toggle('hidden', isTv);
+      document.getElementById('tf-buttons').classList.toggle('hidden', isTv);
+      document.getElementById('chart-mode-note').textContent = isTv
+        ? `ກຣາຟແບບສາກົນ (TradingView: ${tvSymbolMap[currentAsset]})`
+        : 'ກຣາຟຈຳລອງພາຍໃນ (Simulation Candlestick)';
+      if (isTv) {
+        renderTradingViewChart(currentAsset);
+      } else {
+        chart.applyOptions({ width: chartContainer.clientWidth });
+        candleSeries.setData(market[currentAsset].candles);
+      }
+    }
+
     const chartContainer = document.getElementById('chart-container');
     const chart = LightweightCharts.createChart(chartContainer, {
       layout: { background: { color: '#131822' }, textColor: '#8b9bb4' },
@@ -836,7 +881,9 @@
     });
 
     window.addEventListener('resize', () => {
-      chart.applyOptions({ width: chartContainer.clientWidth });
+      if (chartSource === 'sim') {
+        chart.applyOptions({ width: chartContainer.clientWidth });
+      }
     });
 
     function roundPrice(val, ref) {
@@ -863,6 +910,7 @@
       const now = Math.floor(Date.now() / 1000);
       const step = Math.max(1, Math.round(tickMs / 1000));
       const vol = p * 0.003;
+
       for (let i = 60; i > 0; i--) {
         const time = now - i * step;
         const open = p;
@@ -915,8 +963,55 @@
       tickTimer = setInterval(tickMarket, tickMs);
     }
 
-    // --- 4. ລະບົບ Auth + 2FA Login ---
+    // --- 4. ລະບົບ Auth + 2FA Login + ບັນທຶກການເຂົ້າລະບົບຄັ້ງທຳອິດ ---
     let pendingLoginEmail = null;
+
+    function ensureAccountFields(user) {
+      if (!user.balances) {
+        user.balances = { USD: 10000, BTC: 0.05, ETH: 0.5, SOL: 10 };
+      } else {
+        user.balances.USD = Number(user.balances.USD ?? 10000);
+        user.balances.BTC = Number(user.balances.BTC ?? 0.05);
+        user.balances.ETH = Number(user.balances.ETH ?? 0.5);
+        user.balances.SOL = Number(user.balances.SOL ?? 10);
+      }
+      if (!user.avgEntry) {
+        user.avgEntry = { BTC: 68000, ETH: 3400, SOL: 165 };
+      }
+      if (!Array.isArray(user.history)) {
+        user.history = [];
+      }
+      if (!user.firstLoginAt) {
+        user.firstLoginAt = null;
+      }
+      return user;
+    }
+
+    function recordFirstLoginIfNeeded(user) {
+      ensureAccountFields(user);
+      if (!user.firstLoginAt) {
+        const now = new Date();
+        user.firstLoginAt = now.toLocaleString('lo-LA');
+        user.history.unshift({
+          time: now.toLocaleTimeString('lo-LA'),
+          type: 'FIRST LOGIN',
+          asset: 'AUTH',
+          amount: '-',
+          detail: `ເຂົ້າລະບົບຄັ້ງທຳອິດ (${user.email})`,
+          statusOrPnl: 'ບັນທຶກແລ້ວ'
+        });
+        if (user.history.length > 60) user.history.pop();
+      }
+    }
+
+    function completeLoginSession(user) {
+      ensureAccountFields(user);
+      recordFirstLoginIfNeeded(user);
+      store.currentUserEmail = user.email;
+      saveStore();
+      closeAuthModal();
+      renderAllUI();
+    }
 
     function openAuthModal(tab = 'login') {
       pendingLoginEmail = null;
@@ -959,13 +1054,11 @@
         document.getElementById('login-totp-input').value = '';
         msg.textContent = '';
         await updateLiveTotpDisplays();
+        document.getElementById('login-totp-input').focus();
         return;
       }
 
-      store.currentUserEmail = email;
-      saveStore();
-      closeAuthModal();
-      renderAllUI();
+      completeLoginSession(user);
     }
 
     async function handleVerifyLogin2FA() {
@@ -979,10 +1072,7 @@
         msg.textContent = 'ລະຫັດ 2FA 6 ໂຕເລກບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸ';
         return;
       }
-      store.currentUserEmail = user.email;
-      saveStore();
-      closeAuthModal();
-      renderAllUI();
+      completeLoginSession(user);
     }
 
     function handleRegister() {
@@ -1001,12 +1091,104 @@
         msg.textContent = 'ອີເມວນີ້ຖືກໃຊ້ສະໝັກແລ້ວ';
         return;
       }
+
       const uid = 'UID-' + (1000 + Object.keys(store.users).length + 1);
-      store.users[email] = createDefaultAccount(name, email, pw, uid, false);
+      const newUser = createDefaultAccount(name, email, pw, uid, false);
+      recordFirstLoginIfNeeded(newUser);
+      store.users[email] = newUser;
       store.currentUserEmail = email;
       saveStore();
       closeAuthModal();
       renderAllUI();
+    }
+
+    // --- Google Sign-In (GIS + Fallback Demo) ---
+    // ໝາຍເຫດ: ປ່ຽນ GOOGLE_CLIENT_ID ເປັນ Client ID ຈາກ Google Cloud Console ເມື່ອຕ້ອງການໃຊ້ Google OAuth ແທ້
+    const GOOGLE_CLIENT_ID = '';
+
+    function decodeJwtPayload(token) {
+      try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return null;
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(atob(base64).split('').map(c =>
+          '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join(''));
+        return JSON.parse(json);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function loginWithGoogleProfile({ email, name, provider = 'Google' }) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!cleanEmail) return;
+      const msg = document.getElementById('auth-msg');
+      let user = store.users[cleanEmail];
+      if (!user) {
+        const uid = 'UID-' + (1000 + Object.keys(store.users).length + 1);
+        user = createDefaultAccount(
+          name || cleanEmail.split('@')[0],
+          cleanEmail,
+          'google_oauth_' + Math.random().toString(36).slice(2, 10),
+          uid,
+          false
+        );
+        user.authProvider = provider;
+        store.users[cleanEmail] = user;
+      } else {
+        user.authProvider = provider;
+        if (name && !user.name) user.name = name;
+      }
+      ensureAccountFields(user);
+
+      if (user.twoFactorEnabled) {
+        pendingLoginEmail = cleanEmail;
+        document.getElementById('auth-tabs-bar').classList.add('hidden');
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('login-2fa-step').classList.remove('hidden');
+        document.getElementById('login-totp-input').value = '';
+        msg.textContent = '';
+        await updateLiveTotpDisplays();
+        document.getElementById('login-totp-input').focus();
+        return;
+      }
+
+      completeLoginSession(user);
+    }
+
+    function initGoogleSignIn() {
+      const container = document.getElementById('google-signin-btn-container');
+      const hint = document.getElementById('google-auth-hint');
+      if (!GOOGLE_CLIENT_ID) {
+        if (container) container.classList.add('hidden');
+        if (hint) {
+          hint.textContent = 'ຍັງບໍ່ໄດ້ຕັ້ງ GOOGLE_CLIENT_ID — ກົດປຸ່ມ "ເຂົ້າສູ່ລະບົບດ້ວຍ Google (ທົດລອງ)" ໄດ້ເລີຍ';
+        }
+        return;
+      }
+      if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (response) => {
+            const payload = decodeJwtPayload(response.credential);
+            if (payload && payload.email) {
+              loginWithGoogleProfile({
+                email: payload.email,
+                name: payload.name || payload.given_name || 'Google User',
+                provider: 'Google'
+              });
+            }
+          }
+        });
+        google.accounts.id.renderButton(container, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'pill',
+          width: 340
+        });
+      }
     }
 
     function handleLogout() {
@@ -1028,7 +1210,7 @@
       return u;
     }
 
-    // --- 5. ຕັ້ງຄ່າເປີດ/ປິດ 2FA & QR Code ---
+    // --- 5. ຕັ້ງຄ່າເປີດ / ປິດ 2FA + QR Code ---
     function openSecurityModal() {
       const user = requireAuth();
       if (!user) return;
@@ -1058,19 +1240,20 @@
       btn.style.width = '100%';
       document.getElementById('sec-secret-key').textContent = user.twoFactorSecret;
 
-      // Render QR Code (otpauth://totp/...)
-      const qrBox = document.getElementById('sec-qrcode');
-      qrBox.innerHTML = '';
-      const otpauthUrl = `otpauth://totp/TradeSim:${encodeURIComponent(user.email)}?secret=${user.twoFactorSecret}&issuer=TradeSim`;
+      // Render QR Code for Authenticator Apps
+      const qrEl = document.getElementById('sec-qrcode');
+      qrEl.innerHTML = '';
+      const otpAuthUri = `otpauth://totp/TradeSim:${encodeURIComponent(user.email)}?secret=${user.twoFactorSecret}&issuer=TradeSim`;
       if (typeof QRCode !== 'undefined') {
-        new QRCode(qrBox, {
-          text: otpauthUrl,
-          width: 140,
-          height: 140,
+        new QRCode(qrEl, {
+          text: otpAuthUri,
+          width: 136,
+          height: 136,
           colorDark: '#000000',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
+          colorLight: '#ffffff'
         });
+      } else {
+        qrEl.textContent = user.twoFactorSecret;
       }
 
       await updateLiveTotpDisplays();
@@ -1096,7 +1279,7 @@
       msg.textContent = user.twoFactorEnabled ? 'ເປີດໃຊ້ງານ 2FA ສຳເລັດ!' : 'ປິດໃຊ້ງານ 2FA ແລ້ວ';
     }
 
-    // --- 6. ຢືນຢັນ 2FA ກ່ອນຖອນ / ໂອນຄຣິບໂຕ / ຣີເຊັດ ---
+    // --- 6. ຢືນຢັນ 2FA ກ່ອນຖອນ / ໂອນຄຣິບໂຕ ---
     let pendingTxAction = null;
 
     async function runWith2FAGuard(description, actionFn) {
@@ -1112,6 +1295,7 @@
       document.getElementById('tx-2fa-msg').textContent = '';
       document.getElementById('tx-2fa-modal').classList.add('open');
       await updateLiveTotpDisplays();
+      document.getElementById('tx-totp-input').focus();
     }
 
     async function confirmPendingTx2FA() {
@@ -1170,7 +1354,6 @@
       if (!user) return;
       const qty = parseFloat(document.getElementById('trade-qty').value);
       const price = market[currentAsset].price;
-
       if (!qty || qty <= 0) {
         msg.style.color = 'var(--red)';
         msg.textContent = 'ປ້ອນຈຳນວນຫຼຽນໃຫ້ຖືກຕ້ອງ';
@@ -1190,7 +1373,6 @@
         user.avgEntry[currentAsset] = newQty > 0 ? ((prevQty * prevAvg) + cost) / newQty : price;
         user.balances[currentAsset] = newQty;
         user.balances.USD = Math.max(0, user.balances.USD - cost);
-
         pushHistory(user, 'BUY', currentAsset, formatCoin(qty, currentAsset), `@ ${formatUSD(price)}`, 'ສຳເລັດ');
         msg.style.color = 'var(--green)';
         msg.textContent = `ຊື້ ${formatCoin(qty, currentAsset)} ສຳເລັດ`;
@@ -1207,15 +1389,7 @@
         user.balances[currentAsset] = Math.max(0, avail - sellQty);
         if (user.balances[currentAsset] <= 1e-8) user.balances[currentAsset] = 0;
         user.balances.USD += sellQty * price;
-
-        pushHistory(
-          user,
-          'SELL',
-          currentAsset,
-          formatCoin(sellQty, currentAsset),
-          `@ ${formatUSD(price)}`,
-          `${pnl >= 0 ? '+' : ''}${formatUSD(pnl)}`
-        );
+        pushHistory(user, 'SELL', currentAsset, formatCoin(sellQty, currentAsset), `@ ${formatUSD(price)}`, `${pnl >= 0 ? '+' : ''}${formatUSD(pnl)}`);
         msg.style.color = 'var(--green)';
         msg.textContent = `ຂາຍ ${formatCoin(sellQty, currentAsset)} ສຳເລັດ`;
       }
@@ -1364,7 +1538,7 @@
       document.getElementById('live-price').className = `live-price ${pct >= 0 ? 'up' : 'down'}`;
       document.getElementById('price-change').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
       document.getElementById('price-change').className = `price-change ${pct >= 0 ? 'up' : 'down'}`;
-      document.getElementById('chart-title').textContent = `ກຣາຟແທ່ງທຽນ ${currentAsset}/USD`;
+      document.getElementById('chart-title').textContent = chartSource === 'tv' ? `ກຣາຟສາກົນ (TradingView) — ${currentAsset}/USD` : `ກຣາຟແທ່ງທຽນຈຳລອງ — ${currentAsset}/USD`;
       document.getElementById('trade-title').textContent = `ເທຣດ ${currentAsset}/USD`;
       document.getElementById('trade-price').textContent = formatUSD(m.price);
 
@@ -1375,12 +1549,15 @@
       const wallet2faInd = document.getElementById('wallet-2fa-indicator');
 
       if (user) {
+        ensureAccountFields(user);
+        const firstLoginLabel = user.firstLoginAt ? ` | ເຂົ້າຄັ້ງທຳອິດ: ${user.firstLoginAt}` : '';
         document.getElementById('badge-name').textContent = `${user.name} (${user.email})`;
-        document.getElementById('badge-uid').textContent = `UID: ${user.uid}`;
+        document.getElementById('badge-uid').textContent = `UID: ${user.uid}${firstLoginLabel}`;
         document.getElementById('btn-logout').classList.remove('hidden');
 
         badge2fa.textContent = user.twoFactorEnabled ? '2FA: ON' : '2FA: OFF';
         badge2fa.className = `badge-2fa ${user.twoFactorEnabled ? 'on' : 'off'}`;
+
         wallet2faInd.textContent = user.twoFactorEnabled ? '🛡 ປ້ອງກັນ 2FA ແລ້ວ' : '⚠ ຍັງບໍ່ເປີດ 2FA';
         wallet2faInd.style.color = user.twoFactorEnabled ? 'var(--green)' : 'var(--warn)';
 
@@ -1448,10 +1625,23 @@
     }
 
     // --- 9. Event Listeners ---
+    document.getElementById('chart-source-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tf-btn');
+      if (!btn) return;
+      document.querySelectorAll('#chart-source-tabs .tf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      chartSource = btn.dataset.source;
+      applyChartSourceMode();
+      renderAllUI();
+    });
+
     document.getElementById('symbol-select').addEventListener('change', e => {
       currentAsset = e.target.value;
       initCandles(currentAsset);
       candleSeries.setData(market[currentAsset].candles);
+      if (chartSource === 'tv') {
+        renderTradingViewChart(currentAsset);
+      }
       renderAllUI();
     });
 
@@ -1469,10 +1659,28 @@
     document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
     document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthTab('register'));
     document.getElementById('btn-login').addEventListener('click', handleLoginStep1);
+    document.getElementById('btn-google-demo').addEventListener('click', () => {
+      loginWithGoogleProfile({
+        email: 'google.user@tradesim.app',
+        name: 'Google Trader',
+        provider: 'Google (Demo)'
+      });
+    });
     document.getElementById('btn-back-login').addEventListener('click', () => openAuthModal('login'));
     document.getElementById('btn-verify-login-2fa').addEventListener('click', handleVerifyLogin2FA);
     document.getElementById('btn-register').addEventListener('click', handleRegister);
     document.getElementById('btn-logout').addEventListener('click', handleLogout);
+
+    // Allow Enter key on 2FA inputs
+    document.getElementById('login-totp-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleVerifyLogin2FA();
+    });
+    document.getElementById('sec-totp-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleToggle2FA();
+    });
+    document.getElementById('tx-totp-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirmPendingTx2FA();
+    });
 
     document.getElementById('btn-open-security').addEventListener('click', openSecurityModal);
     document.getElementById('btn-close-security').addEventListener('click', () => {
@@ -1480,31 +1688,25 @@
     });
     document.getElementById('btn-toggle-2fa').addEventListener('click', handleToggle2FA);
 
+    document.getElementById('btn-copy-secret').addEventListener('click', async () => {
+      const u = getCurrentUser();
+      if (!u) return;
+      const msg = document.getElementById('sec-msg');
+      try {
+        await navigator.clipboard.writeText(u.twoFactorSecret);
+        msg.style.color = 'var(--green)';
+        msg.textContent = 'ກັອບປີ້ Secret Key ແລ້ວ!';
+      } catch (_) {
+        msg.style.color = 'var(--warn)';
+        msg.textContent = `Secret Key: ${u.twoFactorSecret}`;
+      }
+    });
+
     document.getElementById('btn-cancel-tx-2fa').addEventListener('click', () => {
       pendingTxAction = null;
       document.getElementById('tx-2fa-modal').classList.remove('open');
     });
     document.getElementById('btn-confirm-tx-2fa').addEventListener('click', confirmPendingTx2FA);
-
-    // Quick Fill & Copy Helpers for 2FA
-    document.getElementById('btn-fill-login-totp').addEventListener('click', () => {
-      document.getElementById('login-totp-input').value = document.getElementById('login-live-totp').textContent;
-    });
-    document.getElementById('btn-fill-sec-totp').addEventListener('click', () => {
-      document.getElementById('sec-totp-input').value = document.getElementById('sec-live-totp').textContent;
-    });
-    document.getElementById('btn-fill-tx-totp').addEventListener('click', () => {
-      document.getElementById('tx-totp-input').value = document.getElementById('tx-live-totp').textContent;
-    });
-    document.getElementById('btn-copy-secret').addEventListener('click', () => {
-      const secret = document.getElementById('sec-secret-key').textContent;
-      if (navigator.clipboard && secret) {
-        navigator.clipboard.writeText(secret);
-        const msg = document.getElementById('sec-msg');
-        msg.style.color = 'var(--green)';
-        msg.textContent = 'ກັອບປີ້ Secret Key ແລ້ວ!';
-      }
-    });
 
     document.getElementById('trade-side-buy').addEventListener('click', () => {
       tradeSide = 'buy';
@@ -1570,18 +1772,25 @@
     document.getElementById('btn-reset-demo').addEventListener('click', () => {
       const u = getCurrentUser();
       if (!u) return;
-      runWith2FAGuard('ຢືນຢັນການຣີເຊັດຍອດເງິນ ແລະ ປະຫວັດບັນຊີນີ້', () => {
+      runWith2FAGuard('ຢືນຢັນການຣີເຊັດບັນຊີກັບຄືນຄ່າເລີ່ມຕົ້ນ', () => {
         store.users[u.email] = createDefaultAccount(u.name, u.email, u.password, u.uid, u.twoFactorEnabled);
         saveStore();
         renderAllUI();
       });
     });
 
-    // ເລີ່ມຕົ້ນ
+    // ເລີ່ມຕົ້ນລະບົບ
+    const bootUser = getCurrentUser();
+    if (bootUser) {
+      recordFirstLoginIfNeeded(bootUser);
+      saveStore();
+    }
     initCandles(currentAsset);
     candleSeries.setData(market[currentAsset].candles);
-    renderAllUI();
+    applyChartSourceMode();
+    initGoogleSignIn();
     updateLiveTotpDisplays();
+    renderAllUI();
     startTimer();
   </script>
 </body>
