@@ -1061,6 +1061,9 @@
 
     function saveStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      if (window.vongCloud && store.currentUserEmail && store.users[store.currentUserEmail]) {
+        window.vongCloud.syncUserToCloud(store.users[store.currentUserEmail]);
+      }
     }
 
     function getCurrentUser() {
@@ -1428,8 +1431,12 @@
     function completeLoginSession(user) {
       ensureAccountFields(user);
       recordFirstLoginIfNeeded(user);
-      store.currentUserEmail = user.email;
+      store.currentUserEmail = user.email.toLowerCase();
       saveStore();
+      if (window.vongCloud) {
+        window.vongCloud.syncUserToCloud(user);
+        window.vongCloud.subscribeCurrentUser(user.email);
+      }
       closeAuthModal();
       renderAllUI();
     }
@@ -1860,7 +1867,7 @@
       }
     }
 
-    function handleInternalTransfer() {
+    async function handleInternalTransfer() {
       const msg = document.getElementById('wallet-msg');
       const sender = requireAuth(msg);
       if (!sender) return;
@@ -1873,13 +1880,18 @@
         msg.textContent = 'ປ້ອນຜູ້ຮັບ (Email/UID) ແລະ ຈຳນວນໃຫ້ຄົບ';
         return;
       }
+      if (window.vongCloud) {
+        msg.style.color = 'var(--muted)';
+        msg.textContent = 'ກຳລັງກວດສອບບັນຊີຜູ້ຮັບຜ່ານ Firestore...';
+        await window.vongCloud.fetchUserFromCloud(recipientQuery);
+      }
       const recipient = findUserByEmailOrUid(recipientQuery);
       if (!recipient) {
         msg.style.color = 'var(--red)';
         msg.textContent = 'ບໍ່ພົບບັນຊີຜູ້ຮັບ (ລອງໃຊ້ alice@vongtrade.app ຫຼື UID-1002)';
         return;
       }
-      if (recipient.email === sender.email) {
+      if (recipient.email.toLowerCase() === sender.email.toLowerCase()) {
         msg.style.color = 'var(--red)';
         msg.textContent = 'ບໍ່ສາມາດໂອນຫາບັນຊີຕົວເອງໄດ້';
         return;
@@ -1890,7 +1902,25 @@
         return;
       }
 
-      runWith2FAGuard(`ໂອນພາຍໃນເອກເຊນ ${formatCoin(amt, asset)} ຫາ ${recipient.name} (${recipient.uid})`, () => {
+      runWith2FAGuard(`ໂອນພາຍໃນເອກເຊນ ${formatCoin(amt, asset)} ຫາ ${recipient.name} (${recipient.uid})`, async () => {
+        if (window.vongCloud) {
+          const res = await window.vongCloud.executeCloudInternalTransfer({
+            senderEmail: sender.email,
+            recipientQuery: recipient.email,
+            asset,
+            amount: amt
+          });
+          if (!res.ok) {
+            msg.style.color = 'var(--red)';
+            msg.textContent = res.error;
+            return;
+          }
+          document.getElementById('int-amount').value = '';
+          renderAllUI();
+          msg.style.color = 'var(--green)';
+          msg.textContent = `ໂອນຂ້າມລະບົບ (Firestore) ${formatCoin(amt, asset)} ຫາ ${res.recipient.name} ສຳເລັດ!`;
+          return;
+        }
         sender.balances[asset] = Math.max(0, (sender.balances[asset] || 0) - amt);
         recipient.balances[asset] = (recipient.balances[asset] || 0) + amt;
         pushHistory(sender, 'TRANSFER IN-EX', asset, formatCoin(amt, asset), `ຫາ ${recipient.uid} (${recipient.email})`, 'ສຳເລັດ');
@@ -2623,5 +2653,238 @@
     renderAllUI();
     startTimer();
   </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    setDoc,
+    onSnapshot,
+    runTransaction
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCZXmqa-gfyUJzQz9WCLP3u_cZbetX5rMo",
+    authDomain: "vongtrade-app.firebaseapp.com",
+    projectId: "vongtrade-app",
+    storageBucket: "vongtrade-app.firebasestorage.app",
+    messagingSenderId: "869414169215",
+    appId: "1:869414169215:web:f84e6f8bd8f29f4d106d4a",
+    measurementId: "G-FCXR8GXMYE"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  try { getAnalytics(app); } catch (_) {}
+  const db = getFirestore(app);
+
+  let unsubCurrentUser = null;
+  let unsubUsersList = null;
+
+  function setCloudStatus(text, color = "var(--green)") {
+    const badge = document.getElementById("price-feed-badge");
+    if (badge) {
+      const prev = badge.textContent || "";
+      const baseFeed = prev.split(" | ")[0];
+      badge.innerHTML = `${baseFeed} | <span style="color:${color};font-weight:700;">${text}</span>`;
+    }
+  }
+
+  function docIdForEmail(email) {
+    return encodeURIComponent(String(email || "").trim().toLowerCase());
+  }
+
+  window.vongCloud = {
+    enabled: true,
+    db,
+
+    async pullAllUsersIntoStore() {
+      try {
+        const snap = await getDocs(collection(db, "vongtrade_users"));
+        let count = 0;
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data && data.email) {
+            const em = data.email.toLowerCase();
+            store.users[em] = ensureAccountFields(data);
+            count++;
+          }
+        });
+        saveStore();
+        setCloudStatus(`☁️ Firestore Connected (${count} accounts)`);
+        renderAllUI();
+      } catch (err) {
+        setCloudStatus("☁️ Local Mode (Check Firestore Rules)", "var(--warn)");
+      }
+    },
+
+    async syncUserToCloud(user) {
+      if (!user || !user.email) return;
+      const clean = ensureAccountFields(JSON.parse(JSON.stringify(user)));
+      store.users[clean.email.toLowerCase()] = clean;
+      saveStore();
+      try {
+        await setDoc(doc(db, "vongtrade_users", docIdForEmail(clean.email)), clean, { merge: true });
+        setCloudStatus("☁️ Synced to Firestore");
+      } catch (err) {
+        setCloudStatus("☁️ Local Saved (Rules Pending)", "var(--warn)");
+      }
+    },
+
+    async fetchUserFromCloud(emailOrUid) {
+      const q = String(emailOrUid || "").trim().toLowerCase();
+      if (!q) return null;
+      try {
+        // Direct email lookup first
+        const directSnap = await getDoc(doc(db, "vongtrade_users", docIdForEmail(q)));
+        if (directSnap.exists()) {
+          const u = ensureAccountFields(directSnap.data());
+          store.users[u.email.toLowerCase()] = u;
+          saveStore();
+          return u;
+        }
+        // Scan collection for UID or case-insensitive email
+        const allSnap = await getDocs(collection(db, "vongtrade_users"));
+        let found = null;
+        allSnap.forEach((d) => {
+          const u = ensureAccountFields(d.data());
+          store.users[u.email.toLowerCase()] = u;
+          if ((u.email && u.email.toLowerCase() === q) || (u.uid && u.uid.toLowerCase() === q)) {
+            found = u;
+          }
+        });
+        saveStore();
+        return found;
+      } catch (_) {
+        return findUserByEmailOrUid(q);
+      }
+    },
+
+    async executeCloudInternalTransfer({ senderEmail, recipientQuery, asset, amount, descLabel }) {
+      const cleanSenderEmail = String(senderEmail || "").trim().toLowerCase();
+      const q = String(recipientQuery || "").trim().toLowerCase();
+
+      // Ensure recipient exists in store or cloud
+      let targetLocal = findUserByEmailOrUid(q);
+      if (!targetLocal) {
+        targetLocal = await this.fetchUserFromCloud(q);
+      }
+      if (!targetLocal) {
+        return { ok: false, error: "ບໍ່ພົບບັນຊີຜູ້ຮັບໃນລະບົບ (ກວດສອບ Email ຫຼື UID)" };
+      }
+      if (targetLocal.email.toLowerCase() === cleanSenderEmail) {
+        return { ok: false, error: "ບໍ່ສາມາດໂອນຫາບັນຊີຕົວເອງໄດ້" };
+      }
+
+      const senderDocRef = doc(db, "vongtrade_users", docIdForEmail(cleanSenderEmail));
+      const recDocRef = doc(db, "vongtrade_users", docIdForEmail(targetLocal.email));
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const sSnap = await tx.get(senderDocRef);
+          const rSnap = await tx.get(recDocRef);
+
+          const senderData = ensureAccountFields(
+            sSnap.exists() ? sSnap.data() : (store.users[cleanSenderEmail] || {})
+          );
+          const recData = ensureAccountFields(
+            rSnap.exists() ? rSnap.data() : targetLocal
+          );
+
+          const curBal = Number(senderData.balances[asset] || 0);
+          if (amount > curBal + 1e-8) {
+            throw new Error(`INSUFFICIENT_${asset}`);
+          }
+
+          senderData.balances[asset] = Math.max(0, curBal - amount);
+          recData.balances[asset] = Number(recData.balances[asset] || 0) + amount;
+
+          const nowTime = new Date().toLocaleTimeString("lo-LA");
+          senderData.history = senderData.history || [];
+          recData.history = recData.history || [];
+
+          senderData.history.unshift({
+            time: nowTime,
+            type: "TRANSFER IN-EX",
+            asset,
+            amount: formatCoin(amount, asset),
+            detail: `ຫາ ${recData.uid} (${recData.email}) • Cloud`,
+            statusOrPnl: "ສຳເລັດ"
+          });
+          if (senderData.history.length > 60) senderData.history.pop();
+
+          recData.history.unshift({
+            time: nowTime,
+            type: "RECEIVE IN-EX",
+            asset,
+            amount: formatCoin(amount, asset),
+            detail: `ຈາກ ${senderData.uid} (${senderData.email}) • Cloud`,
+            statusOrPnl: "ສຳເລັດ"
+          });
+          if (recData.history.length > 60) recData.history.pop();
+
+          tx.set(senderDocRef, senderData, { merge: true });
+          tx.set(recDocRef, recData, { merge: true });
+
+          store.users[cleanSenderEmail] = senderData;
+          store.users[recData.email.toLowerCase()] = recData;
+        });
+
+        saveStore();
+        setCloudStatus("☁️ Cloud Transfer Committed");
+        return { ok: true, recipient: store.users[targetLocal.email.toLowerCase()] };
+      } catch (err) {
+        if (String(err && err.message).startsWith("INSUFFICIENT_")) {
+          return { ok: false, error: `ຍອດ ${asset} ບໍ່ພຽງພໍສຳລັບການໂອນ` };
+        }
+        // Fallback if Firestore rules block unauthenticated transactions
+        const senderData = ensureAccountFields(store.users[cleanSenderEmail]);
+        const recData = ensureAccountFields(targetLocal);
+        if (amount > (senderData.balances[asset] || 0) + 1e-8) {
+          return { ok: false, error: `ຍອດ ${asset} ບໍ່ພຽງພໍ` };
+        }
+        senderData.balances[asset] = Math.max(0, (senderData.balances[asset] || 0) - amount);
+        recData.balances[asset] = (recData.balances[asset] || 0) + amount;
+        pushHistory(senderData, "TRANSFER IN-EX", asset, formatCoin(amount, asset), `ຫາ ${recData.uid} (${recData.email})`, "ສຳເລັດ");
+        pushHistory(recData, "RECEIVE IN-EX", asset, formatCoin(amount, asset), `ຈາກ ${senderData.uid} (${senderData.email})`, "ສຳເລັດ");
+        store.users[cleanSenderEmail] = senderData;
+        store.users[recData.email.toLowerCase()] = recData;
+        saveStore();
+        setCloudStatus("☁️ Local Fallback (Check Rules)", "var(--warn)");
+        return { ok: true, recipient: recData };
+      }
+    },
+
+    subscribeCurrentUser(email) {
+      if (unsubCurrentUser) {
+        unsubCurrentUser();
+        unsubCurrentUser = null;
+      }
+      if (!email) return;
+      const clean = email.trim().toLowerCase();
+      try {
+        unsubCurrentUser = onSnapshot(doc(db, "vongtrade_users", docIdForEmail(clean)), (snap) => {
+          if (snap.exists()) {
+            const cloudUser = ensureAccountFields(snap.data());
+            store.users[clean] = cloudUser;
+            saveStore();
+            renderAllUI();
+          }
+        });
+      } catch (_) {}
+    }
+  };
+
+  // Boot cloud sync
+  window.addEventListener("load", () => {
+    window.vongCloud.pullAllUsersIntoStore();
+    if (store.currentUserEmail) {
+      window.vongCloud.subscribeCurrentUser(store.currentUserEmail);
+    }
+  });
+</script>
 </body>
 </html>
