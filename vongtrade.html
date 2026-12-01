@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ວົງເທຣດໂກລໂວ | Vong Trade Global - ແພລດຟອມຊື້ຂາຍຄຣິບໂຕ</title>
+    <title>ວົງເທຣດໂກລໂວ | Vong Trade Global</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans Lao & JetBrains Mono -->
+    <!-- Google Fonts: Noto Sans Lao & Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -19,7 +19,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Noto Sans Lao"', 'sans-serif'],
+                        sans: ['"Noto Sans Lao"', 'Inter', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
@@ -28,12 +28,10 @@
                         bgHover: '#1e2329',
                         bgInput: '#2b3139',
                         borderMain: '#2b3139',
-                        bull: '#0ecb81',
-                        bullHover: '#0bb572',
-                        bear: '#f6465d',
-                        bearHover: '#e03b50',
                         accent: '#f0b90b',
-                        accentHover: '#d9a609',
+                        accentHover: '#fcd535',
+                        bull: '#0ecb81',
+                        bear: '#f6465d',
                         textPrimary: '#eaecef',
                         textSecondary: '#848e9c',
                     }
@@ -46,113 +44,84 @@
         body {
             background-color: #0b0e11;
             color: #eaecef;
-            font-family: 'Noto Sans Lao', sans-serif;
+            font-family: 'Noto Sans Lao', 'Inter', sans-serif;
             overflow-x: hidden;
         }
         .num {
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
         }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
+            width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
             background: #0b0e11;
         }
         ::-webkit-scrollbar-thumb {
             background: #2b3139;
-            border-radius: 4px;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #474d57;
         }
-        /* Custom Range Slider */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: #2b3139;
-            height: 4px;
-            border-radius: 4px;
+        input[type=range] {
+            accent-color: #f0b90b;
         }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #f0b90b;
-            cursor: pointer;
-            border: 2px solid #0b0e11;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .flash-green {
-            animation: flashGreen 0.6s ease-out;
-        }
-        .flash-red {
-            animation: flashRed 0.6s ease-out;
-        }
-        @keyframes flashGreen {
-            0% { background-color: rgba(14, 203, 129, 0.25); }
-            100% { background-color: transparent; }
-        }
-        @keyframes flashRed {
-            0% { background-color: rgba(246, 70, 93, 0.25); }
-            100% { background-color: transparent; }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-16 md:pb-0">
+<body class="min-h-screen flex flex-col pb-16 md:pb-0 selection:bg-accent selection:text-bgMain">
 
     <!-- ==================== TOP NAVIGATION BAR ==================== -->
     <header class="sticky top-0 z-40 bg-bgCard/95 backdrop-blur border-b border-borderMain">
-        <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between">
-            <!-- Brand & Desktop Nav -->
-            <div class="flex items-center gap-8">
-                <!-- Logo -->
-                <a href="#" onclick="switchTab('home'); return false;" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accent via-amber-500 to-yellow-600 p-0.5 shadow-lg shadow-accent/20">
-                        <div class="w-full h-full bg-bgMain rounded-[10px] flex items-center justify-center">
-                            <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
-                                <polyline points="7.5 10.5 12 15.5 16.5 9"></polyline>
-                            </svg>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="font-bold text-base sm:text-lg leading-tight tracking-tight text-textPrimary group-hover:text-accent transition">
-                            ວົງເທຣດໂກລໂວ
-                        </div>
-                        <div class="text-[10px] font-mono tracking-widest text-accent uppercase">Vong Trade Global</div>
-                    </div>
-                </a>
-
-                <!-- Desktop Navigation Menu -->
-                <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
-                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-accent bg-accent/10">
-                        <i data-lucide="home" class="w-4 h-4"></i> ໜ້າຫຼັກ
-                    </button>
-                    <button onclick="switchTab('markets')" data-tab="markets" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-textSecondary hover:text-textPrimary hover:bg-bgHover">
-                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i> ຕະຫຼາດ
-                    </button>
-                    <button onclick="switchTab('spot')" data-tab="spot" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-textSecondary hover:text-textPrimary hover:bg-bgHover">
-                        <i data-lucide="candlestick-chart" class="w-4 h-4"></i> ການຊື້ຂາຍ
-                    </button>
-                    <button onclick="switchTab('futures')" data-tab="futures" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-textSecondary hover:text-textPrimary hover:bg-bgHover">
-                        <i data-lucide="trending-up" class="w-4 h-4"></i> ຟິວເຈີ
-                        <span class="text-[10px] bg-accent/20 text-accent px-1.5 py-0.5 rounded font-mono">125x</span>
-                    </button>
-                    <button onclick="switchTab('assets')" data-tab="assets" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-textSecondary hover:text-textPrimary hover:bg-bgHover">
-                        <i data-lucide="wallet" class="w-4 h-4"></i> ຊັບສິນ
-                    </button>
-                </nav>
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div onclick="switchTab('home')" class="flex items-center gap-2.5 cursor-pointer group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-amber-600 flex items-center justify-center text-bgMain font-bold shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="trending-up" class="w-5 h-5 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-base sm:text-lg tracking-tight text-textPrimary block leading-none">ວົງເທຣດໂກລໂວ</span>
+                    <span class="text-[10px] font-mono text-accent tracking-widest uppercase">VONG TRADE GLOBAL</span>
+                </div>
             </div>
+
+            <!-- Desktop Menu (5 Required Menus) -->
+            <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-accent bg-accent/10">
+                    <i data-lucide="home" class="w-4 h-4"></i> ໜ້າຫຼັກ
+                </button>
+                <button onclick="switchTab('markets')" data-tab="markets" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-textSecondary hover:text-textPrimary hover:bg-bgHover transition flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i> ຕະຫຼາດ
+                </button>
+                <button onclick="switchTab('spot')" data-tab="spot" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-textSecondary hover:text-textPrimary hover:bg-bgHover transition flex items-center gap-2">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i> ການຊື້ຂາຍ
+                </button>
+                <button onclick="switchTab('futures')" data-tab="futures" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-textSecondary hover:text-textPrimary hover:bg-bgHover transition flex items-center gap-2">
+                    <i data-lucide="zap" class="w-4 h-4"></i> ຟິວເຈີ
+                    <span class="text-[10px] bg-accent/20 text-accent px-1.5 py-0.5 rounded font-mono">125x</span>
+                </button>
+                <button onclick="switchTab('assets')" data-tab="assets" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-textSecondary hover:text-textPrimary hover:bg-bgHover transition flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> ຊັບສິນ
+                </button>
+            </nav>
 
             <!-- Right Actions: Balance Preview & Deposit -->
             <div class="flex items-center gap-3">
+                <div id="api-status-badge" class="hidden lg:flex items-center gap-1.5 bg-bull/10 border border-bull/30 px-2.5 py-1 rounded-lg text-[11px] font-medium text-bull">
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-bull animate-pulse"></span>
+                    <span id="api-status-text">Live Market (Binance API)</span>
+                </div>
                 <div onclick="switchTab('assets')" class="hidden sm:flex items-center gap-2 bg-bgMain border border-borderMain hover:border-accent/50 px-3 py-1.5 rounded-lg cursor-pointer transition">
                     <span class="text-xs text-textSecondary">ຍອດລວມ:</span>
-                    <span class="num text-sm font-semibold text-textPrimary" id="header-total-usdt">$25,450.00</span>
+                    <span class="num text-sm font-semibold text-textPrimary" id="header-total-usdt">$20,000.00</span>
                 </div>
                 <button onclick="openModal('depositModal')" class="bg-accent hover:bg-accentHover text-bgMain font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-md shadow-accent/10">
                     <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i>
@@ -165,51 +134,49 @@
         </div>
     </header>
 
-    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto">
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
 
-        <!-- ============================================================== -->
-        <!-- TAB 1: ໜ້າຫຼັກ (HOME)                                         -->
-        <!-- ============================================================== -->
-        <section id="view-home" class="tab-view p-4 sm:p-6 space-y-8">
+        <!-- ========================================================== -->
+        <!-- 1. ໜ້າຫຼັກ (HOME VIEW)                                      -->
+        <!-- ========================================================== -->
+        <section id="view-home" class="tab-view space-y-6 animate-fade-in">
             <!-- Hero Banner -->
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-bgCard via-[#1b2028] to-[#12161c] border border-borderMain p-6 sm:p-10 lg:p-12">
-                <div class="absolute -right-20 -top-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute right-10 bottom-0 w-64 h-64 bg-bull/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-7 space-y-5">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-medium">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-bgCard via-[#1d2229] to-bgCard border border-borderMain p-6 sm:p-10">
+                <div class="absolute -right-20 -top-20 w-72 h-72 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-medium">
                             <span class="w-2 h-2 rounded-full bg-bull animate-pulse"></span>
-                            ແພລດຟອມຊື້ຂາຍສິນຊັບດິຈິຕອນລະດັບສາກົນ
+                            ແພລດຟອມຊື້ຂາຍສິນຊັບດິຈິຕອນລະດັບໂລກ
                         </div>
-                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-                            ຊື້ຂາຍຄຣິບໂຕຢ່າງໝັ້ນໃຈກັບ <span class="text-accent">ວົງເທຣດໂກລໂວ</span>
+                        <h1 class="text-2xl sm:text-4xl font-bold leading-tight text-textPrimary">
+                            ຊື້ຂາຍຄຣິບໂຕຢ່າງໝັ້ນໃຈ ກັບ <span class="text-accent">ວົງເທຣດໂກລໂວ</span>
                         </h1>
-                        <p class="text-textSecondary text-sm sm:text-base max-w-2xl leading-relaxed">
-                            ສຳຜັດປະສົບການການເທຣດ Spot ແລະ ຟິວເຈີ (Futures) ທີ່ວ່ອງໄວ ປອດໄພ ຄ່າທຳນຽມຕ່ຳ ພ້ອມສະພາບຄ່ອງສູງສຸດ ຕະຫຼອດ 24 ຊົ່ວໂມງ.
+                        <p class="text-sm sm:text-base text-textSecondary max-w-xl leading-relaxed">
+                            ສຳຜັດປະສົບການເທຣດ Spot ແລະ ຟິວເຈີ ທີ່ວ່ອງໄວ ປອດໄພ ຄ່າທຳນຽມຕ່ຳ ພ້ອມເຄື່ອງມືວິເຄາະກຣາຟແບບມືອາຊີບ ຮອງຮັບທຸກອຸປະກອນ.
                         </p>
                         <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <button onclick="switchTab('spot')" class="px-6 py-3 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-bold text-sm sm:text-base transition flex items-center gap-2 shadow-lg shadow-accent/20">
-                                <i data-lucide="zap" class="w-5 h-5"></i> ເລີ່ມເທຣດເລີຍ
+                            <button onclick="switchTab('spot')" class="bg-accent hover:bg-accentHover text-bgMain font-bold px-6 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-accent/15">
+                                <span>ເລີ່ມຕົ້ນການຊື້ຂາຍ</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="openModal('depositModal')" class="px-6 py-3 rounded-xl bg-bgInput hover:bg-borderMain text-textPrimary font-semibold text-sm sm:text-base transition flex items-center gap-2 border border-borderMain">
-                                <i data-lucide="wallet" class="w-5 h-5 text-accent"></i> ຝາກເງິນເຂົ້າບັນຊີ
+                            <button onclick="switchTab('futures')" class="bg-bgInput hover:bg-bgHover text-textPrimary font-semibold px-6 py-3 rounded-xl border border-borderMain transition flex items-center gap-2">
+                                <i data-lucide="zap" class="w-4 h-4 text-accent"></i>
+                                <span>ເທຣດຟິວເຈີ 125x</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Quick Market Summary Box -->
-                    <div class="lg:col-span-5 bg-bgMain/80 backdrop-blur border border-borderMain rounded-2xl p-5 space-y-4">
+                    <!-- Highlighted Quick Stats Card -->
+                    <div class="lg:col-span-5 bg-bgMain/80 border border-borderMain rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between border-b border-borderMain pb-3">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <i data-lucide="flame" class="w-4 h-4 text-accent"></i> ຫຼຽນຍອດນິຍົມ 24 ຊມ
+                            <span class="text-xs font-medium text-textSecondary flex items-center gap-1.5">
+                                <i data-lucide="flame" class="w-4 h-4 text-accent"></i> ຄູ່ຫຼຽນຍອດນິຍົມ 24 ຊົ່ວໂມງ
                             </span>
-                            <button onclick="switchTab('markets')" class="text-xs text-accent hover:underline flex items-center gap-1">
-                                ເບິ່ງທັງໝົດ <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                            </button>
+                            <button onclick="switchTab('markets')" class="text-xs text-accent hover:underline">ເບິ່ງທັງໝົດ &rarr;</button>
                         </div>
-                        <div id="home-hot-pairs" class="space-y-2.5">
+                        <div id="home-hot-pairs" class="space-y-3">
                             <!-- Populated by JS -->
                         </div>
                     </div>
@@ -222,76 +189,70 @@
                     <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
                         <i data-lucide="activity" class="w-5 h-5 text-bull"></i> ລາຄາຕະຫຼາດສົດ (Live Tickers)
                     </h2>
-                    <span class="text-xs text-textSecondary">ອັບເດດອັດຕະໂນມັດທຸກໆ 1.5 ວິນາທີ</span>
+                    <span class="text-xs text-textSecondary" id="home-feed-source">ເຊື່ອມຕໍ່ຂໍ້ມູນລາຄາສົດຈາກ Binance Real-time</span>
                 </div>
                 <div id="home-ticker-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     <!-- Populated by JS -->
                 </div>
             </div>
 
-            <!-- Platform Highlights -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="bg-bgCard border border-borderMain rounded-2xl p-6 hover:border-accent/40 transition">
-                    <div class="w-12 h-12 rounded-xl bg-bull/10 text-bull flex items-center justify-center mb-4">
+            <!-- Platform Advantages -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-bull/10 text-bull flex items-center justify-center shrink-0">
                         <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">ຄວາມປອດໄພສູງສຸດ</h3>
-                    <p class="text-sm text-textSecondary leading-relaxed">
-                        ປົກປ້ອງຊັບສິນຂອງທ່ານດ້ວຍລະບົບກະເປົາເງິນເຢັນ (Cold Wallet) ຫຼາຍຊັ້ນ ແລະ ກອງທຶນຄຸ້ມຄອງຜູ້ໃຊ້ງານ SAFU.
-                    </p>
-                </div>
-                <div class="bg-bgCard border border-borderMain rounded-2xl p-6 hover:border-accent/40 transition">
-                    <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-4">
-                        <i data-lucide="percent" class="w-6 h-6"></i>
+                    <div>
+                        <h3 class="font-bold text-base mb-1">ຄວາມປອດໄພລະດັບສູງ</h3>
+                        <p class="text-xs text-textSecondary leading-relaxed">ລະບົບເກັບຮັກສາຊັບສິນ Cold Wallet ຫຼາຍຊັ້ນ ພ້ອມລະບົບຢືນຢັນຕົວຕົນ 2FA.</p>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">ຄ່າທຳນຽມຕ່ຳພິເສດ</h3>
-                    <p class="text-sm text-textSecondary leading-relaxed">
-                        ເພີດເພີນກັບຄ່າທຳນຽມການຊື້ຂາຍ Spot ເລີ່ມຕົ້ນພຽງ 0.05% ແລະ ສ່ວນຫຼຸດພິເສດສຳລັບນັກເທຣດ Futures.
-                    </p>
                 </div>
-                <div class="bg-bgCard border border-borderMain rounded-2xl p-6 hover:border-accent/40 transition">
-                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-4">
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
                         <i data-lucide="cpu" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-lg font-bold mb-2">ສະພາບຄ່ອງສູງ & ວ່ອງໄວ</h3>
-                    <p class="text-sm text-textSecondary leading-relaxed">
-                        ລະບົບຈັບຄູ່ຄຳສັ່ງຊື້-ຂາຍຄວາມໄວສູງ ຮອງຮັບຫຼາຍລ້ານຄຳສັ່ງຕໍ່ວິນາທີ ບໍ່ມີສະດຸດໃນຊ່ວງຕະຫຼາດຜັນຜວນ.
-                    </p>
+                    <div>
+                        <h3 class="font-bold text-base mb-1">ຈັບຄູ່ຄຳສັ່ງຄວາມໄວສູງ</h3>
+                        <p class="text-xs text-textSecondary leading-relaxed">ຮອງຮັບການສົ່ງຄຳສັ່ງຊື້ຂາຍໄດ້ຫຼາຍກວ່າ 100,000 ລາຍການຕໍ່ວິນາທີ ບໍ່ມີສະດຸດ.</p>
+                    </div>
+                </div>
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-5 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="headphones" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base mb-1">ບໍລິການລູກຄ້າ 24/7</h3>
+                        <p class="text-xs text-textSecondary leading-relaxed">ທີມງານຊ່ວຍເຫຼືອພາສາລາວ ແລະ ສາກົນ ພ້ອມໃຫ້ຄຳປຶກສາຕະຫຼອດ 24 ຊົ່ວໂມງ.</p>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- TAB 2: ຕະຫຼາດ (MARKETS)                                      -->
-        <!-- ============================================================== -->
-        <section id="view-markets" class="tab-view hidden p-4 sm:p-6 space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- ========================================================== -->
+        <!-- 2. ຕະຫຼາດ (MARKETS VIEW)                                   -->
+        <!-- ========================================================== -->
+        <section id="view-markets" class="tab-view hidden space-y-5 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-bgCard border border-borderMain rounded-2xl p-5">
                 <div>
-                    <h1 class="text-2xl font-bold">ພາບລວມຕະຫຼາດ (Markets)</h1>
-                    <p class="text-sm text-textSecondary">ຕິດຕາມລາຄາຫຼຽນຄຣິບໂຕ ແລະ ຄູ່ເທຣດທັງໝົດໃນ ວົງເທຣດໂກລໂວ</p>
+                    <h2 class="text-xl font-bold">ພາບລວມຕະຫຼາດ (Markets)</h2>
+                    <p class="text-xs text-textSecondary mt-1">ຕິດຕາມລາຄາ, ປະລິມານການຊື້ຂາຍ ແລະ ການປ່ຽນແປງໃນ 24 ຊົ່ວໂມງ</p>
                 </div>
-                <!-- Search Bar -->
-                <div class="relative w-full md:w-72">
-                    <i data-lucide="search" class="w-4 h-4 text-textSecondary absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="market-search" oninput="renderMarketsTable()" placeholder="ຄົ້ນຫາຫຼຽນ... (ເຊັ່ນ BTC, SOL)"
-                        class="w-full bg-bgCard border border-borderMain focus:border-accent rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none transition">
+
+                <!-- Search & Filter -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative flex-1 sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-textSecondary absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="market-search" oninput="renderMarketsTable()" placeholder="ຄົ້ນຫາຊື່ຫຼຽນ (ເຊັ່ນ BTC, SOL)..." class="w-full bg-bgMain border border-borderMain focus:border-accent rounded-xl pl-9 pr-3 py-2 text-sm text-textPrimary outline-none">
+                    </div>
                 </div>
             </div>
 
-            <!-- Category Filter Tabs -->
+            <!-- Category Pills -->
             <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                <button onclick="setMarketFilter('all')" data-mfilter="all" class="mfilter-btn px-4 py-2 rounded-lg text-sm font-medium bg-accent text-bgMain transition whitespace-nowrap">
-                    ທັງໝົດ (All)
-                </button>
-                <button onclick="setMarketFilter('spot')" data-mfilter="spot" class="mfilter-btn px-4 py-2 rounded-lg text-sm font-medium bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain transition whitespace-nowrap">
-                    ຕະຫຼາດ Spot
-                </button>
-                <button onclick="setMarketFilter('futures')" data-mfilter="futures" class="mfilter-btn px-4 py-2 rounded-lg text-sm font-medium bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain transition whitespace-nowrap">
-                    ສັນຍາຟິວເຈີ (Futures)
-                </button>
-                <button onclick="setMarketFilter('hot')" data-mfilter="hot" class="mfilter-btn px-4 py-2 rounded-lg text-sm font-medium bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain transition whitespace-nowrap">
-                    🔥 ຫຼຽນຍອດນິຍົມ
-                </button>
+                <button onclick="setMarketFilter('all')" class="mkt-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-accent text-bgMain" data-filter="all">ທັງໝົດ</button>
+                <button onclick="setMarketFilter('hot')" class="mkt-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain" data-filter="hot">🔥 ຍອດນິຍົມ</button>
+                <button onclick="setMarketFilter('gainers')" class="mkt-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain" data-filter="gainers">📈 ລາຄາຂຶ້ນສູງສຸດ</button>
+                <button onclick="setMarketFilter('losers')" class="mkt-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain" data-filter="losers">📉 ລາຄາລົງ</button>
             </div>
 
             <!-- Markets Table -->
@@ -300,12 +261,12 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-borderMain text-xs text-textSecondary bg-bgMain/50">
-                                <th class="py-3.5 px-4 font-medium">ຄູ່ເທຣດ (Pair)</th>
-                                <th class="py-3.5 px-4 font-medium text-right">ລາຄາຫຼ້າສຸດ (Last Price)</th>
+                                <th class="py-3.5 px-4 font-medium">ຊື່ຫຼຽນ / ຄູ່ເທຣດ</th>
+                                <th class="py-3.5 px-4 font-medium text-right">ລາຄາຫຼ້າສຸດ (USDT)</th>
                                 <th class="py-3.5 px-4 font-medium text-right">ປ່ຽນແປງ 24ຊມ</th>
-                                <th class="py-3.5 px-4 font-medium text-right hidden sm:table-cell">ສູງສຸດ 24ຊມ</th>
-                                <th class="py-3.5 px-4 font-medium text-right hidden sm:table-cell">ຕ່ຳສຸດ 24ຊມ</th>
-                                <th class="py-3.5 px-4 font-medium text-right hidden md:table-cell">ປະລິມານ 24ຊມ (USDT)</th>
+                                <th class="py-3.5 px-4 font-medium text-right hidden md:table-cell">ສູງສຸດ 24ຊມ</th>
+                                <th class="py-3.5 px-4 font-medium text-right hidden md:table-cell">ຕ່ຳສຸດ 24ຊມ</th>
+                                <th class="py-3.5 px-4 font-medium text-right hidden sm:table-cell">ປະລິມານ 24ຊມ</th>
                                 <th class="py-3.5 px-4 font-medium text-right">ດຳເນີນການ</th>
                             </tr>
                         </thead>
@@ -317,62 +278,60 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- TAB 3: ການຊື້ຂາຍ (SPOT TRADING)                                -->
-        <!-- ============================================================== -->
-        <section id="view-spot" class="tab-view hidden p-2 sm:p-4 space-y-3">
-            <!-- Top Pair Info Bar -->
-            <div class="bg-bgCard border border-borderMain rounded-xl p-3 flex flex-wrap items-center justify-between gap-4">
+        <!-- ========================================================== -->
+        <!-- 3. ການຊື້ຂາຍ (SPOT TRADING VIEW)                           -->
+        <!-- ========================================================== -->
+        <section id="view-spot" class="tab-view hidden space-y-4 animate-fade-in">
+            <!-- Pair Header Bar -->
+            <div class="bg-bgCard border border-borderMain rounded-xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
-                    <!-- Pair Selector -->
                     <div class="relative">
-                        <select id="spot-pair-select" onchange="changeSpotPair(this.value)"
-                            class="bg-bgInput border border-borderMain hover:border-accent text-textPrimary font-bold text-base sm:text-lg rounded-lg px-3 py-1.5 outline-none cursor-pointer">
+                        <select id="spot-pair-select" onchange="changeSpotPair(this.value)" class="appearance-none bg-bgInput border border-borderMain hover:border-accent rounded-lg pl-3 pr-8 py-2 font-bold text-base text-textPrimary outline-none cursor-pointer">
                             <!-- Options populated by JS -->
                         </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-textSecondary absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
                     <div>
-                        <div class="num text-lg sm:text-xl font-bold text-bull" id="spot-header-price">96,420.50</div>
-                        <div class="num text-xs text-textSecondary" id="spot-header-usd">≈ $96,420.50</div>
+                        <div id="spot-header-price" class="num text-lg sm:text-xl font-bold text-bull">0.00</div>
+                        <div id="spot-header-subprice" class="num text-xs text-textSecondary">≈ $0.00</div>
                     </div>
                 </div>
 
-                <!-- 24h Stats -->
                 <div class="flex items-center gap-5 sm:gap-8 text-xs overflow-x-auto">
                     <div>
-                        <div class="text-textSecondary mb-0.5">ປ່ຽນແປງ 24ຊມ</div>
-                        <div class="num font-semibold text-bull" id="spot-header-change">+3.45%</div>
+                        <span class="text-textSecondary block">ປ່ຽນແປງ 24ຊມ</span>
+                        <span id="spot-header-change" class="num font-semibold text-bull">+0.00%</span>
                     </div>
                     <div>
-                        <div class="text-textSecondary mb-0.5">ສູງສຸດ 24ຊມ</div>
-                        <div class="num font-medium" id="spot-header-high">97,850.00</div>
+                        <span class="text-textSecondary block">ສູງສຸດ 24ຊມ</span>
+                        <span id="spot-header-high" class="num font-medium text-textPrimary">0.00</span>
                     </div>
                     <div>
-                        <div class="text-textSecondary mb-0.5">ຕ່ຳສຸດ 24ຊມ</div>
-                        <div class="num font-medium" id="spot-header-low">93,100.00</div>
+                        <span class="text-textSecondary block">ຕ່ຳສຸດ 24ຊມ</span>
+                        <span id="spot-header-low" class="num font-medium text-textPrimary">0.00</span>
                     </div>
                     <div class="hidden sm:block">
-                        <div class="text-textSecondary mb-0.5">ປະລິມານ 24ຊມ (USDT)</div>
-                        <div class="num font-medium" id="spot-header-vol">1,248,920,410</div>
+                        <span class="text-textSecondary block">ປະລິມານ 24ຊມ (USDT)</span>
+                        <span id="spot-header-vol" class="num font-medium text-textPrimary">0</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Spot Grid: Chart | Orderbook | Order Form -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-                <!-- Left/Center: Candlestick Chart (7 cols) -->
-                <div class="lg:col-span-7 bg-bgCard border border-borderMain rounded-xl p-3 flex flex-col">
+            <!-- Main Trading Grid (Chart + OrderBook + Order Form) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Left: Candlestick Chart (6 cols) -->
+                <div class="lg:col-span-6 bg-bgCard border border-borderMain rounded-xl p-3 flex flex-col">
                     <!-- Timeframe Bar -->
                     <div class="flex items-center justify-between border-b border-borderMain pb-2 mb-2">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs text-textSecondary mr-1">ເວລາ:</span>
                             <button onclick="setChartTimeframe('spot', '15m')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono bg-accent/20 text-accent font-semibold">15m</button>
-                            <button onclick="setChartTimeframe('spot', '1H')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">1H</button>
-                            <button onclick="setChartTimeframe('spot', '4H')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">4H</button>
-                            <button onclick="setChartTimeframe('spot', '1D')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">1D</button>
+                            <button onclick="setChartTimeframe('spot', '1h')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">1h</button>
+                            <button onclick="setChartTimeframe('spot', '4h')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">4h</button>
+                            <button onclick="setChartTimeframe('spot', '1d')" class="tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">1d</button>
                         </div>
                         <div class="text-xs text-textSecondary flex items-center gap-2">
-                            <span class="inline-block w-2 h-2 rounded-full bg-bull"></span> ກຣາຟແທ່ງທຽນສົດ
+                            <span class="inline-block w-2 h-2 rounded-full bg-bull"></span> ກຣາຟແທ່ງທຽນຈິງ (Binance)
                         </div>
                     </div>
                     <!-- Canvas Container -->
@@ -381,24 +340,24 @@
                     </div>
                 </div>
 
-                <!-- Middle: Order Book (2.5 cols -> 2 cols on 12) -->
-                <div class="lg:col-span-2 bg-bgCard border border-borderMain rounded-xl p-3 flex flex-col justify-between">
+                <!-- Middle: Order Book (3 cols) -->
+                <div class="lg:col-span-3 bg-bgCard border border-borderMain rounded-xl p-3 flex flex-col justify-between">
                     <div>
-                        <div class="text-xs font-semibold text-textPrimary border-b border-borderMain pb-2 mb-2 flex justify-between">
-                            <span>ປຶ້ມຄຳສັ່ງຊື້-ຂາຍ</span>
-                            <span class="text-textSecondary font-normal">Order Book</span>
+                        <div class="flex items-center justify-between border-b border-borderMain pb-2 mb-2">
+                            <span class="text-xs font-bold">ປຶ້ມຄຳສັ່ງຊື້-ຂາຍ</span>
+                            <span class="text-[11px] text-textSecondary">Order Book</span>
                         </div>
-                        <div class="grid grid-cols-2 text-[11px] text-textSecondary mb-1">
+                        <div class="flex justify-between text-[11px] text-textSecondary mb-1 px-1">
                             <span>ລາຄາ (USDT)</span>
-                            <span class="text-right">ຈຳນວນ</span>
+                            <span>ຈຳນວນ</span>
                         </div>
                         <!-- Asks (Sell Orders) -->
                         <div id="spot-orderbook-asks" class="space-y-0.5 text-xs num"></div>
                     </div>
 
-                    <!-- Spread / Mid Price -->
+                    <!-- Mid Price -->
                     <div class="my-2 py-1.5 px-2 bg-bgMain rounded-lg flex items-center justify-between border border-borderMain/60">
-                        <span class="num font-bold text-sm text-bull" id="spot-ob-mid">96,420.50</span>
+                        <span id="spot-ob-mid" class="num font-bold text-sm text-bull">0.00</span>
                         <span class="text-[10px] text-textSecondary">ລາຄາກາງ</span>
                     </div>
 
@@ -406,87 +365,72 @@
                     <div id="spot-orderbook-bids" class="space-y-0.5 text-xs num"></div>
                 </div>
 
-                <!-- Right: Buy / Sell Order Panel (3 cols) -->
-                <div class="lg:col-span-3 bg-bgCard border border-borderMain rounded-xl p-4 flex flex-col justify-between">
-                    <div>
+                <!-- Right: Buy / Sell Form (3 cols) -->
+                <div class="lg:col-span-3 bg-bgCard border border-borderMain rounded-xl p-4 flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
                         <!-- Buy / Sell Toggle -->
-                        <div class="grid grid-cols-2 gap-1 bg-bgMain p-1 rounded-xl mb-4">
-                            <button id="spot-side-buy" onclick="setSpotSide('buy')" class="py-2 rounded-lg text-sm font-bold bg-bull text-bgMain transition">
-                                ຊື້ (Buy)
-                            </button>
-                            <button id="spot-side-sell" onclick="setSpotSide('sell')" class="py-2 rounded-lg text-sm font-bold text-textSecondary hover:text-textPrimary transition">
-                                ຂາຍ (Sell)
-                            </button>
+                        <div class="grid grid-cols-2 bg-bgMain p-1 rounded-xl border border-borderMain">
+                            <button id="spot-tab-buy" onclick="setSpotSide('buy')" class="py-2 rounded-lg text-sm font-bold bg-bull text-bgMain transition">ຊື້ (Buy)</button>
+                            <button id="spot-tab-sell" onclick="setSpotSide('sell')" class="py-2 rounded-lg text-sm font-bold text-textSecondary hover:text-textPrimary transition">ຂາຍ (Sell)</button>
                         </div>
 
-                        <!-- Order Type Tabs (Limit / Market) -->
-                        <div class="flex items-center gap-4 border-b border-borderMain pb-2 mb-4 text-xs font-semibold">
-                            <button id="spot-type-limit" onclick="setSpotOrderType('limit')" class="text-accent border-b-2 border-accent pb-1">
-                                ຄຳສັ່ງ Limit
-                            </button>
-                            <button id="spot-type-market" onclick="setSpotOrderType('market')" class="text-textSecondary hover:text-textPrimary pb-1">
-                                ລາຄາຕະຫຼາດ (Market)
-                            </button>
+                        <!-- Order Type -->
+                        <div class="flex items-center gap-3 text-xs border-b border-borderMain pb-2">
+                            <button onclick="setSpotOrderType('limit')" id="spot-type-limit" class="font-bold text-accent">Limit</button>
+                            <button onclick="setSpotOrderType('market')" id="spot-type-market" class="font-medium text-textSecondary hover:text-textPrimary">Market</button>
                         </div>
 
                         <!-- Available Balance -->
-                        <div class="flex justify-between text-xs mb-3">
+                        <div class="flex items-center justify-between text-xs">
                             <span class="text-textSecondary">ຍອດເງິນທີ່ໃຊ້ໄດ້:</span>
-                            <span class="num font-semibold text-textPrimary" id="spot-avail-balance">15,000.00 USDT</span>
+                            <span id="spot-avail-balance" class="num font-semibold text-textPrimary">15,000.00 USDT</span>
                         </div>
 
-                        <!-- Inputs -->
-                        <div class="space-y-3">
-                            <div>
-                                <label class="block text-xs text-textSecondary mb-1">ລາຄາ (USDT)</label>
-                                <div class="relative">
-                                    <input type="number" id="spot-input-price" oninput="calcSpotTotal()" step="any"
-                                        class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-lg px-3 py-2 num text-sm outline-none">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-textSecondary">USDT</span>
-                                </div>
+                        <!-- Price Input -->
+                        <div class="space-y-1">
+                            <label class="text-xs text-textSecondary">ລາຄາ (USDT)</label>
+                            <div class="relative">
+                                <input type="number" id="spot-input-price" step="any" oninput="calcSpotTotal()" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-lg px-3 py-2.5 num text-sm text-textPrimary outline-none">
+                                <span class="text-xs text-textSecondary absolute right-3 top-1/2 -translate-y-1/2">USDT</span>
                             </div>
+                        </div>
 
-                            <div>
-                                <label class="block text-xs text-textSecondary mb-1">ຈຳນວນ (<span id="spot-base-symbol">BTC</span>)</label>
-                                <div class="relative">
-                                    <input type="number" id="spot-input-amount" oninput="calcSpotTotal()" placeholder="0.00" step="any"
-                                        class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-lg px-3 py-2 num text-sm outline-none">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-textSecondary" id="spot-base-symbol-suffix">BTC</span>
-                                </div>
+                        <!-- Amount Input -->
+                        <div class="space-y-1">
+                            <label class="text-xs text-textSecondary">ຈຳນວນ (<span id="spot-base-label">BTC</span>)</label>
+                            <div class="relative">
+                                <input type="number" id="spot-input-amount" step="any" placeholder="0.00" oninput="calcSpotTotal()" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-lg px-3 py-2.5 num text-sm text-textPrimary outline-none">
+                                <span id="spot-base-unit" class="text-xs text-textSecondary absolute right-3 top-1/2 -translate-y-1/2">BTC</span>
                             </div>
+                        </div>
 
-                            <!-- Percentage Quick Buttons -->
-                            <div class="grid grid-cols-4 gap-1.5 pt-1">
-                                <button type="button" onclick="setSpotPercent(0.25)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary hover:text-textPrimary transition">25%</button>
-                                <button type="button" onclick="setSpotPercent(0.50)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary hover:text-textPrimary transition">50%</button>
-                                <button type="button" onclick="setSpotPercent(0.75)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary hover:text-textPrimary transition">75%</button>
-                                <button type="button" onclick="setSpotPercent(1.00)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary hover:text-textPrimary transition">100%</button>
-                            </div>
+                        <!-- Percentage Quick Buttons -->
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button onclick="setSpotPercent(0.25)" class="bg-bgMain hover:bg-bgHover border border-borderMain rounded py-1 text-[11px] num text-textSecondary hover:text-textPrimary">25%</button>
+                            <button onclick="setSpotPercent(0.50)" class="bg-bgMain hover:bg-bgHover border border-borderMain rounded py-1 text-[11px] num text-textSecondary hover:text-textPrimary">50%</button>
+                            <button onclick="setSpotPercent(0.75)" class="bg-bgMain hover:bg-bgHover border border-borderMain rounded py-1 text-[11px] num text-textSecondary hover:text-textPrimary">75%</button>
+                            <button onclick="setSpotPercent(1.00)" class="bg-bgMain hover:bg-bgHover border border-borderMain rounded py-1 text-[11px] num text-textSecondary hover:text-textPrimary">100%</button>
+                        </div>
 
-                            <div>
-                                <label class="block text-xs text-textSecondary mb-1">ມູນຄ່າລວມ (USDT)</label>
-                                <div class="relative">
-                                    <input type="number" id="spot-input-total" readonly placeholder="0.00"
-                                        class="w-full bg-bgMain border border-borderMain rounded-lg px-3 py-2 num text-sm text-textSecondary outline-none">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-textSecondary">USDT</span>
-                                </div>
-                            </div>
+                        <!-- Total USDT -->
+                        <div class="bg-bgMain border border-borderMain rounded-lg p-2.5 flex items-center justify-between text-xs">
+                            <span class="text-textSecondary">ມູນຄ່າລວມ:</span>
+                            <span id="spot-total-usdt" class="num font-bold text-sm text-textPrimary">0.00 USDT</span>
                         </div>
                     </div>
 
-                    <!-- Submit Order Button -->
-                    <button id="spot-submit-btn" onclick="executeSpotOrder()"
-                        class="w-full mt-5 py-3 rounded-xl bg-bull hover:bg-bullHover text-bgMain font-bold text-sm transition shadow-lg shadow-bull/10">
+                    <!-- Submit Button -->
+                    <button id="spot-submit-btn" onclick="executeSpotOrder()" class="w-full py-3 rounded-xl font-bold text-sm bg-bull hover:opacity-90 text-bgMain transition shadow-lg shadow-bull/15">
                         ຊື້ BTC
                     </button>
                 </div>
             </div>
 
-            <!-- Spot Open Orders & Trade History -->
+            <!-- Spot Trade History -->
             <div class="bg-bgCard border border-borderMain rounded-xl p-4">
-                <div class="flex items-center gap-6 border-b border-borderMain pb-2.5 mb-3 text-sm font-semibold">
-                    <span class="text-accent border-b-2 border-accent pb-2 -mb-[11px]">ປະຫວັດການຊື້ຂາຍ Spot ຂອງຂ້ອຍ</span>
-                </div>
+                <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4 text-accent"></i> ປະຫວັດການຊື້ຂາຍຫຼ້າສຸດ (Spot History)
+                </h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
@@ -494,7 +438,7 @@
                                 <th class="py-2 px-3">ເວລາ</th>
                                 <th class="py-2 px-3">ຄູ່ເທຣດ</th>
                                 <th class="py-2 px-3">ປະເພດ</th>
-                                <th class="py-2 px-3">ຝ່າຍ</th>
+                                <th class="py-2 px-3">ຝັ່ງ</th>
                                 <th class="py-2 px-3 text-right">ລາຄາ (USDT)</th>
                                 <th class="py-2 px-3 text-right">ຈຳນວນ</th>
                                 <th class="py-2 px-3 text-right">ມູນຄ່າລວມ</th>
@@ -509,174 +453,161 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- TAB 4: ຟິວເຈີ (FUTURES TRADING - USDT-M PERPETUAL)            -->
-        <!-- ============================================================== -->
-        <section id="view-futures" class="tab-view hidden p-2 sm:p-4 space-y-3">
-            <!-- Futures Top Info Bar -->
-            <div class="bg-bgCard border border-borderMain rounded-xl p-3 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-2">
-                        <select id="futures-pair-select" onchange="changeFuturesPair(this.value)"
-                            class="bg-bgInput border border-borderMain hover:border-accent text-textPrimary font-bold text-base sm:text-lg rounded-lg px-3 py-1.5 outline-none cursor-pointer">
+        <!-- ========================================================== -->
+        <!-- 4. ຟິວເຈີ (FUTURES TRADING VIEW)                          -->
+        <!-- ========================================================== -->
+        <section id="view-futures" class="tab-view hidden space-y-4 animate-fade-in">
+            <!-- Futures Top Bar -->
+            <div class="bg-bgCard border border-borderMain rounded-xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <select id="futures-pair-select" onchange="changeFuturesPair(this.value)" class="appearance-none bg-bgInput border border-borderMain hover:border-accent rounded-lg pl-3 pr-8 py-2 font-bold text-base text-textPrimary outline-none cursor-pointer">
                             <!-- Populated by JS -->
                         </select>
-                        <span class="text-[11px] bg-accent/20 text-accent px-2 py-0.5 rounded font-semibold">Perpetual</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-textSecondary absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     </div>
+                    <span class="bg-accent/15 text-accent text-[11px] font-mono px-2 py-0.5 rounded font-semibold">PERP</span>
                     <div>
-                        <div class="num text-lg sm:text-xl font-bold text-bull" id="fut-header-price">96,420.50</div>
-                        <div class="text-[11px] text-textSecondary">ລາຄາ Mark: <span class="num text-textPrimary" id="fut-mark-price">96,425.10</span></div>
+                        <div id="fut-header-price" class="num text-lg sm:text-xl font-bold text-bull">0.00</div>
+                        <div class="text-[11px] text-textSecondary">Mark Price</div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-5 sm:gap-8 text-xs overflow-x-auto">
+                <div class="flex items-center gap-6 text-xs">
                     <div>
-                        <div class="text-textSecondary mb-0.5">ປ່ຽນແປງ 24ຊມ</div>
-                        <div class="num font-semibold text-bull" id="fut-header-change">+3.45%</div>
+                        <span class="text-textSecondary block">ອັດຕາດອກເບ້ຍ (Funding)</span>
+                        <span class="num font-semibold text-accent">+0.0100%</span>
                     </div>
                     <div>
-                        <div class="text-textSecondary mb-0.5">ອັດຕາ Funding / ນັບຖອຍຫຼັງ</div>
-                        <div class="num font-medium text-accent">0.0100% / <span id="funding-countdown">03:42:18</span></div>
+                        <span class="text-textSecondary block">ປ່ຽນແປງ 24ຊມ</span>
+                        <span id="fut-header-change" class="num font-semibold text-bull">+0.00%</span>
                     </div>
                     <div class="hidden sm:block">
-                        <div class="text-textSecondary mb-0.5">Open Interest (USDT)</div>
-                        <div class="num font-medium">842,190,500</div>
+                        <span class="text-textSecondary block">ຍອດເງິນ Futures</span>
+                        <span id="fut-header-wallet" class="num font-bold text-textPrimary">5,000.00 USDT</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Futures Grid: Chart | Orderbook | Long/Short Form -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <!-- Main Futures Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <!-- Chart (7 cols) -->
                 <div class="lg:col-span-7 bg-bgCard border border-borderMain rounded-xl p-3 flex flex-col">
                     <div class="flex items-center justify-between border-b border-borderMain pb-2 mb-2">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs text-textSecondary mr-1">ກຣາຟຟິວເຈີ:</span>
                             <button onclick="setChartTimeframe('futures', '15m')" class="tf-btn-fut px-2.5 py-1 rounded text-xs font-mono bg-accent/20 text-accent font-semibold">15m</button>
-                            <button onclick="setChartTimeframe('futures', '1H')" class="tf-btn-fut px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">1H</button>
-                            <button onclick="setChartTimeframe('futures', '4H')" class="tf-btn-fut px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">4H</button>
+                            <button onclick="setChartTimeframe('futures', '1h')" class="tf-btn-fut px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">1h</button>
+                            <button onclick="setChartTimeframe('futures', '4h')" class="tf-btn-fut px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary">4h</button>
                         </div>
-                        <span class="text-xs text-accent font-mono">USDT-M Perpetual</span>
+                        <span class="text-xs text-accent font-mono">USDT-M Perpetual (Live)</span>
                     </div>
                     <div class="relative w-full h-[320px] sm:h-[380px]">
                         <canvas id="futures-chart-canvas" class="w-full h-full block"></canvas>
                     </div>
                 </div>
 
-                <!-- Orderbook (2 cols) -->
+                <!-- Futures Order Book (2 cols) -->
                 <div class="lg:col-span-2 bg-bgCard border border-borderMain rounded-xl p-3 flex flex-col justify-between">
                     <div>
-                        <div class="text-xs font-semibold border-b border-borderMain pb-2 mb-2">ປຶ້ມຄຳສັ່ງ Futures</div>
-                        <div id="fut-orderbook-asks" class="space-y-0.5 text-xs num"></div>
+                        <div class="text-xs font-bold border-b border-borderMain pb-2 mb-2">Order Book</div>
+                        <div id="fut-orderbook-asks" class="space-y-0.5 text-[11px] num"></div>
                     </div>
-                    <div class="my-2 py-1.5 px-2 bg-bgMain rounded-lg flex items-center justify-between border border-borderMain/60">
-                        <span class="num font-bold text-sm text-bull" id="fut-ob-mid">96,420.50</span>
-                        <span class="text-[10px] text-accent">Mark</span>
+                    <div class="my-2 py-1 px-2 bg-bgMain rounded text-center">
+                        <span id="fut-ob-mid" class="num font-bold text-xs text-bull">0.00</span>
                     </div>
-                    <div id="fut-orderbook-bids" class="space-y-0.5 text-xs num"></div>
+                    <div id="fut-orderbook-bids" class="space-y-0.5 text-[11px] num"></div>
                 </div>
 
-                <!-- Long / Short Panel (3 cols) -->
+                <!-- Futures Order Panel (3 cols) -->
                 <div class="lg:col-span-3 bg-bgCard border border-borderMain rounded-xl p-4 flex flex-col justify-between space-y-4">
                     <div class="space-y-3.5">
-                        <!-- Margin Mode & Leverage Header -->
+                        <!-- Margin Mode & Leverage Selector -->
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="fut-margin-mode-btn" onclick="toggleMarginMode()" class="py-1.5 px-2 bg-bgInput hover:bg-borderMain rounded-lg text-xs font-semibold border border-borderMain transition">
-                                Cross (ຂ້າມ)
+                            <button onclick="toggleMarginMode()" id="fut-margin-mode" class="bg-bgInput hover:bg-bgHover border border-borderMain rounded-lg py-1.5 text-xs font-semibold text-textPrimary transition">
+                                Cross
                             </button>
-                            <div class="py-1.5 px-2 bg-accent/15 border border-accent/40 rounded-lg text-xs font-bold text-accent text-center num">
-                                Leverage: <span id="fut-lev-display">20x</span>
+                            <div class="bg-bgInput border border-borderMain rounded-lg py-1.5 px-2 flex items-center justify-between text-xs font-bold text-accent">
+                                <span>Leverage</span>
+                                <span id="fut-lev-badge" class="num">20x</span>
                             </div>
                         </div>
 
                         <!-- Leverage Slider -->
-                        <div class="bg-bgMain p-2.5 rounded-xl border border-borderMain">
-                            <div class="flex justify-between text-[11px] text-textSecondary mb-1.5">
-                                <span>ປັບຕົວຄູນ (Leverage)</span>
-                                <span class="num text-accent font-bold" id="fut-lev-slider-val">20x</span>
+                        <div class="bg-bgMain border border-borderMain rounded-lg p-2.5 space-y-1.5">
+                            <div class="flex justify-between text-[11px] text-textSecondary">
+                                <span>ປັບຕົວຄູນ (1x - 125x)</span>
+                                <span id="fut-lev-display" class="num text-accent font-bold">20x</span>
                             </div>
-                            <input type="range" id="fut-leverage-slider" min="1" max="125" value="20" oninput="updateLeverage(this.value)" class="w-full">
-                            <div class="flex justify-between text-[10px] num text-textSecondary mt-1">
+                            <input type="range" id="fut-lev-slider" min="1" max="125" value="20" oninput="updateLeverage(this.value)" class="w-full cursor-pointer">
+                            <div class="flex justify-between text-[10px] text-textSecondary num">
                                 <span>1x</span><span>25x</span><span>50x</span><span>75x</span><span>125x</span>
                             </div>
                         </div>
 
-                        <!-- Available Futures Margin -->
-                        <div class="flex justify-between text-xs">
-                            <span class="text-textSecondary">ຍອດເງິນປະກັນ (Margin):</span>
-                            <span class="num font-semibold text-textPrimary" id="fut-avail-balance">5,000.00 USDT</span>
+                        <!-- Available Margin -->
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-textSecondary">Margin ທີ່ໃຊ້ໄດ້:</span>
+                            <span id="fut-avail-margin" class="num font-semibold text-textPrimary">5,000.00 USDT</span>
                         </div>
 
-                        <!-- Margin Input (USDT) -->
-                        <div>
-                            <label class="block text-xs text-textSecondary mb-1">ເງິນຕົ້ນທຶນ Margin (USDT)</label>
+                        <!-- Margin Amount Input -->
+                        <div class="space-y-1">
+                            <label class="text-xs text-textSecondary">ຈຳນວນເງິນຄ້ຳປະກັນ (Margin USDT)</label>
                             <div class="relative">
-                                <input type="number" id="fut-input-margin" oninput="updateFuturesCalc()" value="100" min="5" step="any"
-                                    class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-lg px-3 py-2 num text-sm outline-none">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-textSecondary">USDT</span>
+                                <input type="number" id="fut-input-margin" value="100" min="5" oninput="updateFuturesCalc()" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-lg px-3 py-2.5 num text-sm text-textPrimary outline-none">
+                                <span class="text-xs text-textSecondary absolute right-3 top-1/2 -translate-y-1/2">USDT</span>
                             </div>
-                        </div>
-
-                        <!-- Quick Margin % -->
-                        <div class="grid grid-cols-4 gap-1.5">
-                            <button type="button" onclick="setFutMarginPercent(0.10)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary">10%</button>
-                            <button type="button" onclick="setFutMarginPercent(0.25)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary">25%</button>
-                            <button type="button" onclick="setFutMarginPercent(0.50)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary">50%</button>
-                            <button type="button" onclick="setFutMarginPercent(1.00)" class="py-1 bg-bgInput hover:bg-borderMain rounded text-xs num text-textSecondary">100%</button>
                         </div>
 
                         <!-- Position Size Preview -->
-                        <div class="bg-bgMain/80 rounded-lg p-2.5 border border-borderMain/60 space-y-1 text-xs">
+                        <div class="bg-bgMain border border-borderMain rounded-lg p-2.5 space-y-1 text-xs">
                             <div class="flex justify-between">
-                                <span class="text-textSecondary">ຂະໜາດສັນຍາ (Size):</span>
-                                <span class="num font-semibold text-textPrimary" id="fut-calc-size">2,000.00 USDT</span>
+                                <span class="text-textSecondary">ຂະໜາດສັນຍາລວມ:</span>
+                                <span id="fut-pos-size" class="num font-bold text-textPrimary">2,000.00 USDT</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="text-textSecondary">ຈຳນວນຫຼຽນ:</span>
-                                <span class="num text-textSecondary" id="fut-calc-qty">0.0207 BTC</span>
+                                <span class="text-textSecondary">ຈຳນວນຫຼຽນໂດຍປະມານ:</span>
+                                <span id="fut-pos-qty" class="num text-textSecondary">0.000 BTC</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Open Long / Open Short Buttons -->
-                    <div class="grid grid-cols-2 gap-2.5 pt-2">
-                        <button onclick="openFuturesPosition('LONG')" class="py-3 px-2 rounded-xl bg-bull hover:bg-bullHover text-bgMain font-bold text-xs sm:text-sm transition shadow-lg shadow-bull/10 flex flex-col items-center">
-                            <span>ເປີດ Long</span>
-                            <span class="text-[10px] font-normal opacity-90">ຊື້ຂຶ້ນ (Bullish)</span>
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button onclick="openFuturesPosition('LONG')" class="py-3 rounded-xl font-bold text-xs sm:text-sm bg-bull hover:opacity-90 text-bgMain transition shadow-lg shadow-bull/15">
+                            ເປີດ Long (ຂຶ້ນ)
                         </button>
-                        <button onclick="openFuturesPosition('SHORT')" class="py-3 px-2 rounded-xl bg-bear hover:bg-bearHover text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-bear/10 flex flex-col items-center">
-                            <span>ເປີດ Short</span>
-                            <span class="text-[10px] font-normal opacity-90">ຂາຍລົງ (Bearish)</span>
+                        <button onclick="openFuturesPosition('SHORT')" class="py-3 rounded-xl font-bold text-xs sm:text-sm bg-bear hover:opacity-90 text-white transition shadow-lg shadow-bear/15">
+                            ເປີດ Short (ລົງ)
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Active Futures Positions Table -->
+            <!-- Open Positions Table -->
             <div class="bg-bgCard border border-borderMain rounded-xl p-4">
-                <div class="flex items-center justify-between border-b border-borderMain pb-2.5 mb-3">
-                    <div class="flex items-center gap-2 text-sm font-bold">
-                        <span class="text-accent">ຖານະທີ່ເປີດຢູ່ (Active Positions)</span>
-                        <span id="fut-pos-count" class="bg-accent/20 text-accent text-xs px-2 py-0.5 rounded-full num">1</span>
-                    </div>
-                    <span class="text-xs text-textSecondary">ກຳໄລ/ຂາດທຶນ (PnL) ຄຳນວນຕາມລາຄາຕະຫຼາດສົດ</span>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-accent"></i>
+                        ຖານະທີ່ກຳລັງເປີດຢູ່ (Open Positions <span id="fut-pos-count" class="text-accent">0</span>)
+                    </h3>
+                    <span class="text-[11px] text-textSecondary">ກຳໄລ/ຂາດທຶນ (PnL) ຄຳນວນຕາມລາຄາຕະຫຼາດສົດ</span>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
                             <tr class="text-textSecondary border-b border-borderMain">
-                                <th class="py-2.5 px-3">ສັນຍາ (Symbol)</th>
-                                <th class="py-2.5 px-3">ທິດທາງ / Leverage</th>
-                                <th class="py-2.5 px-3 text-right">ຂະໜາດ (Size)</th>
-                                <th class="py-2.5 px-3 text-right">ລາຄາເຂົ້າ (Entry)</th>
-                                <th class="py-2.5 px-3 text-right">ລາຄາ Mark</th>
-                                <th class="py-2.5 px-3 text-right">ລາຄາບັງຄັບປິດ (Liq.)</th>
-                                <th class="py-2.5 px-3 text-right">ເງິນປະກັນ (Margin)</th>
-                                <th class="py-2.5 px-3 text-right">ກຳໄລ/ຂາດທຶນ (PnL / ROI%)</th>
+                                <th class="py-2.5 px-3">ສັນຍາ</th>
+                                <th class="py-2.5 px-3">ຂະໜາດ (USDT)</th>
+                                <th class="py-2.5 px-3 text-right">ລາຄາເຂົ້າ</th>
+                                <th class="py-2.5 px-3 text-right">ລາຄາປັດຈຸບັນ</th>
+                                <th class="py-2.5 px-3 text-right">Margin</th>
+                                <th class="py-2.5 px-3 text-right">ກຳໄລ/ຂາດທຶນ (ROE%)</th>
                                 <th class="py-2.5 px-3 text-right">ຈັດການ</th>
                             </tr>
                         </thead>
-                        <tbody id="fut-positions-body" class="divide-y divide-borderMain/60 num">
+                        <tbody id="fut-positions-body" class="divide-y divide-borderMain/50 num">
                             <!-- Populated by JS -->
                         </tbody>
                     </table>
@@ -684,79 +615,75 @@
             </div>
         </section>
 
-        <!-- ============================================================== -->
-        <!-- TAB 5: ຊັບສິນ (ASSETS / WALLET)                                -->
-        <!-- ============================================================== -->
-        <section id="view-assets" class="tab-view hidden p-4 sm:p-6 space-y-6">
-            <!-- Total Portfolio Header Card -->
-            <div class="bg-gradient-to-r from-bgCard via-[#1b2028] to-bgCard border border-borderMain rounded-2xl p-6 sm:p-8">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-2 text-sm text-textSecondary">
-                            <span>ຍອດເງິນລວມໂດຍປະມານ (Estimated Total Balance)</span>
-                            <button onclick="toggleHideBalance()" class="p-1 hover:bg-bgInput rounded-lg text-textSecondary hover:text-textPrimary transition" title="ເຊື່ອງ/ສະແດງຍອດເງິນ">
-                                <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <div class="flex items-baseline gap-3">
-                            <span class="num text-3xl sm:text-4xl font-bold text-textPrimary" id="assets-total-usdt">25,450.00</span>
-                            <span class="text-sm font-semibold text-accent">USDT</span>
-                        </div>
-                        <div class="text-xs text-textSecondary num" id="assets-total-btc">≈ 0.263948 BTC</div>
-                    </div>
-
-                    <!-- Quick Action Buttons -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <button onclick="openModal('depositModal')" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-bold text-sm transition flex items-center gap-2">
-                            <i data-lucide="arrow-down-left" class="w-4 h-4"></i> ຝາກເງິນ (Deposit)
-                        </button>
-                        <button onclick="openModal('withdrawModal')" class="px-5 py-2.5 rounded-xl bg-bgInput hover:bg-borderMain text-textPrimary font-semibold text-sm border border-borderMain transition flex items-center gap-2">
-                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i> ຖອນເງິນ (Withdraw)
-                        </button>
-                        <button onclick="openModal('transferModal')" class="px-5 py-2.5 rounded-xl bg-bgInput hover:bg-borderMain text-textPrimary font-semibold text-sm border border-borderMain transition flex items-center gap-2">
-                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-accent"></i> ໂອນເງິນ (Transfer)
+        <!-- ========================================================== -->
+        <!-- 5. ຊັບສິນ (ASSETS / WALLET VIEW)                           -->
+        <!-- ========================================================== -->
+        <section id="view-assets" class="tab-view hidden space-y-6 animate-fade-in">
+            <!-- Total Portfolio Overview Card -->
+            <div class="bg-bgCard border border-borderMain rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2 text-textSecondary text-xs">
+                        <span>ມູນຄ່າຊັບສິນປະເມີນລວມ (Estimated Balance)</span>
+                        <button onclick="toggleHideBalance()" class="hover:text-textPrimary">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
                         </button>
                     </div>
+                    <div class="flex items-baseline gap-3">
+                        <span id="assets-total-usdt" class="num text-3xl sm:text-4xl font-bold text-textPrimary">$20,000.00</span>
+                        <span class="text-xs font-mono text-textSecondary">USDT</span>
+                    </div>
+                    <div id="assets-total-btc" class="num text-xs text-textSecondary">≈ 0.000000 BTC</div>
                 </div>
 
-                <!-- Account Sub-cards (Spot vs Futures) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-borderMain">
-                    <div class="bg-bgMain/70 border border-borderMain rounded-xl p-4 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs text-textSecondary mb-1">ບັນຊີ Spot (Spot Account)</div>
-                            <div class="num text-lg font-bold text-textPrimary" id="assets-spot-usdt">20,450.00 USDT</div>
-                        </div>
-                        <button onclick="switchTab('spot')" class="text-xs text-accent hover:underline">ໄປທີ່ Spot →</button>
-                    </div>
-                    <div class="bg-bgMain/70 border border-borderMain rounded-xl p-4 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs text-textSecondary mb-1">ບັນຊີຟິວເຈີ (Futures Wallet)</div>
-                            <div class="num text-lg font-bold text-textPrimary" id="assets-fut-usdt">5,000.00 USDT</div>
-                        </div>
-                        <button onclick="switchTab('futures')" class="text-xs text-accent hover:underline">ໄປທີ່ Futures →</button>
-                    </div>
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openModal('depositModal')" class="bg-accent hover:bg-accentHover text-bgMain font-bold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                        <i data-lucide="arrow-down-to-line" class="w-4 h-4"></i> ຝາກເງິນ
+                    </button>
+                    <button onclick="openModal('withdrawModal')" class="bg-bgInput hover:bg-bgHover text-textPrimary font-semibold px-5 py-2.5 rounded-xl border border-borderMain text-sm transition flex items-center gap-2">
+                        <i data-lucide="arrow-up-from-line" class="w-4 h-4"></i> ຖອນເງິນ
+                    </button>
+                    <button onclick="openModal('transferModal')" class="bg-bgInput hover:bg-bgHover text-textPrimary font-semibold px-5 py-2.5 rounded-xl border border-borderMain text-sm transition flex items-center gap-2">
+                        <i data-lucide="repeat" class="w-4 h-4 text-accent"></i> ໂອນຍ້າຍບັນຊີ
+                    </button>
                 </div>
             </div>
 
-            <!-- Wallet Breakdown Table -->
-            <div class="bg-bgCard border border-borderMain rounded-2xl p-5">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-bold">ລາຍການຊັບສິນໃນກະເປົາ (Spot Assets)</h2>
-                    <span class="text-xs text-textSecondary">ມູນຄ່າຄຳນວນຕາມລາຄາຕະຫຼາດປັດຈຸບັນ</span>
+            <!-- Account Breakdown Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-textSecondary">ບັນຊີ Spot (Spot Wallet)</span>
+                        <div id="assets-spot-total" class="num text-xl font-bold mt-1">$15,000.00</div>
+                    </div>
+                    <button onclick="switchTab('spot')" class="text-xs text-accent hover:underline font-medium">ໄປໜ້າຊື້ຂາຍ &rarr;</button>
+                </div>
+                <div class="bg-bgCard border border-borderMain rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-textSecondary">ບັນຊີຟິວເຈີ (Futures Wallet)</span>
+                        <div id="assets-futures-total" class="num text-xl font-bold mt-1">$5,000.00</div>
+                    </div>
+                    <button onclick="switchTab('futures')" class="text-xs text-accent hover:underline font-medium">ໄປໜ້າຟິວເຈີ &rarr;</button>
+                </div>
+            </div>
+
+            <!-- Asset Holdings List -->
+            <div class="bg-bgCard border border-borderMain rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-borderMain flex items-center justify-between">
+                    <h3 class="font-bold text-base">ລາຍການຫຼຽນໃນກະເປົາ (Spot Assets)</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead>
-                            <tr class="text-xs text-textSecondary border-b border-borderMain">
-                                <th class="py-3 px-4">ຫຼຽນ (Coin)</th>
-                                <th class="py-3 px-4 text-right">ຍອດລວມ (Total)</th>
-                                <th class="py-3 px-4 text-right">ທີ່ໃຊ້ໄດ້ (Available)</th>
-                                <th class="py-3 px-4 text-right hidden sm:table-cell">ລາຄາປັດຈຸບັນ</th>
+                            <tr class="text-xs text-textSecondary bg-bgMain/50 border-b border-borderMain">
+                                <th class="py-3 px-4">ຫຼຽນ</th>
+                                <th class="py-3 px-4 text-right">ຈຳນວນທັງໝົດ</th>
+                                <th class="py-3 px-4 text-right">ລາຄາປັດຈຸບັນ</th>
                                 <th class="py-3 px-4 text-right">ມູນຄ່າ (USDT)</th>
                                 <th class="py-3 px-4 text-right">ຈັດການ</th>
                             </tr>
                         </thead>
-                        <tbody id="assets-table-body" class="divide-y divide-borderMain/60">
+                        <tbody id="assets-holdings-body" class="divide-y divide-borderMain/60 num">
                             <!-- Populated by JS -->
                         </tbody>
                     </table>
@@ -766,157 +693,131 @@
 
     </main>
 
-    <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bgCard/95 backdrop-blur border-t border-borderMain grid grid-cols-5 h-16">
         <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-accent">
             <i data-lucide="home" class="w-5 h-5"></i>
-            <span class="text-[11px] font-medium">ໜ້າຫຼັກ</span>
+            <span class="text-[10px] font-medium">ໜ້າຫຼັກ</span>
         </button>
         <button onclick="switchTab('markets')" data-tab="markets" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-textSecondary">
             <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
-            <span class="text-[11px] font-medium">ຕະຫຼາດ</span>
+            <span class="text-[10px] font-medium">ຕະຫຼາດ</span>
         </button>
         <button onclick="switchTab('spot')" data-tab="spot" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-textSecondary">
-            <i data-lucide="candlestick-chart" class="w-5 h-5"></i>
-            <span class="text-[11px] font-medium">ການຊື້ຂາຍ</span>
+            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">ການຊື້ຂາຍ</span>
         </button>
         <button onclick="switchTab('futures')" data-tab="futures" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-textSecondary">
-            <i data-lucide="trending-up" class="w-5 h-5"></i>
-            <span class="text-[11px] font-medium">ຟິວເຈີ</span>
+            <i data-lucide="zap" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">ຟິວເຈີ</span>
         </button>
         <button onclick="switchTab('assets')" data-tab="assets" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-textSecondary">
             <i data-lucide="wallet" class="w-5 h-5"></i>
-            <span class="text-[11px] font-medium">ຊັບສິນ</span>
+            <span class="text-[10px] font-medium">ຊັບສິນ</span>
         </button>
     </nav>
 
     <!-- ==================== MODALS (DEPOSIT / WITHDRAW / TRANSFER) ==================== -->
-
     <!-- Deposit Modal -->
-    <div id="depositModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-md w-full p-6 space-y-5">
+    <div id="depositModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-md w-full p-6 space-y-4 animate-fade-in">
             <div class="flex items-center justify-between border-b border-borderMain pb-3">
-                <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i data-lucide="arrow-down-circle" class="w-5 h-5 text-accent"></i> ຝາກເງິນ USDT (Deposit)
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="arrow-down-to-line" class="w-5 h-5 text-accent"></i> ຝາກເງິນ USDT
                 </h3>
                 <button onclick="closeModal('depositModal')" class="text-textSecondary hover:text-textPrimary">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="space-y-4 text-sm">
+            <div class="space-y-3">
                 <div>
-                    <label class="block text-xs text-textSecondary mb-1">ເຄືອຂ່າຍ (Network)</label>
-                    <select class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 outline-none">
-                        <option>TRON (TRC20) - ຄ່າທຳນຽມ 0 USDT</option>
-                        <option>BNB Smart Chain (BEP20)</option>
-                        <option>Ethereum (ERC20)</option>
+                    <label class="text-xs text-textSecondary block mb-1">ເລືອກເຄືອຂ່າຍ (Network)</label>
+                    <select class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 text-sm outline-none">
+                        <option>TRC20 (Tron) - ຄ່າທຳນຽມ 0 USDT</option>
+                        <option>BEP20 (BNB Smart Chain)</option>
+                        <option>ERC20 (Ethereum)</option>
                     </select>
                 </div>
-                <div class="bg-bgMain p-4 rounded-xl border border-borderMain flex flex-col items-center gap-3">
-                    <!-- Simulated QR SVG -->
-                    <div class="w-32 h-32 bg-white p-2 rounded-xl flex items-center justify-center">
-                        <svg viewBox="0 0 100 100" class="w-full h-full fill-bgMain">
-                            <rect x="10" y="10" width="25" height="25"/><rect x="15" y="15" width="15" height="15" fill="white"/><rect x="18" y="18" width="9" height="9"/>
-                            <rect x="65" y="10" width="25" height="25"/><rect x="70" y="15" width="15" height="15" fill="white"/><rect x="73" y="18" width="9" height="9"/>
-                            <rect x="10" y="65" width="25" height="25"/><rect x="15" y="70" width="15" height="15" fill="white"/><rect x="18" y="73" width="9" height="9"/>
-                            <rect x="42" y="15" width="8" height="8"/><rect x="42" y="30" width="15" height="8"/><rect x="15" y="45" width="20" height="8"/>
-                            <rect x="45" y="45" width="12" height="12"/><rect x="65" y="45" width="20" height="8"/><rect x="45" y="65" width="8" height="20"/>
-                            <rect x="62" y="68" width="22" height="8"/><rect x="75" y="80" width="12" height="10"/>
-                        </svg>
-                    </div>
-                    <div class="w-full">
-                        <div class="text-xs text-textSecondary mb-1">ທີ່ຢູ່ກະເປົາ (Deposit Address):</div>
-                        <div class="flex items-center gap-2 bg-bgInput p-2 rounded-lg border border-borderMain">
-                            <span id="deposit-address-text" class="num text-xs truncate flex-1">TVongTradeGlobal8888LaosCrypto999X</span>
-                            <button onclick="copyAddress()" class="px-2.5 py-1 bg-accent text-bgMain rounded text-xs font-bold">ສຳເນົາ</button>
-                        </div>
-                    </div>
+                <div>
+                    <label class="text-xs text-textSecondary block mb-1">ຈຳນວນເງິນຝາກຈຳລອງ (USDT)</label>
+                    <input type="number" id="deposit-amount" value="1000" min="10" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-xl px-3 py-2.5 num text-sm outline-none">
                 </div>
-                <!-- Instant Demo Top-up -->
-                <div class="pt-2 border-t border-borderMain">
-                    <label class="block text-xs text-textSecondary mb-1.5">ຈຳລອງການຝາກເງິນດ່ວນເຂົ້າບັນຊີ Spot (Demo):</label>
-                    <div class="flex gap-2">
-                        <input type="number" id="demo-deposit-amount" value="1000" class="flex-1 bg-bgInput border border-borderMain rounded-xl px-3 py-2 num text-sm outline-none">
-                        <button onclick="executeDemoDeposit()" class="px-4 py-2 bg-bull hover:bg-bullHover text-bgMain font-bold rounded-xl text-xs transition">
-                            + ຝາກເງິນທັນທີ
-                        </button>
+                <div class="bg-bgMain p-3 rounded-xl border border-borderMain text-xs space-y-1">
+                    <span class="text-textSecondary block">ທີ່ຢູ່ກະເປົາ USDT (TRC20):</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <code class="text-accent font-mono text-[11px] truncate">TVongTradeGlobal888999LaosWalletTRC20</code>
+                        <button onclick="copyWalletAddress()" class="text-xs bg-bgInput hover:bg-bgHover px-2.5 py-1 rounded text-textPrimary shrink-0">ສຳເນົາ</button>
                     </div>
                 </div>
             </div>
+            <button onclick="confirmDeposit()" class="w-full bg-accent hover:bg-accentHover text-bgMain font-bold py-3 rounded-xl text-sm transition">
+                ຢືນຢັນການຝາກເງິນ
+            </button>
         </div>
     </div>
 
     <!-- Withdraw Modal -->
-    <div id="withdrawModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-md w-full p-6 space-y-5">
+    <div id="withdrawModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-md w-full p-6 space-y-4 animate-fade-in">
             <div class="flex items-center justify-between border-b border-borderMain pb-3">
-                <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i data-lucide="arrow-up-circle" class="w-5 h-5 text-bear"></i> ຖອນເງິນ USDT (Withdraw)
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="arrow-up-from-line" class="w-5 h-5 text-accent"></i> ຖອນເງິນ USDT
                 </h3>
                 <button onclick="closeModal('withdrawModal')" class="text-textSecondary hover:text-textPrimary">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="space-y-4 text-sm">
+            <div class="space-y-3">
                 <div>
-                    <label class="block text-xs text-textSecondary mb-1">ທີ່ຢູ່ປາຍທາງ (Recipient Address)</label>
-                    <input type="text" id="withdraw-address" placeholder="ປ້ອນທີ່ຢູ່ TRC20 / BEP20..." class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 text-sm outline-none">
+                    <label class="text-xs text-textSecondary block mb-1">ທີ່ຢູ່ກະເປົາປາຍທາງ</label>
+                    <input type="text" id="withdraw-address" placeholder="ວາງທີ່ຢູ່ກະເປົາ TRC20 ຂອງທ່ານ..." class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 text-sm outline-none">
                 </div>
                 <div>
                     <div class="flex justify-between text-xs text-textSecondary mb-1">
-                        <span>ຈຳນວນເງິນທີ່ຕ້ອງການຖອນ (USDT)</span>
-                        <span class="num">ຍອດSpot: <span id="withdraw-avail-usdt">15,000.00</span></span>
+                        <span>ຈຳນວນຖອນ (USDT)</span>
+                        <span id="withdraw-avail-label" class="num">ຄົງເຫຼືອ: 15,000.00</span>
                     </div>
-                    <input type="number" id="withdraw-amount" placeholder="0.00" class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 num text-sm outline-none">
+                    <input type="number" id="withdraw-amount" placeholder="0.00" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-xl px-3 py-2.5 num text-sm outline-none">
                 </div>
-                <button onclick="executeWithdraw()" class="w-full py-3 bg-accent hover:bg-accentHover text-bgMain font-bold rounded-xl transition">
-                    ຢືນຢັນການຖອນເງິນ
-                </button>
             </div>
+            <button onclick="confirmWithdraw()" class="w-full bg-accent hover:bg-accentHover text-bgMain font-bold py-3 rounded-xl text-sm transition">
+                ຢືນຢັນການຖອນເງິນ
+            </button>
         </div>
     </div>
 
     <!-- Transfer Modal -->
-    <div id="transferModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-md w-full p-6 space-y-5">
+    <div id="transferModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-md w-full p-6 space-y-4 animate-fade-in">
             <div class="flex items-center justify-between border-b border-borderMain pb-3">
-                <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i data-lucide="arrow-left-right" class="w-5 h-5 text-accent"></i> ໂອນເງິນລະຫວ່າງບັນຊີ (Transfer)
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="repeat" class="w-5 h-5 text-accent"></i> ໂອນຍ້າຍເງິນລະຫວ່າງບັນຊີ
                 </h3>
                 <button onclick="closeModal('transferModal')" class="text-textSecondary hover:text-textPrimary">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="space-y-4 text-sm">
-                <div class="grid grid-cols-1 gap-3 bg-bgMain p-3.5 rounded-xl border border-borderMain">
-                    <div>
-                        <span class="text-xs text-textSecondary">ຈາກບັນຊີ (From):</span>
-                        <select id="transfer-from" onchange="syncTransferDirection()" class="w-full mt-1 bg-bgInput border border-borderMain rounded-lg px-3 py-2 font-semibold outline-none">
-                            <option value="spot">ບັນຊີ Spot (Spot Account)</option>
-                            <option value="futures">ບັນຊີຟິວເຈີ (Futures Wallet)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <span class="text-xs text-textSecondary">ໄປຍັງບັນຊີ (To):</span>
-                        <input type="text" id="transfer-to-display" value="ບັນຊີຟິວເຈີ (Futures Wallet)" readonly class="w-full mt-1 bg-bgCard border border-borderMain rounded-lg px-3 py-2 text-textSecondary outline-none">
-                    </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-textSecondary block mb-1">ທິດທາງການໂອນ</label>
+                    <select id="transfer-direction" class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 text-sm outline-none">
+                        <option value="spot_to_fut">ຈາກ Spot &rarr; ໄປຫາ Futures</option>
+                        <option value="fut_to_spot">ຈາກ Futures &rarr; ໄປຫາ Spot</option>
+                    </select>
                 </div>
                 <div>
-                    <div class="flex justify-between text-xs text-textSecondary mb-1">
-                        <span>ຈຳນວນ USDT ທີ່ຕ້ອງການໂອນ</span>
-                        <span class="num" id="transfer-avail-label">ໃຊ້ໄດ້: 15,000.00 USDT</span>
-                    </div>
-                    <input type="number" id="transfer-amount" placeholder="0.00" class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2.5 num text-sm outline-none">
+                    <label class="text-xs text-textSecondary block mb-1">ຈຳນວນ USDT</label>
+                    <input type="number" id="transfer-amount" value="500" min="1" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-xl px-3 py-2.5 num text-sm outline-none">
                 </div>
-                <button onclick="executeTransfer()" class="w-full py-3 bg-accent hover:bg-accentHover text-bgMain font-bold rounded-xl transition">
-                    ຢືນຢັນການໂອນເງິນ (ຟຣີຄ່າທຳນຽມ)
-                </button>
             </div>
+            <button onclick="confirmTransfer()" class="w-full bg-accent hover:bg-accentHover text-bgMain font-bold py-3 rounded-xl text-sm transition">
+                ຢືນຢັນການໂອນ
+            </button>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+    <!-- Custom Toast Notification -->
+    <div id="toast-box" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
     <script>
@@ -933,20 +834,23 @@
             futuresTimeframe: '15m',
             futuresMarginMode: 'Cross',
             futuresLeverage: 20,
+            isLiveConnected: false,
+            wsConnection: null,
+            lastSpotPriceInputSynced: false,
 
-            // Market Coins Database
             markets: [
-                { symbol: 'BTC/USDT', base: 'BTC', name: 'Bitcoin', price: 96420.50, prevPrice: 96420.50, change24h: 3.45, high24h: 97850.00, low24h: 93100.00, vol24h: 1248920410, hot: true, futures: true, sparkline: [93200, 93800, 94100, 93900, 94800, 95500, 96100, 95900, 96420] },
-                { symbol: 'ETH/USDT', base: 'ETH', name: 'Ethereum', price: 3425.80, prevPrice: 3425.80, change24h: 2.18, high24h: 3490.00, low24h: 3320.00, vol24h: 685400200, hot: true, futures: true, sparkline: [3330, 3350, 3340, 3380, 3410, 3395, 3430, 3415, 3425] },
-                { symbol: 'SOL/USDT', base: 'SOL', name: 'Solana', price: 218.45, prevPrice: 218.45, change24h: 6.82, high24h: 224.00, low24h: 201.50, vol24h: 492100800, hot: true, futures: true, sparkline: [202, 205, 208, 207, 212, 215, 219, 217, 218.45] },
-                { symbol: 'BNB/USDT', base: 'BNB', name: 'BNB Chain', price: 658.20, prevPrice: 658.20, change24h: -0.84, high24h: 669.00, low24h: 651.00, vol24h: 184300500, hot: false, futures: true, sparkline: [666, 665, 662, 664, 660, 657, 659, 657, 658.20] },
-                { symbol: 'XRP/USDT', base: 'XRP', name: 'Ripple', price: 1.4850, prevPrice: 1.4850, change24h: 8.15, high24h: 1.5400, low24h: 1.3500, vol24h: 398200100, hot: true, futures: true, sparkline: [1.36, 1.38, 1.41, 1.40, 1.44, 1.47, 1.50, 1.48, 1.485] },
-                { symbol: 'ADA/USDT', base: 'ADA', name: 'Cardano', price: 0.9420, prevPrice: 0.9420, change24h: -1.42, high24h: 0.9750, low24h: 0.9200, vol24h: 112400900, hot: false, futures: true, sparkline: [0.96, 0.955, 0.95, 0.948, 0.945, 0.94, 0.944, 0.941, 0.942] },
-                { symbol: 'DOGE/USDT', base: 'DOGE', name: 'Dogecoin', price: 0.3840, prevPrice: 0.3840, change24h: 4.90, high24h: 0.3980, low24h: 0.3610, vol24h: 276500300, hot: true, futures: true, sparkline: [0.362, 0.368, 0.371, 0.375, 0.379, 0.385, 0.382, 0.383, 0.384] },
-                { symbol: 'AVAX/USDT', base: 'AVAX', name: 'Avalanche', price: 42.65, prevPrice: 42.65, change24h: 1.95, high24h: 43.80, low24h: 41.20, vol24h: 94300200, hot: false, futures: false, sparkline: [41.5, 41.8, 42.0, 41.9, 42.3, 42.5, 42.8, 42.6, 42.65] }
+                { symbol: 'BTC/USDT', apiSym: 'BTCUSDT', cgId: 'bitcoin', base: 'BTC', name: 'Bitcoin', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: true, futures: true, sparkline: [] },
+                { symbol: 'ETH/USDT', apiSym: 'ETHUSDT', cgId: 'ethereum', base: 'ETH', name: 'Ethereum', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: true, futures: true, sparkline: [] },
+                { symbol: 'SOL/USDT', apiSym: 'SOLUSDT', cgId: 'solana', base: 'SOL', name: 'Solana', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: true, futures: true, sparkline: [] },
+                { symbol: 'BNB/USDT', apiSym: 'BNBUSDT', cgId: 'binancecoin', base: 'BNB', name: 'BNB Chain', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: false, futures: true, sparkline: [] },
+                { symbol: 'XRP/USDT', apiSym: 'XRPUSDT', cgId: 'ripple', base: 'XRP', name: 'Ripple', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: true, futures: true, sparkline: [] },
+                { symbol: 'ADA/USDT', apiSym: 'ADAUSDT', cgId: 'cardano', base: 'ADA', name: 'Cardano', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: false, futures: true, sparkline: [] },
+                { symbol: 'DOGE/USDT', apiSym: 'DOGEUSDT', cgId: 'dogecoin', base: 'DOGE', name: 'Dogecoin', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: true, futures: true, sparkline: [] },
+                { symbol: 'AVAX/USDT', apiSym: 'AVAXUSDT', cgId: 'avalanche-2', base: 'AVAX', name: 'Avalanche', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: false, futures: true, sparkline: [] },
+                { symbol: 'DOT/USDT', apiSym: 'DOTUSDT', cgId: 'polkadot', base: 'DOT', name: 'Polkadot', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: false, futures: true, sparkline: [] },
+                { symbol: 'LINK/USDT', apiSym: 'LINKUSDT', cgId: 'chainlink', base: 'LINK', name: 'Chainlink', price: 0, prevPrice: 0, change24h: 0, high24h: 0, low24h: 0, vol24h: 0, hot: true, futures: true, sparkline: [] }
             ],
 
-            // User Wallets
             wallets: {
                 spot: {
                     USDT: 15000.00,
@@ -958,79 +862,325 @@
                 futuresUSDT: 5000.00
             },
 
-            // Spot Trade History
             spotHistory: [
                 { time: '21:45:12', pair: 'BTC/USDT', type: 'Limit', side: 'BUY', price: 95800.00, amount: 0.025, total: 2395.00, status: 'ສຳເລັດ' },
                 { time: '19:12:04', pair: 'SOL/USDT', type: 'Market', side: 'BUY', price: 214.20, amount: 5.00, total: 1071.00, status: 'ສຳເລັດ' }
             ],
 
-            // Active Futures Positions
-            futuresPositions: [
-                {
-                    id: 101,
-                    symbol: 'BTC/USDT',
-                    side: 'LONG',
-                    leverage: 20,
-                    marginMode: 'Cross',
-                    entryPrice: 95600.00,
-                    margin: 500.00,
-                    sizeUSDT: 10000.00,
-                    qty: 10000.00 / 95600.00
-                }
-            ],
-
-            // Candlestick Data Cache per pair
-            candles: {}
+            futuresPositions: [],
+            candles: {},
+            orderBooks: {}
         };
 
-        // Generate realistic initial candlesticks for each pair
-        function initCandles() {
+        // ==================== 2. API STATUS & DATA ENGINE ====================
+        function setApiStatus(mode, labelText) {
+            const badge = document.getElementById('api-status-badge');
+            const dot = document.getElementById('api-status-dot');
+            const text = document.getElementById('api-status-text');
+            const homeSource = document.getElementById('home-feed-source');
+            if (!badge) return;
+
+            if (mode === 'live') {
+                badge.className = 'hidden lg:flex items-center gap-1.5 bg-bull/10 border border-bull/30 px-2.5 py-1 rounded-lg text-[11px] font-medium text-bull';
+                dot.className = 'w-2 h-2 rounded-full bg-bull animate-pulse';
+                text.textContent = labelText || 'Live Market (Binance API)';
+                if (homeSource) homeSource.textContent = 'ລາຄາຈິງ Real-time ຈາກ Binance API';
+            } else if (mode === 'coingecko') {
+                badge.className = 'hidden lg:flex items-center gap-1.5 bg-accent/10 border border-accent/30 px-2.5 py-1 rounded-lg text-[11px] font-medium text-accent';
+                dot.className = 'w-2 h-2 rounded-full bg-accent animate-pulse';
+                text.textContent = labelText || 'Live Market (CoinGecko)';
+                if (homeSource) homeSource.textContent = 'ລາຄາຈິງຈາກ CoinGecko API';
+            } else {
+                badge.className = 'hidden lg:flex items-center gap-1.5 bg-bear/10 border border-bear/30 px-2.5 py-1 rounded-lg text-[11px] font-medium text-bear';
+                dot.className = 'w-2 h-2 rounded-full bg-bear';
+                text.textContent = labelText || 'Simulated Feed';
+                if (homeSource) homeSource.textContent = 'ໂໝດຈຳລອງ (ບໍ່ສາມາດເຊື່ອມຕໍ່ API ໄດ້)';
+            }
+        }
+
+        async function fetchRealMarketTickers() {
+            const symbolsParam = JSON.stringify(state.markets.map(m => m.apiSym));
+            try {
+                const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(symbolsParam)}`);
+                if (!res.ok) throw new Error('Binance REST failed');
+                const data = await res.json();
+
+                data.forEach(item => {
+                    const market = state.markets.find(m => m.apiSym === item.symbol);
+                    if (market) {
+                        const newPrice = parseFloat(item.lastPrice);
+                        market.prevPrice = market.price || newPrice;
+                        market.price = newPrice;
+                        market.change24h = parseFloat(item.priceChangePercent);
+                        market.high24h = parseFloat(item.highPrice);
+                        market.low24h = parseFloat(item.lowPrice);
+                        market.vol24h = parseFloat(item.quoteVolume);
+                    }
+                });
+
+                state.isLiveConnected = true;
+                setApiStatus('live', 'Live Market (Binance API)');
+                onMarketDataUpdated(true);
+                return true;
+            } catch (err) {
+                return await fetchCoinGeckoFallback();
+            }
+        }
+
+        async function fetchCoinGeckoFallback() {
+            try {
+                const ids = state.markets.map(m => m.cgId).join(',');
+                const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_vol=true&include_24hr_change=true`);
+                if (!res.ok) throw new Error('CoinGecko failed');
+                const data = await res.json();
+
+                state.markets.forEach(market => {
+                    const info = data[market.cgId];
+                    if (info && info.usd) {
+                        const newPrice = parseFloat(info.usd);
+                        market.prevPrice = market.price || newPrice;
+                        market.price = newPrice;
+                        market.change24h = parseFloat(info.usd_24h_change || 0);
+                        market.vol24h = parseFloat(info.usd_24h_vol || 0);
+                        if (!market.high24h) market.high24h = newPrice * 1.02;
+                        if (!market.low24h) market.low24h = newPrice * 0.98;
+                    }
+                });
+
+                state.isLiveConnected = true;
+                setApiStatus('coingecko', 'Live Market (CoinGecko)');
+                onMarketDataUpdated(true);
+                return true;
+            } catch (err) {
+                initOfflineFallbackData();
+                setApiStatus('offline', 'Simulated Feed');
+                onMarketDataUpdated(true);
+                return false;
+            }
+        }
+
+        function initOfflineFallbackData() {
+            const fallbackDefaults = {
+                'BTC/USDT': 96500, 'ETH/USDT': 3450, 'SOL/USDT': 220, 'BNB/USDT': 660,
+                'XRP/USDT': 1.50, 'ADA/USDT': 0.95, 'DOGE/USDT': 0.38, 'AVAX/USDT': 42.5,
+                'DOT/USDT': 8.4, 'LINK/USDT': 18.2
+            };
             state.markets.forEach(m => {
-                const list = [];
-                let base = m.price * 0.97;
-                for (let i = 0; i < 48; i++) {
-                    const volatility = m.price * 0.006;
-                    const open = base;
-                    const close = open + (Math.random() - 0.47) * volatility;
-                    const high = Math.max(open, close) + Math.random() * volatility * 0.6;
-                    const low = Math.min(open, close) - Math.random() * volatility * 0.6;
-                    const volume = 20 + Math.random() * 80;
-                    list.push({ open, close, high, low, volume });
-                    base = close;
+                if (!m.price) {
+                    m.price = fallbackDefaults[m.symbol] || 100;
+                    m.prevPrice = m.price;
+                    m.high24h = m.price * 1.025;
+                    m.low24h = m.price * 0.975;
+                    m.vol24h = 250000000;
                 }
-                // Align last candle close with current price
-                list[list.length - 1].close = m.price;
-                state.candles[m.symbol] = list;
             });
         }
 
-        // ==================== 2. FORMATTING HELPERS ====================
+        async function fetchRealKlines(symbol, interval = '15m') {
+            const market = getMarket(symbol);
+            const cacheKey = `${symbol}_${interval}`;
+            try {
+                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${market.apiSym}&interval=${interval}&limit=50`);
+                if (!res.ok) throw new Error('Klines fetch failed');
+                const raw = await res.json();
+
+                const parsed = raw.map(k => ({
+                    openTime: k[0],
+                    open: parseFloat(k[1]),
+                    high: parseFloat(k[2]),
+                    low: parseFloat(k[3]),
+                    close: parseFloat(k[4]),
+                    volume: parseFloat(k[5])
+                }));
+
+                state.candles[cacheKey] = parsed;
+                if (!market.sparkline.length) {
+                    market.sparkline = parsed.slice(-14).map(c => c.close);
+                }
+                return parsed;
+            } catch (err) {
+                if (!state.candles[cacheKey]) {
+                    const list = [];
+                    let base = (market.price || 100) * 0.985;
+                    for (let i = 0; i < 48; i++) {
+                        const vol = base * 0.005;
+                        const open = base;
+                        const close = open + (Math.random() - 0.48) * vol;
+                        const high = Math.max(open, close) + Math.random() * vol * 0.5;
+                        const low = Math.min(open, close) - Math.random() * vol * 0.5;
+                        list.push({ open, close, high, low, volume: 25 + Math.random() * 75 });
+                        base = close;
+                    }
+                    if (market.price) list[list.length - 1].close = market.price;
+                    state.candles[cacheKey] = list;
+                }
+                return state.candles[cacheKey];
+            }
+        }
+
+        async function fetchRealOrderBook(symbol) {
+            const market = getMarket(symbol);
+            try {
+                const res = await fetch(`https://api.binance.com/api/v3/depth?symbol=${market.apiSym}&limit=8`);
+                if (!res.ok) throw new Error('Depth fetch failed');
+                const data = await res.json();
+                state.orderBooks[symbol] = {
+                    asks: data.asks.slice(0, 6).reverse().map(a => ({ price: parseFloat(a[0]), qty: parseFloat(a[1]) })),
+                    bids: data.bids.slice(0, 6).map(b => ({ price: parseFloat(b[0]), qty: parseFloat(b[1]) }))
+                };
+            } catch (err) {
+                const p = market.price || 100;
+                const step = p * 0.00025;
+                state.orderBooks[symbol] = {
+                    asks: [6, 5, 4, 3, 2, 1].map(i => ({ price: p + step * i, qty: +(Math.random() * 1.8 + 0.1).toFixed(3) })),
+                    bids: [1, 2, 3, 4, 5, 6].map(i => ({ price: p - step * i, qty: +(Math.random() * 1.8 + 0.1).toFixed(3) }))
+                };
+            }
+        }
+
+        function connectBinanceWebSocket() {
+            try {
+                if (state.wsConnection) {
+                    state.wsConnection.close();
+                }
+                const streams = state.markets.map(m => `${m.apiSym.toLowerCase()}@ticker`).join('/');
+                const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+
+                ws.onopen = () => {
+                    state.isLiveConnected = true;
+                    setApiStatus('live', 'Live Market (Binance WS)');
+                };
+
+                ws.onmessage = (event) => {
+                    const msg = JSON.parse(event.data);
+                    if (!msg || !msg.data) return;
+                    const d = msg.data;
+                    const market = state.markets.find(m => m.apiSym === d.s);
+                    if (!market) return;
+
+                    const newPrice = parseFloat(d.c);
+                    market.prevPrice = market.price || newPrice;
+                    market.price = newPrice;
+                    market.change24h = parseFloat(d.P);
+                    market.high24h = parseFloat(d.h);
+                    market.low24h = parseFloat(d.l);
+                    market.vol24h = parseFloat(d.q);
+
+                    Object.keys(state.candles).forEach(key => {
+                        if (key.startsWith(market.symbol + '_')) {
+                            const cList = state.candles[key];
+                            if (cList && cList.length) {
+                                const last = cList[cList.length - 1];
+                                last.close = newPrice;
+                                if (newPrice > last.high) last.high = newPrice;
+                                if (newPrice < last.low) last.low = newPrice;
+                            }
+                        }
+                    });
+
+                    if (!state.lastSpotPriceInputSynced && market.symbol === state.spotPair && newPrice > 0) {
+                        const spotPriceEl = document.getElementById('spot-input-price');
+                        if (spotPriceEl) {
+                            spotPriceEl.value = newPrice;
+                            calcSpotTotal();
+                            state.lastSpotPriceInputSynced = true;
+                        }
+                    }
+
+                    throttledUIRefresh();
+                };
+
+                ws.onerror = () => {};
+                ws.onclose = () => {
+                    setTimeout(connectBinanceWebSocket, 5000);
+                };
+
+                state.wsConnection = ws;
+            } catch (e) {}
+        }
+
+        let uiRefreshScheduled = false;
+        function throttledUIRefresh() {
+            if (uiRefreshScheduled) return;
+            uiRefreshScheduled = true;
+            requestAnimationFrame(() => {
+                onMarketDataUpdated(false);
+                uiRefreshScheduled = false;
+            });
+        }
+
+        function onMarketDataUpdated(isInitial) {
+            if (isInitial && state.futuresPositions.length === 0) {
+                const btc = getMarket('BTC/USDT');
+                if (btc && btc.price > 0) {
+                    const entry = +(btc.price * 0.994).toFixed(2);
+                    state.futuresPositions.push({
+                        id: 101,
+                        symbol: 'BTC/USDT',
+                        side: 'LONG',
+                        leverage: 20,
+                        marginMode: 'Cross',
+                        entryPrice: entry,
+                        margin: 500.00,
+                        sizeUSDT: 10000.00,
+                        qty: 10000.00 / entry
+                    });
+                    renderFuturesPositions();
+                }
+            }
+
+            updateGlobalBalances();
+
+            if (state.currentTab === 'home') {
+                renderHomeView();
+            } else if (state.currentTab === 'markets') {
+                renderMarketsTable();
+            } else if (state.currentTab === 'spot') {
+                updateSpotHeader();
+                renderOrderBook('spot-orderbook-asks', 'spot-orderbook-bids', 'spot-ob-mid', state.spotPair);
+                drawCandlestickChart('spot-chart-canvas', state.spotPair, state.spotTimeframe);
+                if (state.spotOrderType === 'market') {
+                    document.getElementById('spot-input-price').value = getMarket(state.spotPair).price;
+                    calcSpotTotal();
+                }
+            } else if (state.currentTab === 'futures') {
+                updateFuturesHeader();
+                updateFuturesCalc();
+                renderOrderBook('fut-orderbook-asks', 'fut-orderbook-bids', 'fut-ob-mid', state.futuresPair);
+                drawCandlestickChart('futures-chart-canvas', state.futuresPair, state.futuresTimeframe);
+                renderFuturesPositions();
+            } else if (state.currentTab === 'assets') {
+                renderAssetsView();
+            }
+        }
+
+        // ==================== 3. FORMATTING HELPERS ====================
         function formatPrice(price) {
+            if (!price || isNaN(price)) return '0.00';
             if (price >= 1000) return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             if (price >= 1) return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-            return price.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+            return price.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 5 });
         }
 
         function formatVol(vol) {
+            if (!vol || isNaN(vol)) return '0';
             if (vol >= 1e9) return (vol / 1e9).toFixed(2) + 'B';
             if (vol >= 1e6) return (vol / 1e6).toFixed(2) + 'M';
-            return vol.toLocaleString('en-US');
+            return vol.toLocaleString('en-US', { maximumFractionDigits: 0 });
         }
 
         function getMarket(symbol) {
             return state.markets.find(m => m.symbol === symbol) || state.markets[0];
         }
 
-        // ==================== 3. NAVIGATION & TAB SWITCHING ====================
-        function switchTab(tabId) {
+        // ==================== 4. NAVIGATION & TAB SWITCHING ====================
+        async function switchTab(tabId) {
             state.currentTab = tabId;
 
-            // Hide all views, show target
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             const target = document.getElementById(`view-${tabId}`);
             if (target) target.classList.remove('hidden');
 
-            // Update Desktop Nav styling
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.tab === tabId) {
                     btn.classList.add('text-accent', 'bg-accent/10');
@@ -1041,7 +1191,6 @@
                 }
             });
 
-            // Update Mobile Nav styling
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
                 if (btn.dataset.tab === tabId) {
                     btn.classList.add('text-accent');
@@ -1052,13 +1201,25 @@
                 }
             });
 
-            // Trigger view-specific renders
             if (tabId === 'spot') {
                 syncSpotInputs();
-                drawCandlestickChart('spot-chart-canvas', state.spotPair);
+                updateSpotHeader();
+                await Promise.all([
+                    fetchRealKlines(state.spotPair, state.spotTimeframe),
+                    fetchRealOrderBook(state.spotPair)
+                ]);
+                renderOrderBook('spot-orderbook-asks', 'spot-orderbook-bids', 'spot-ob-mid', state.spotPair);
+                drawCandlestickChart('spot-chart-canvas', state.spotPair, state.spotTimeframe);
             } else if (tabId === 'futures') {
+                updateFuturesHeader();
                 updateFuturesCalc();
-                drawCandlestickChart('futures-chart-canvas', state.futuresPair);
+                await Promise.all([
+                    fetchRealKlines(state.futuresPair, state.futuresTimeframe),
+                    fetchRealOrderBook(state.futuresPair)
+                ]);
+                renderOrderBook('fut-orderbook-asks', 'fut-orderbook-bids', 'fut-ob-mid', state.futuresPair);
+                drawCandlestickChart('futures-chart-canvas', state.futuresPair, state.futuresTimeframe);
+                renderFuturesPositions();
             } else if (tabId === 'assets') {
                 renderAssetsView();
             } else if (tabId === 'markets') {
@@ -1080,8 +1241,11 @@
             }
         }
 
-        // ==================== 4. HOME VIEW RENDERING ====================
+        // ==================== 5. HOME & MARKETS VIEW RENDERING ====================
         function createSparklineSVG(data, isBull) {
+            if (!data || data.length < 2) {
+                data = isBull ? [10, 11, 10.8, 11.5, 12, 12.4] : [12.4, 12, 11.8, 11.2, 10.9, 10.5];
+            }
             const min = Math.min(...data);
             const max = Math.max(...data);
             const range = max - min || 1;
@@ -1099,8 +1263,8 @@
         }
 
         function renderHomeView() {
-            // 1. Hot pairs box in Hero
             const hotContainer = document.getElementById('home-hot-pairs');
+            if (!hotContainer) return;
             const hotCoins = state.markets.slice(0, 4);
             hotContainer.innerHTML = hotCoins.map(c => {
                 const isBull = c.change24h >= 0;
@@ -1122,8 +1286,8 @@
                 </div>`;
             }).join('');
 
-            // 2. Live Market Ticker Cards (Top 5)
             const tickerGrid = document.getElementById('home-ticker-cards');
+            if (!tickerGrid) return;
             tickerGrid.innerHTML = state.markets.slice(0, 5).map(c => {
                 const isBull = c.change24h >= 0;
                 return `
@@ -1147,65 +1311,61 @@
             }).join('');
         }
 
-        // ==================== 5. MARKETS VIEW RENDERING ====================
         function setMarketFilter(filter) {
             state.marketFilter = filter;
-            document.querySelectorAll('.mfilter-btn').forEach(btn => {
-                if (btn.dataset.mfilter === filter) {
-                    btn.className = 'mfilter-btn px-4 py-2 rounded-lg text-sm font-medium bg-accent text-bgMain transition whitespace-nowrap';
+            document.querySelectorAll('.mkt-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'mkt-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-accent text-bgMain';
                 } else {
-                    btn.className = 'mfilter-btn px-4 py-2 rounded-lg text-sm font-medium bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain transition whitespace-nowrap';
+                    btn.className = 'mkt-filter-btn px-4 py-1.5 rounded-lg text-xs font-semibold bg-bgCard text-textSecondary hover:text-textPrimary border border-borderMain';
                 }
             });
             renderMarketsTable();
         }
 
         function renderMarketsTable() {
-            const query = (document.getElementById('market-search')?.value || '').toLowerCase().trim();
             const tbody = document.getElementById('markets-table-body');
             if (!tbody) return;
+            const query = (document.getElementById('market-search')?.value || '').trim().toLowerCase();
 
-            const filtered = state.markets.filter(m => {
-                const matchesSearch = m.symbol.toLowerCase().includes(query) || m.name.toLowerCase().includes(query);
-                if (!matchesSearch) return false;
-                if (state.marketFilter === 'hot') return m.hot;
-                if (state.marketFilter === 'futures') return m.futures;
-                return true;
-            });
+            let list = [...state.markets];
+            if (query) {
+                list = list.filter(m => m.symbol.toLowerCase().includes(query) || m.name.toLowerCase().includes(query));
+            }
+            if (state.marketFilter === 'hot') {
+                list = list.filter(m => m.hot);
+            } else if (state.marketFilter === 'gainers') {
+                list = list.filter(m => m.change24h >= 0).sort((a, b) => b.change24h - a.change24h);
+            } else if (state.marketFilter === 'losers') {
+                list = list.filter(m => m.change24h < 0).sort((a, b) => a.change24h - b.change24h);
+            }
 
-            tbody.innerHTML = filtered.map(m => {
+            tbody.innerHTML = list.map(m => {
                 const isBull = m.change24h >= 0;
                 return `
-                <tr class="hover:bg-bgHover/60 transition">
+                <tr class="hover:bg-bgHover/70 transition">
                     <td class="py-3.5 px-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-bgInput border border-borderMain flex items-center justify-center font-bold text-xs text-accent">${m.base}</div>
+                            <div class="w-8 h-8 rounded-full bg-bgInput flex items-center justify-center font-bold text-xs text-accent">${m.base}</div>
                             <div>
-                                <div class="font-bold text-textPrimary flex items-center gap-1.5">
-                                    ${m.symbol}
-                                    ${m.futures ? '<span class="text-[10px] bg-accent/15 text-accent px-1.5 rounded font-mono">125x</span>' : ''}
-                                </div>
+                                <div class="font-bold text-textPrimary">${m.symbol}</div>
                                 <div class="text-xs text-textSecondary">${m.name}</div>
                             </div>
                         </div>
                     </td>
-                    <td class="py-3.5 px-4 text-right num font-semibold ${m.price >= m.prevPrice ? 'text-textPrimary' : 'text-bear'}">
-                        $${formatPrice(m.price)}
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                        <span class="num text-xs font-bold px-2.5 py-1 rounded-lg ${isBull ? 'bg-bull/15 text-bull' : 'bg-bear/15 text-bear'}">
+                    <td class="py-3.5 px-4 text-right num font-semibold">$${formatPrice(m.price)}</td>
+                    <td class="py-3.5 px-4 text-right num">
+                        <span class="px-2 py-1 rounded text-xs font-semibold ${isBull ? 'bg-bull/15 text-bull' : 'bg-bear/15 text-bear'}">
                             ${isBull ? '+' : ''}${m.change24h.toFixed(2)}%
                         </span>
                     </td>
-                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden sm:table-cell">$${formatPrice(m.high24h)}</td>
-                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden sm:table-cell">$${formatPrice(m.low24h)}</td>
-                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden md:table-cell">$${formatVol(m.vol24h)}</td>
+                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden md:table-cell">$${formatPrice(m.high24h)}</td>
+                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden md:table-cell">$${formatPrice(m.low24h)}</td>
+                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden sm:table-cell">$${formatVol(m.vol24h)}</td>
                     <td class="py-3.5 px-4 text-right">
                         <div class="inline-flex items-center gap-1.5">
-                            <button onclick="jumpToTrade('${m.symbol}', 'spot')" class="px-3 py-1.5 rounded-lg bg-accent/15 hover:bg-accent text-accent hover:text-bgMain font-semibold text-xs transition">
-                                ເທຣດ Spot
-                            </button>
-                            ${m.futures ? `<button onclick="jumpToTrade('${m.symbol}', 'futures')" class="px-2.5 py-1.5 rounded-lg bg-bgInput hover:bg-borderMain text-textPrimary font-medium text-xs transition hidden sm:inline-block">ຟິວເຈີ</button>` : ''}
+                            <button onclick="jumpToTrade('${m.symbol}', 'spot')" class="px-3 py-1.5 rounded-lg bg-accent/15 hover:bg-accent text-accent hover:text-bgMain text-xs font-semibold transition">Spot</button>
+                            <button onclick="jumpToTrade('${m.symbol}', 'futures')" class="px-3 py-1.5 rounded-lg bg-bgInput hover:bg-bgHover text-textPrimary text-xs font-semibold transition">Futures</button>
                         </div>
                     </td>
                 </tr>`;
@@ -1213,7 +1373,7 @@
         }
 
         // ==================== 6. CANDLESTICK CHART ENGINE (HTML5 CANVAS) ====================
-        function setChartTimeframe(view, tf) {
+        async function setChartTimeframe(view, tf) {
             if (view === 'spot') {
                 state.spotTimeframe = tf;
                 document.querySelectorAll('.tf-btn-spot').forEach(b => {
@@ -1221,7 +1381,8 @@
                         ? 'tf-btn-spot px-2.5 py-1 rounded text-xs font-mono bg-accent/20 text-accent font-semibold'
                         : 'tf-btn-spot px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary';
                 });
-                drawCandlestickChart('spot-chart-canvas', state.spotPair);
+                await fetchRealKlines(state.spotPair, tf);
+                drawCandlestickChart('spot-chart-canvas', state.spotPair, tf);
             } else {
                 state.futuresTimeframe = tf;
                 document.querySelectorAll('.tf-btn-fut').forEach(b => {
@@ -1229,11 +1390,12 @@
                         ? 'tf-btn-fut px-2.5 py-1 rounded text-xs font-mono bg-accent/20 text-accent font-semibold'
                         : 'tf-btn-fut px-2.5 py-1 rounded text-xs font-mono text-textSecondary hover:text-textPrimary';
                 });
-                drawCandlestickChart('futures-chart-canvas', state.futuresPair);
+                await fetchRealKlines(state.futuresPair, tf);
+                drawCandlestickChart('futures-chart-canvas', state.futuresPair, tf);
             }
         }
 
-        function drawCandlestickChart(canvasId, symbol) {
+        function drawCandlestickChart(canvasId, symbol, interval = '15m') {
             const canvas = document.getElementById(canvasId);
             if (!canvas || canvas.offsetParent === null) return;
 
@@ -1247,90 +1409,78 @@
 
             const w = rect.width;
             const h = rect.height;
-            const candles = state.candles[symbol] || [];
+            const cacheKey = `${symbol}_${interval}`;
+            const candles = state.candles[cacheKey] || [];
             if (!candles.length) return;
 
-            // Clear background
-            ctx.fillStyle = '#161a1e';
-            ctx.fillRect(0, 0, w, h);
+            ctx.clearRect(0, 0, w, h);
 
             const padRight = 68;
-            const padTop = 18;
-            const padBottom = 26;
+            const padTop = 16;
+            const padBottom = 24;
             const chartW = w - padRight;
             const chartH = h - padTop - padBottom;
 
-            // Price bounds
-            let minP = Infinity, maxP = -Infinity;
-            candles.forEach(c => {
-                if (c.low < minP) minP = c.low;
-                if (c.high > maxP) maxP = c.high;
-            });
-            const marginP = (maxP - minP) * 0.08 || 1;
-            minP -= marginP;
-            maxP += marginP;
-            const rangeP = maxP - minP;
+            const highs = candles.map(c => c.high);
+            const lows = candles.map(c => c.low);
+            const maxP = Math.max(...highs);
+            const minP = Math.min(...lows);
+            const range = (maxP - minP) || 1;
 
-            const priceToY = p => padTop + chartH - ((p - minP) / rangeP) * chartH;
+            const priceToY = (p) => padTop + ((maxP - p) / range) * chartH;
 
-            // Horizontal Grid Lines & Price Axis
-            ctx.strokeStyle = '#232830';
-            ctx.lineWidth = 1;
+            // Grid lines & right price axis
+            ctx.strokeStyle = '#2b3139';
+            ctx.lineWidth = 0.7;
             ctx.fillStyle = '#848e9c';
             ctx.font = '11px "JetBrains Mono", monospace';
             ctx.textAlign = 'left';
 
-            const gridSteps = 5;
-            for (let i = 0; i <= gridSteps; i++) {
-                const p = minP + (rangeP * i) / gridSteps;
-                const y = priceToY(p);
+            const gridRows = 5;
+            for (let i = 0; i <= gridRows; i++) {
+                const y = padTop + (i / gridRows) * chartH;
+                const priceLevel = maxP - (i / gridRows) * range;
                 ctx.beginPath();
                 ctx.moveTo(0, y);
                 ctx.lineTo(chartW, y);
                 ctx.stroke();
-                ctx.fillText(formatPrice(p), chartW + 6, y + 4);
+                ctx.fillText(formatPrice(priceLevel), chartW + 6, y + 4);
             }
 
-            // Draw Volume Bars (bottom 18% of chart)
-            const maxVol = Math.max(...candles.map(c => c.volume));
+            // Draw candles
             const stepX = chartW / candles.length;
-            const candleW = Math.max(3, stepX * 0.62);
+            const candleW = Math.max(3, stepX * 0.65);
 
             candles.forEach((c, idx) => {
-                const x = idx * stepX + stepX / 2;
+                const xCenter = idx * stepX + stepX / 2;
                 const isBull = c.close >= c.open;
                 const color = isBull ? '#0ecb81' : '#f6465d';
 
-                // Volume bar
-                const volH = (c.volume / maxVol) * (chartH * 0.18);
-                ctx.fillStyle = isBull ? 'rgba(14, 203, 129, 0.18)' : 'rgba(246, 70, 93, 0.18)';
-                ctx.fillRect(x - candleW / 2, padTop + chartH - volH, candleW, volH);
+                const yHigh = priceToY(c.high);
+                const yLow = priceToY(c.low);
+                const yOpen = priceToY(c.open);
+                const yClose = priceToY(c.close);
 
                 // Wick
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 1.2;
                 ctx.beginPath();
-                ctx.moveTo(x, priceToY(c.high));
-                ctx.lineTo(x, priceToY(c.low));
+                ctx.moveTo(xCenter, yHigh);
+                ctx.lineTo(xCenter, yLow);
                 ctx.stroke();
 
                 // Body
-                const yOpen = priceToY(c.open);
-                const yClose = priceToY(c.close);
+                ctx.fillStyle = color;
                 const bodyTop = Math.min(yOpen, yClose);
                 const bodyH = Math.max(2, Math.abs(yClose - yOpen));
-                ctx.fillStyle = color;
-                ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
+                ctx.fillRect(xCenter - candleW / 2, bodyTop, candleW, bodyH);
             });
 
-            // Current Live Price Dashed Line & Tag
+            // Current Live Price Line
             const lastCandle = candles[candles.length - 1];
             const lastY = priceToY(lastCandle.close);
-            const isLastBull = lastCandle.close >= lastCandle.open;
-            const tagColor = isLastBull ? '#0ecb81' : '#f6465d';
-
+            ctx.strokeStyle = '#f0b90b';
             ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = tagColor;
             ctx.beginPath();
             ctx.moveTo(0, lastY);
             ctx.lineTo(chartW, lastY);
@@ -1338,52 +1488,55 @@
             ctx.setLineDash([]);
 
             // Price Tag on Right Axis
-            ctx.fillStyle = tagColor;
+            ctx.fillStyle = '#f0b90b';
             ctx.fillRect(chartW + 2, lastY - 9, padRight - 4, 18);
             ctx.fillStyle = '#0b0e11';
             ctx.font = 'bold 10px "JetBrains Mono", monospace';
-            ctx.fillText(formatPrice(lastCandle.close), chartW + 5, lastY + 3.5);
+            ctx.fillText(formatPrice(lastCandle.close), chartW + 6, lastY + 3.5);
         }
 
         // ==================== 7. ORDER BOOK RENDERER ====================
         function renderOrderBook(asksId, bidsId, midId, symbol) {
             const market = getMarket(symbol);
             const p = market.price;
-            const step = p * 0.00035;
+            const ob = state.orderBooks[symbol];
 
             const asksEl = document.getElementById(asksId);
             const bidsEl = document.getElementById(bidsId);
             const midEl = document.getElementById(midId);
             if (!asksEl || !bidsEl) return;
 
-            let asksHTML = '';
-            for (let i = 6; i >= 1; i--) {
-                const askPrice = p + step * i + (Math.random() * step * 0.3);
-                const qty = (Math.random() * 2.4 + 0.05).toFixed(3);
-                const widthPct = Math.min(100, Math.floor(Math.random() * 85 + 10));
-                asksHTML += `
+            let asksList = ob ? ob.asks : [];
+            let bidsList = ob ? ob.bids : [];
+
+            if (!asksList.length && p > 0) {
+                const step = p * 0.00025;
+                asksList = [6, 5, 4, 3, 2, 1].map(i => ({ price: p + step * i, qty: +(Math.random() * 1.5 + 0.05).toFixed(3) }));
+                bidsList = [1, 2, 3, 4, 5, 6].map(i => ({ price: p - step * i, qty: +(Math.random() * 1.5 + 0.05).toFixed(3) }));
+            }
+
+            const maxQty = Math.max(...asksList.map(a => a.qty), ...bidsList.map(b => b.qty), 0.01);
+
+            asksEl.innerHTML = asksList.map(a => {
+                const widthPct = Math.min(100, Math.round((a.qty / maxQty) * 100));
+                return `
                 <div class="relative flex justify-between py-0.5 px-1 rounded overflow-hidden">
                     <div class="absolute right-0 top-0 bottom-0 bg-bear/15" style="width: ${widthPct}%"></div>
-                    <span class="relative text-bear">${formatPrice(askPrice)}</span>
-                    <span class="relative text-textPrimary">${qty}</span>
+                    <span class="relative text-bear">${formatPrice(a.price)}</span>
+                    <span class="relative text-textPrimary">${a.qty.toFixed(3)}</span>
                 </div>`;
-            }
+            }).join('');
 
-            let bidsHTML = '';
-            for (let i = 1; i <= 6; i++) {
-                const bidPrice = p - step * i - (Math.random() * step * 0.3);
-                const qty = (Math.random() * 2.4 + 0.05).toFixed(3);
-                const widthPct = Math.min(100, Math.floor(Math.random() * 85 + 10));
-                bidsHTML += `
+            bidsEl.innerHTML = bidsList.map(b => {
+                const widthPct = Math.min(100, Math.round((b.qty / maxQty) * 100));
+                return `
                 <div class="relative flex justify-between py-0.5 px-1 rounded overflow-hidden">
                     <div class="absolute right-0 top-0 bottom-0 bg-bull/15" style="width: ${widthPct}%"></div>
-                    <span class="relative text-bull">${formatPrice(bidPrice)}</span>
-                    <span class="relative text-textPrimary">${qty}</span>
+                    <span class="relative text-bull">${formatPrice(b.price)}</span>
+                    <span class="relative text-textPrimary">${b.qty.toFixed(3)}</span>
                 </div>`;
-            }
+            }).join('');
 
-            asksEl.innerHTML = asksHTML;
-            bidsEl.innerHTML = bidsHTML;
             if (midEl) {
                 midEl.textContent = formatPrice(p);
                 midEl.className = `num font-bold text-sm ${market.change24h >= 0 ? 'text-bull' : 'text-bear'}`;
@@ -1399,96 +1552,113 @@
             futSel.innerHTML = state.markets.filter(m => m.futures).map(m => `<option value="${m.symbol}">${m.symbol}</option>`).join('');
         }
 
-        function changeSpotPair(symbol) {
+        async function changeSpotPair(symbol) {
             state.spotPair = symbol;
             syncSpotInputs();
             updateSpotHeader();
-            drawCandlestickChart('spot-chart-canvas', symbol);
+            await Promise.all([
+                fetchRealKlines(symbol, state.spotTimeframe),
+                fetchRealOrderBook(symbol)
+            ]);
+            drawCandlestickChart('spot-chart-canvas', symbol, state.spotTimeframe);
             renderOrderBook('spot-orderbook-asks', 'spot-orderbook-bids', 'spot-ob-mid', symbol);
         }
 
+        function updateSpotHeader() {
+            const m = getMarket(state.spotPair);
+            const isBull = m.change24h >= 0;
+            const priceEl = document.getElementById('spot-header-price');
+            priceEl.textContent = formatPrice(m.price);
+            priceEl.className = `num text-lg sm:text-xl font-bold ${isBull ? 'text-bull' : 'text-bear'}`;
+            document.getElementById('spot-header-subprice').textContent = `≈ $${formatPrice(m.price)}`;
+
+            const chgEl = document.getElementById('spot-header-change');
+            chgEl.textContent = `${isBull ? '+' : ''}${m.change24h.toFixed(2)}%`;
+            chgEl.className = `num font-semibold ${isBull ? 'text-bull' : 'text-bear'}`;
+
+            document.getElementById('spot-header-high').textContent = formatPrice(m.high24h);
+            document.getElementById('spot-header-low').textContent = formatPrice(m.low24h);
+            document.getElementById('spot-header-vol').textContent = formatVol(m.vol24h);
+        }
+
         function syncSpotInputs() {
-            const market = getMarket(state.spotPair);
-            const priceInput = document.getElementById('spot-input-price');
-            priceInput.value = market.price;
-            document.getElementById('spot-base-symbol').textContent = market.base;
-            document.getElementById('spot-base-symbol-suffix').textContent = market.base;
-            updateSpotAvailBalance();
-            updateSpotSubmitBtn();
+            const m = getMarket(state.spotPair);
+            document.getElementById('spot-input-price').value = m.price || '';
+            document.getElementById('spot-base-label').textContent = m.base;
+            document.getElementById('spot-base-unit').textContent = m.base;
+            updateSpotBalanceUI();
             calcSpotTotal();
         }
 
         function setSpotSide(side) {
             state.spotSide = side;
-            const buyBtn = document.getElementById('spot-side-buy');
-            const sellBtn = document.getElementById('spot-side-sell');
+            const buyTab = document.getElementById('spot-tab-buy');
+            const sellTab = document.getElementById('spot-tab-sell');
+            const submitBtn = document.getElementById('spot-submit-btn');
+            const m = getMarket(state.spotPair);
 
             if (side === 'buy') {
-                buyBtn.className = 'py-2 rounded-lg text-sm font-bold bg-bull text-bgMain transition';
-                sellBtn.className = 'py-2 rounded-lg text-sm font-bold text-textSecondary hover:text-textPrimary transition';
+                buyTab.className = 'py-2 rounded-lg text-sm font-bold bg-bull text-bgMain transition';
+                sellTab.className = 'py-2 rounded-lg text-sm font-bold text-textSecondary hover:text-textPrimary transition';
+                submitBtn.className = 'w-full py-3 rounded-xl font-bold text-sm bg-bull hover:opacity-90 text-bgMain transition shadow-lg shadow-bull/15';
+                submitBtn.textContent = `ຊື້ ${m.base}`;
             } else {
-                sellBtn.className = 'py-2 rounded-lg text-sm font-bold bg-bear text-white transition';
-                buyBtn.className = 'py-2 rounded-lg text-sm font-bold text-textSecondary hover:text-textPrimary transition';
+                sellTab.className = 'py-2 rounded-lg text-sm font-bold bg-bear text-white transition';
+                buyTab.className = 'py-2 rounded-lg text-sm font-bold text-textSecondary hover:text-textPrimary transition';
+                submitBtn.className = 'w-full py-3 rounded-xl font-bold text-sm bg-bear hover:opacity-90 text-white transition shadow-lg shadow-bear/15';
+                submitBtn.textContent = `ຂາຍ ${m.base}`;
             }
-            updateSpotAvailBalance();
-            updateSpotSubmitBtn();
+            updateSpotBalanceUI();
         }
 
         function setSpotOrderType(type) {
             state.spotOrderType = type;
-            const limitTab = document.getElementById('spot-type-limit');
-            const marketTab = document.getElementById('spot-type-market');
+            const limitBtn = document.getElementById('spot-type-limit');
+            const marketBtn = document.getElementById('spot-type-market');
             const priceInput = document.getElementById('spot-input-price');
+            const m = getMarket(state.spotPair);
 
             if (type === 'limit') {
-                limitTab.className = 'text-accent border-b-2 border-accent pb-1';
-                marketTab.className = 'text-textSecondary hover:text-textPrimary pb-1';
-                priceInput.readOnly = false;
-                priceInput.classList.remove('text-textSecondary');
+                limitBtn.className = 'font-bold text-accent';
+                marketBtn.className = 'font-medium text-textSecondary hover:text-textPrimary';
+                priceInput.disabled = false;
+                priceInput.classList.remove('opacity-60');
             } else {
-                marketTab.className = 'text-accent border-b-2 border-accent pb-1';
-                limitTab.className = 'text-textSecondary hover:text-textPrimary pb-1';
-                priceInput.value = getMarket(state.spotPair).price;
-                priceInput.readOnly = true;
-                priceInput.classList.add('text-textSecondary');
-            }
-            calcSpotTotal();
-        }
-
-        function updateSpotAvailBalance() {
-            const market = getMarket(state.spotPair);
-            const el = document.getElementById('spot-avail-balance');
-            if (state.spotSide === 'buy') {
-                el.textContent = `${state.wallets.spot.USDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
-            } else {
-                const coinBal = state.wallets.spot[market.base] || 0;
-                el.textContent = `${coinBal.toFixed(4)} ${market.base}`;
+                marketBtn.className = 'font-bold text-accent';
+                limitBtn.className = 'font-medium text-textSecondary hover:text-textPrimary';
+                priceInput.value = m.price;
+                priceInput.disabled = true;
+                priceInput.classList.add('opacity-60');
+                calcSpotTotal();
             }
         }
 
-        function updateSpotSubmitBtn() {
-            const market = getMarket(state.spotPair);
-            const btn = document.getElementById('spot-submit-btn');
+        function updateSpotBalanceUI() {
+            const m = getMarket(state.spotPair);
+            const availEl = document.getElementById('spot-avail-balance');
+            const submitBtn = document.getElementById('spot-submit-btn');
+
             if (state.spotSide === 'buy') {
-                btn.textContent = `ຊື້ ${market.base}`;
-                btn.className = 'w-full mt-5 py-3 rounded-xl bg-bull hover:bg-bullHover text-bgMain font-bold text-sm transition shadow-lg shadow-bull/10';
+                availEl.textContent = `${state.wallets.spot.USDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+                submitBtn.textContent = `ຊື້ ${m.base}`;
             } else {
-                btn.textContent = `ຂາຍ ${market.base}`;
-                btn.className = 'w-full mt-5 py-3 rounded-xl bg-bear hover:bg-bearHover text-white font-bold text-sm transition shadow-lg shadow-bear/10';
+                const coinBal = state.wallets.spot[m.base] || 0;
+                availEl.textContent = `${coinBal.toFixed(4)} ${m.base}`;
+                submitBtn.textContent = `ຂາຍ ${m.base}`;
             }
         }
 
         function setSpotPercent(pct) {
-            const market = getMarket(state.spotPair);
-            const price = parseFloat(document.getElementById('spot-input-price').value) || market.price;
-            const amountInput = document.getElementById('spot-input-amount');
+            const m = getMarket(state.spotPair);
+            const price = parseFloat(document.getElementById('spot-input-price').value) || m.price;
+            if (!price || price <= 0) return;
 
             if (state.spotSide === 'buy') {
-                const maxUSDT = state.wallets.spot.USDT * pct;
-                amountInput.value = (maxUSDT / price).toFixed(4);
+                const usdtToSpend = state.wallets.spot.USDT * pct;
+                document.getElementById('spot-input-amount').value = (usdtToSpend / price).toFixed(5);
             } else {
-                const coinBal = (state.wallets.spot[market.base] || 0) * pct;
-                amountInput.value = coinBal.toFixed(4);
+                const coinBal = state.wallets.spot[m.base] || 0;
+                document.getElementById('spot-input-amount').value = (coinBal * pct).toFixed(5);
             }
             calcSpotTotal();
         }
@@ -1496,45 +1666,44 @@
         function calcSpotTotal() {
             const price = parseFloat(document.getElementById('spot-input-price').value) || 0;
             const amount = parseFloat(document.getElementById('spot-input-amount').value) || 0;
-            document.getElementById('spot-input-total').value = (price * amount).toFixed(2);
+            const total = price * amount;
+            document.getElementById('spot-total-usdt').textContent = `${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
         }
 
         function executeSpotOrder() {
-            const market = getMarket(state.spotPair);
-            const price = state.spotOrderType === 'market' ? market.price : parseFloat(document.getElementById('spot-input-price').value);
-            const amount = parseFloat(document.getElementById('spot-input-amount').value);
+            const m = getMarket(state.spotPair);
+            const price = state.spotOrderType === 'market' ? m.price : (parseFloat(document.getElementById('spot-input-price').value) || 0);
+            const amount = parseFloat(document.getElementById('spot-input-amount').value) || 0;
+            const total = price * amount;
 
-            if (!price || price <= 0 || !amount || amount <= 0) {
+            if (price <= 0 || amount <= 0) {
                 showToast('ກະລຸນາປ້ອນລາຄາ ແລະ ຈຳນວນໃຫ້ຖືກຕ້ອງ', 'error');
                 return;
             }
 
-            const total = price * amount;
-
             if (state.spotSide === 'buy') {
                 if (total > state.wallets.spot.USDT) {
-                    showToast('ຍອດເງິນ USDT ໃນບັນຊີ Spot ບໍ່ພຽງພໍ!', 'error');
+                    showToast('ຍອດເງິນ USDT ບໍ່ພຽງພໍ!', 'error');
                     return;
                 }
                 state.wallets.spot.USDT -= total;
-                state.wallets.spot[market.base] = (state.wallets.spot[market.base] || 0) + amount;
-                showToast(`ສັ່ງຊື້ ${amount.toFixed(4)} ${market.base} ສຳເລັດແລ້ວ!`, 'success');
+                state.wallets.spot[m.base] = (state.wallets.spot[m.base] || 0) + amount;
+                showToast(`ຊື້ ${amount.toFixed(4)} ${m.base} ສຳເລັດ!`, 'success');
             } else {
-                const availCoin = state.wallets.spot[market.base] || 0;
-                if (amount > availCoin) {
-                    showToast(`ຈຳນວນຫຼຽນ ${market.base} ບໍ່ພຽງພໍ!`, 'error');
+                const currentCoin = state.wallets.spot[m.base] || 0;
+                if (amount > currentCoin) {
+                    showToast(`ຈຳນວນຫຼຽນ ${m.base} ບໍ່ພຽງພໍ!`, 'error');
                     return;
                 }
-                state.wallets.spot[market.base] -= amount;
+                state.wallets.spot[m.base] = currentCoin - amount;
                 state.wallets.spot.USDT += total;
-                showToast(`ສັ່ງຂາຍ ${amount.toFixed(4)} ${market.base} ສຳເລັດແລ້ວ!`, 'success');
+                showToast(`ຂາຍ ${amount.toFixed(4)} ${m.base} ສຳເລັດ!`, 'success');
             }
 
-            // Record in Spot History
             const now = new Date().toTimeString().split(' ')[0];
             state.spotHistory.unshift({
                 time: now,
-                pair: state.spotPair,
+                pair: m.symbol,
                 type: state.spotOrderType === 'limit' ? 'Limit' : 'Market',
                 side: state.spotSide.toUpperCase(),
                 price: price,
@@ -1544,8 +1713,8 @@
             });
 
             document.getElementById('spot-input-amount').value = '';
-            document.getElementById('spot-input-total').value = '';
-            updateSpotAvailBalance();
+            calcSpotTotal();
+            updateSpotBalanceUI();
             renderSpotHistory();
             updateGlobalBalances();
         }
@@ -1553,180 +1722,33 @@
         function renderSpotHistory() {
             const tbody = document.getElementById('spot-history-body');
             if (!tbody) return;
-            tbody.innerHTML = state.spotHistory.map(item => `
-                <tr class="hover:bg-bgHover/50">
-                    <td class="py-2.5 px-3 text-textSecondary">${item.time}</td>
-                    <td class="py-2.5 px-3 font-bold">${item.pair}</td>
-                    <td class="py-2.5 px-3 text-textSecondary">${item.type}</td>
-                    <td class="py-2.5 px-3 font-bold ${item.side === 'BUY' ? 'text-bull' : 'text-bear'}">${item.side === 'BUY' ? 'ຊື້ (BUY)' : 'ຂາຍ (SELL)'}</td>
-                    <td class="py-2.5 px-3 text-right">$${formatPrice(item.price)}</td>
-                    <td class="py-2.5 px-3 text-right">${item.amount.toFixed(4)}</td>
-                    <td class="py-2.5 px-3 text-right">$${item.total.toFixed(2)}</td>
-                    <td class="py-2.5 px-3 text-right text-bull">${item.status}</td>
-                </tr>
-            `).join('');
-        }
-
-        function updateSpotHeader() {
-            const m = getMarket(state.spotPair);
-            const isBull = m.change24h >= 0;
-            const pEl = document.getElementById('spot-header-price');
-            pEl.textContent = formatPrice(m.price);
-            pEl.className = `num text-lg sm:text-xl font-bold ${isBull ? 'text-bull' : 'text-bear'}`;
-            document.getElementById('spot-header-usd').textContent = `≈ $${formatPrice(m.price)}`;
-
-            const cEl = document.getElementById('spot-header-change');
-            cEl.textContent = `${isBull ? '+' : ''}${m.change24h.toFixed(2)}%`;
-            cEl.className = `num font-semibold ${isBull ? 'text-bull' : 'text-bear'}`;
-
-            document.getElementById('spot-header-high').textContent = formatPrice(m.high24h);
-            document.getElementById('spot-header-low').textContent = formatPrice(m.low24h);
-            document.getElementById('spot-header-vol').textContent = m.vol24h.toLocaleString('en-US');
+            tbody.innerHTML = state.spotHistory.map(h => {
+                const isBuy = h.side === 'BUY';
+                return `
+                <tr>
+                    <td class="py-2.5 px-3 text-textSecondary">${h.time}</td>
+                    <td class="py-2.5 px-3 font-bold">${h.pair}</td>
+                    <td class="py-2.5 px-3 text-textSecondary">${h.type}</td>
+                    <td class="py-2.5 px-3 font-bold ${isBuy ? 'text-bull' : 'text-bear'}">${isBuy ? 'ຊື້ (BUY)' : 'ຂາຍ (SELL)'}</td>
+                    <td class="py-2.5 px-3 text-right">$${formatPrice(h.price)}</td>
+                    <td class="py-2.5 px-3 text-right">${h.amount.toFixed(4)}</td>
+                    <td class="py-2.5 px-3 text-right">$${h.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-2.5 px-3 text-right text-bull">${h.status}</td>
+                </tr>`;
+            }).join('');
         }
 
         // ==================== 9. FUTURES TRADING LOGIC ====================
-        function changeFuturesPair(symbol) {
+        async function changeFuturesPair(symbol) {
             state.futuresPair = symbol;
             updateFuturesHeader();
             updateFuturesCalc();
-            drawCandlestickChart('futures-chart-canvas', symbol);
+            await Promise.all([
+                fetchRealKlines(symbol, state.futuresTimeframe),
+                fetchRealOrderBook(symbol)
+            ]);
+            drawCandlestickChart('futures-chart-canvas', symbol, state.futuresTimeframe);
             renderOrderBook('fut-orderbook-asks', 'fut-orderbook-bids', 'fut-ob-mid', symbol);
-        }
-
-        function toggleMarginMode() {
-            state.futuresMarginMode = state.futuresMarginMode === 'Cross' ? 'Isolated' : 'Cross';
-            document.getElementById('fut-margin-mode-btn').textContent = state.futuresMarginMode === 'Cross' ? 'Cross (ຂ້າມ)' : 'Isolated (ແຍກ)';
-        }
-
-        function updateLeverage(val) {
-            state.futuresLeverage = parseInt(val, 10);
-            document.getElementById('fut-lev-display').textContent = `${val}x`;
-            document.getElementById('fut-lev-slider-val').textContent = `${val}x`;
-            updateFuturesCalc();
-        }
-
-        function setFutMarginPercent(pct) {
-            const val = (state.wallets.futuresUSDT * pct).toFixed(2);
-            document.getElementById('fut-input-margin').value = val;
-            updateFuturesCalc();
-        }
-
-        function updateFuturesCalc() {
-            const market = getMarket(state.futuresPair);
-            const margin = parseFloat(document.getElementById('fut-input-margin').value) || 0;
-            const sizeUSDT = margin * state.futuresLeverage;
-            const qty = sizeUSDT / market.price;
-
-            document.getElementById('fut-avail-balance').textContent = `${state.wallets.futuresUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
-            document.getElementById('fut-calc-size').textContent = `${sizeUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
-            document.getElementById('fut-calc-qty').textContent = `${qty.toFixed(4)} ${market.base}`;
-        }
-
-        function openFuturesPosition(side) {
-            const market = getMarket(state.futuresPair);
-            const margin = parseFloat(document.getElementById('fut-input-margin').value);
-
-            if (!margin || margin < 5) {
-                showToast('ກະລຸນາປ້ອນເງິນປະກັນ (Margin) ຢ່າງໜ້ອຍ 5 USDT', 'error');
-                return;
-            }
-            if (margin > state.wallets.futuresUSDT) {
-                showToast('ຍອດເງິນໃນບັນຊີຟິວເຈີບໍ່ພຽງພໍ!', 'error');
-                return;
-            }
-
-            state.wallets.futuresUSDT -= margin;
-            const sizeUSDT = margin * state.futuresLeverage;
-            const qty = sizeUSDT / market.price;
-
-            state.futuresPositions.unshift({
-                id: Date.now(),
-                symbol: state.futuresPair,
-                side: side,
-                leverage: state.futuresLeverage,
-                marginMode: state.futuresMarginMode,
-                entryPrice: market.price,
-                margin: margin,
-                sizeUSDT: sizeUSDT,
-                qty: qty
-            });
-
-            showToast(`ເປີດຖານະ ${side} ${state.futuresPair} (${state.futuresLeverage}x) ສຳເລັດ!`, 'success');
-            updateFuturesCalc();
-            renderFuturesPositions();
-            updateGlobalBalances();
-        }
-
-        function closeFuturesPosition(posId) {
-            const idx = state.futuresPositions.findIndex(p => p.id === posId);
-            if (idx === -1) return;
-
-            const pos = state.futuresPositions[idx];
-            const market = getMarket(pos.symbol);
-            const priceDiff = pos.side === 'LONG' ? (market.price - pos.entryPrice) : (pos.entryPrice - market.price);
-            const pnl = priceDiff * pos.qty;
-            const returnAmount = Math.max(0, pos.margin + pnl);
-
-            state.wallets.futuresUSDT += returnAmount;
-            state.futuresPositions.splice(idx, 1);
-
-            const pnlSign = pnl >= 0 ? '+' : '';
-            showToast(`ປິດຖານະ ${pos.symbol} ສຳເລັດ! PnL: ${pnlSign}${pnl.toFixed(2)} USDT`, pnl >= 0 ? 'success' : 'error');
-
-            updateFuturesCalc();
-            renderFuturesPositions();
-            updateGlobalBalances();
-        }
-
-        function renderFuturesPositions() {
-            const tbody = document.getElementById('fut-positions-body');
-            const countBadge = document.getElementById('fut-pos-count');
-            if (!tbody) return;
-
-            countBadge.textContent = state.futuresPositions.length;
-
-            if (state.futuresPositions.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-textSecondary font-sans">ຍັງບໍ່ມີຖານະຟິວເຈີທີ່ເປີດຢູ່ໃນຂະນະນີ້</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = state.futuresPositions.map(pos => {
-                const market = getMarket(pos.symbol);
-                const markPrice = market.price;
-                const priceDiff = pos.side === 'LONG' ? (markPrice - pos.entryPrice) : (pos.entryPrice - markPrice);
-                const pnl = priceDiff * pos.qty;
-                const roi = (pnl / pos.margin) * 100;
-                const isProfit = pnl >= 0;
-
-                // Simulated Liquidation Price
-                const liqFactor = (1 / pos.leverage) * 0.85;
-                const liqPrice = pos.side === 'LONG'
-                    ? pos.entryPrice * (1 - liqFactor)
-                    : pos.entryPrice * (1 + liqFactor);
-
-                return `
-                <tr class="hover:bg-bgHover/50">
-                    <td class="py-3 px-3 font-bold text-textPrimary">${pos.symbol} <span class="text-[10px] text-textSecondary font-normal">${pos.marginMode}</span></td>
-                    <td class="py-3 px-3">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${pos.side === 'LONG' ? 'bg-bull/20 text-bull' : 'bg-bear/20 text-bear'}">
-                            ${pos.side} ${pos.leverage}x
-                        </span>
-                    </td>
-                    <td class="py-3 px-3 text-right">$${pos.sizeUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    <td class="py-3 px-3 text-right">$${formatPrice(pos.entryPrice)}</td>
-                    <td class="py-3 px-3 text-right text-accent">$${formatPrice(markPrice)}</td>
-                    <td class="py-3 px-3 text-right text-bear">$${formatPrice(liqPrice)}</td>
-                    <td class="py-3 px-3 text-right">$${pos.margin.toFixed(2)}</td>
-                    <td class="py-3 px-3 text-right font-bold ${isProfit ? 'text-bull' : 'text-bear'}">
-                        ${isProfit ? '+' : ''}${pnl.toFixed(2)} USDT (${isProfit ? '+' : ''}${roi.toFixed(2)}%)
-                    </td>
-                    <td class="py-3 px-3 text-right">
-                        <button onclick="closeFuturesPosition(${pos.id})" class="px-3 py-1.5 rounded-lg bg-bgInput hover:bg-accent text-textPrimary hover:text-bgMain font-sans font-semibold text-xs transition">
-                            ປິດຖານະ
-                        </button>
-                    </td>
-                </tr>`;
-            }).join('');
         }
 
         function updateFuturesHeader() {
@@ -1735,11 +1757,132 @@
             const pEl = document.getElementById('fut-header-price');
             pEl.textContent = formatPrice(m.price);
             pEl.className = `num text-lg sm:text-xl font-bold ${isBull ? 'text-bull' : 'text-bear'}`;
-            document.getElementById('fut-mark-price').textContent = formatPrice(m.price * 1.0001);
 
             const cEl = document.getElementById('fut-header-change');
             cEl.textContent = `${isBull ? '+' : ''}${m.change24h.toFixed(2)}%`;
             cEl.className = `num font-semibold ${isBull ? 'text-bull' : 'text-bear'}`;
+        }
+
+        function toggleMarginMode() {
+            state.futuresMarginMode = state.futuresMarginMode === 'Cross' ? 'Isolated' : 'Cross';
+            document.getElementById('fut-margin-mode').textContent = state.futuresMarginMode;
+        }
+
+        function updateLeverage(val) {
+            state.futuresLeverage = parseInt(val, 10);
+            document.getElementById('fut-lev-badge').textContent = `${state.futuresLeverage}x`;
+            document.getElementById('fut-lev-display').textContent = `${state.futuresLeverage}x`;
+            updateFuturesCalc();
+        }
+
+        function updateFuturesCalc() {
+            const m = getMarket(state.futuresPair);
+            const margin = parseFloat(document.getElementById('fut-input-margin')?.value) || 0;
+            const sizeUSDT = margin * state.futuresLeverage;
+            const qty = m.price > 0 ? sizeUSDT / m.price : 0;
+
+            document.getElementById('fut-pos-size').textContent = `${sizeUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            document.getElementById('fut-pos-qty').textContent = `${qty.toFixed(4)} ${m.base}`;
+        }
+
+        function openFuturesPosition(side) {
+            const m = getMarket(state.futuresPair);
+            const margin = parseFloat(document.getElementById('fut-input-margin').value) || 0;
+
+            if (margin < 5) {
+                showToast('ຈຳນວນ Margin ຂັ້ນຕ່ຳແມ່ນ 5 USDT', 'error');
+                return;
+            }
+            if (margin > state.wallets.futuresUSDT) {
+                showToast('ຍອດເງິນ Futures ບໍ່ພຽງພໍ! ກະລຸນາໂອນເງິນເຂົ້າບັນຊີ Futures', 'error');
+                return;
+            }
+            if (!m.price || m.price <= 0) {
+                showToast('ກຳລັງໂຫຼດລາຄາຕະຫຼາດ ກະລຸນາລໍຖ້າ...', 'error');
+                return;
+            }
+
+            state.wallets.futuresUSDT -= margin;
+            const sizeUSDT = margin * state.futuresLeverage;
+            const qty = sizeUSDT / m.price;
+
+            state.futuresPositions.unshift({
+                id: Date.now(),
+                symbol: m.symbol,
+                side: side,
+                leverage: state.futuresLeverage,
+                marginMode: state.futuresMarginMode,
+                entryPrice: m.price,
+                margin: margin,
+                sizeUSDT: sizeUSDT,
+                qty: qty
+            });
+
+            showToast(`ເປີດຖານະ ${side} ${m.symbol} (${state.futuresLeverage}x) ສຳເລັດ!`, 'success');
+            updateGlobalBalances();
+            renderFuturesPositions();
+        }
+
+        function closeFuturesPosition(id) {
+            const idx = state.futuresPositions.findIndex(p => p.id === id);
+            if (idx === -1) return;
+            const pos = state.futuresPositions[idx];
+            const currentPrice = getMarket(pos.symbol).price;
+
+            const priceDiff = pos.side === 'LONG' ? (currentPrice - pos.entryPrice) : (pos.entryPrice - currentPrice);
+            const pnl = (priceDiff / pos.entryPrice) * pos.sizeUSDT;
+            const returnAmount = Math.max(0, pos.margin + pnl);
+
+            state.wallets.futuresUSDT += returnAmount;
+            state.futuresPositions.splice(idx, 1);
+
+            const pnlSign = pnl >= 0 ? '+' : '';
+            showToast(`ປິດຖານະ ${pos.symbol} ສຳເລັດ (PnL: ${pnlSign}${pnl.toFixed(2)} USDT)`, pnl >= 0 ? 'success' : 'error');
+            updateGlobalBalances();
+            renderFuturesPositions();
+        }
+
+        function renderFuturesPositions() {
+            const tbody = document.getElementById('fut-positions-body');
+            const countEl = document.getElementById('fut-pos-count');
+            if (!tbody) return;
+            if (countEl) countEl.textContent = state.futuresPositions.length;
+
+            if (!state.futuresPositions.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-textSecondary">ຍັງບໍ່ມີຖານະຟິວເຈີທີ່ເປີດຢູ່</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.futuresPositions.map(pos => {
+                const currentPrice = getMarket(pos.symbol).price || pos.entryPrice;
+                const priceDiff = pos.side === 'LONG' ? (currentPrice - pos.entryPrice) : (pos.entryPrice - currentPrice);
+                const pnl = (priceDiff / pos.entryPrice) * pos.sizeUSDT;
+                const roe = (pnl / pos.margin) * 100;
+                const isProfit = pnl >= 0;
+
+                return `
+                <tr>
+                    <td class="py-3 px-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${pos.side === 'LONG' ? 'bg-bull/20 text-bull' : 'bg-bear/20 text-bear'}">${pos.side}</span>
+                            <span class="font-bold text-textPrimary">${pos.symbol}</span>
+                            <span class="text-[11px] text-accent">${pos.leverage}x</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 font-semibold">$${pos.sizeUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-3 px-3 text-right text-textSecondary">$${formatPrice(pos.entryPrice)}</td>
+                    <td class="py-3 px-3 text-right text-textPrimary">$${formatPrice(currentPrice)}</td>
+                    <td class="py-3 px-3 text-right">$${pos.margin.toFixed(2)}</td>
+                    <td class="py-3 px-3 text-right font-bold ${isProfit ? 'text-bull' : 'text-bear'}">
+                        ${isProfit ? '+' : ''}${pnl.toFixed(2)} USDT (${isProfit ? '+' : ''}${roe.toFixed(2)}%)
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        <button onclick="closeFuturesPosition(${pos.id})" class="px-3 py-1 rounded-lg bg-bgInput hover:bg-bear hover:text-white text-textPrimary text-xs font-semibold transition">
+                            ປິດຖານະ
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
         }
 
         // ==================== 10. ASSETS / WALLET LOGIC ====================
@@ -1747,7 +1890,7 @@
             let spotTotalUSDT = state.wallets.spot.USDT;
             ['BTC', 'ETH', 'SOL', 'BNB'].forEach(sym => {
                 const qty = state.wallets.spot[sym] || 0;
-                const price = getMarket(`${sym}/USDT`).price;
+                const price = getMarket(`${sym}/USDT`).price || 0;
                 spotTotalUSDT += qty * price;
             });
             const grandTotal = spotTotalUSDT + state.wallets.futuresUSDT;
@@ -1756,18 +1899,27 @@
 
         function updateGlobalBalances() {
             const { spotTotalUSDT, futuresUSDT, grandTotal } = calculateTotalPortfolio();
-            const btcPrice = getMarket('BTC/USDT').price;
+            const btcPrice = getMarket('BTC/USDT').price || 1;
 
-            const headerEl = document.getElementById('header-total-usdt');
-            if (headerEl) {
-                headerEl.textContent = state.hideBalance ? '******' : `$${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            const headerTotal = document.getElementById('header-total-usdt');
+            if (headerTotal) {
+                headerTotal.textContent = state.hideBalance ? '****' : `$${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             }
 
-            if (state.currentTab === 'assets') {
-                document.getElementById('assets-total-usdt').textContent = state.hideBalance ? '******' : grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                document.getElementById('assets-total-btc').textContent = state.hideBalance ? '≈ ****** BTC' : `≈ ${(grandTotal / btcPrice).toFixed(6)} BTC`;
-                document.getElementById('assets-spot-usdt').textContent = state.hideBalance ? '****** USDT' : `${spotTotalUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
-                document.getElementById('assets-fut-usdt').textContent = state.hideBalance ? '****** USDT' : `${futuresUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            const futWalletEl = document.getElementById('fut-header-wallet');
+            const futAvailEl = document.getElementById('fut-avail-margin');
+            if (futWalletEl) futWalletEl.textContent = `${futuresUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+            if (futAvailEl) futAvailEl.textContent = `${futuresUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
+
+            const withdrawAvail = document.getElementById('withdraw-avail-label');
+            if (withdrawAvail) withdrawAvail.textContent = `ຄົງເຫຼືອ: ${state.wallets.spot.USDT.toFixed(2)}`;
+
+            const assetsTotalEl = document.getElementById('assets-total-usdt');
+            if (assetsTotalEl) {
+                assetsTotalEl.textContent = state.hideBalance ? '********' : `$${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                document.getElementById('assets-total-btc').textContent = state.hideBalance ? '≈ **** BTC' : `≈ ${(grandTotal / btcPrice).toFixed(6)} BTC`;
+                document.getElementById('assets-spot-total').textContent = state.hideBalance ? '****' : `$${spotTotalUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                document.getElementById('assets-futures-total').textContent = state.hideBalance ? '****' : `$${futuresUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             }
         }
 
@@ -1779,40 +1931,23 @@
 
         function renderAssetsView() {
             updateGlobalBalances();
-            const tbody = document.getElementById('assets-table-body');
+            const tbody = document.getElementById('assets-holdings-body');
             if (!tbody) return;
 
-            const coins = [
-                { sym: 'USDT', name: 'TetherUS', price: 1.00 },
-                { sym: 'BTC', name: 'Bitcoin', price: getMarket('BTC/USDT').price },
-                { sym: 'ETH', name: 'Ethereum', price: getMarket('ETH/USDT').price },
-                { sym: 'SOL', name: 'Solana', price: getMarket('SOL/USDT').price },
-                { sym: 'BNB', name: 'BNB Chain', price: getMarket('BNB/USDT').price }
-            ];
+            const coins = ['USDT', 'BTC', 'ETH', 'SOL', 'BNB'];
+            tbody.innerHTML = coins.map(sym => {
+                const qty = state.wallets.spot[sym] || 0;
+                const price = sym === 'USDT' ? 1.00 : (getMarket(`${sym}/USDT`).price || 0);
+                const valUSDT = qty * price;
 
-            tbody.innerHTML = coins.map(c => {
-                const qty = state.wallets.spot[c.sym] || 0;
-                const valUSDT = qty * c.price;
                 return `
-                <tr class="hover:bg-bgHover/50 transition">
-                    <td class="py-3.5 px-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-bgInput border border-borderMain flex items-center justify-center font-bold text-xs text-accent">${c.sym}</div>
-                            <div>
-                                <div class="font-bold">${c.sym}</div>
-                                <div class="text-xs text-textSecondary">${c.name}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="py-3.5 px-4 text-right num font-semibold">${state.hideBalance ? '****' : qty.toFixed(c.sym === 'USDT' ? 2 : 4)}</td>
-                    <td class="py-3.5 px-4 text-right num text-textSecondary">${state.hideBalance ? '****' : qty.toFixed(c.sym === 'USDT' ? 2 : 4)}</td>
-                    <td class="py-3.5 px-4 text-right num text-textSecondary hidden sm:table-cell">$${formatPrice(c.price)}</td>
-                    <td class="py-3.5 px-4 text-right num font-semibold text-textPrimary">${state.hideBalance ? '****' : '$' + valUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <tr class="hover:bg-bgHover/60 transition">
+                    <td class="py-3.5 px-4 font-bold text-textPrimary">${sym}</td>
+                    <td class="py-3.5 px-4 text-right">${state.hideBalance ? '****' : qty.toFixed(sym === 'USDT' ? 2 : 4)}</td>
+                    <td class="py-3.5 px-4 text-right text-textSecondary">$${formatPrice(price)}</td>
+                    <td class="py-3.5 px-4 text-right font-semibold">$${state.hideBalance ? '****' : valUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     <td class="py-3.5 px-4 text-right">
-                        ${c.sym !== 'USDT'
-                            ? `<button onclick="jumpToTrade('${c.sym}/USDT', 'spot')" class="text-xs text-accent hover:underline font-semibold">ເທຣດ</button>`
-                            : `<button onclick="openModal('depositModal')" class="text-xs text-bull hover:underline font-semibold">ຝາກເງິນ</button>`
-                        }
+                        ${sym !== 'USDT' ? `<button onclick="jumpToTrade('${sym}/USDT', 'spot')" class="text-xs text-accent hover:underline font-medium">ເທຣດ</button>` : `<button onclick="openModal('depositModal')" class="text-xs text-bull hover:underline font-medium">ຝາກ</button>`}
                     </td>
                 </tr>`;
             }).join('');
@@ -1820,22 +1955,18 @@
 
         // ==================== 11. MODALS & WALLET ACTIONS ====================
         function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            if (id === 'withdrawModal') {
-                document.getElementById('withdraw-avail-usdt').textContent = state.wallets.spot.USDT.toFixed(2);
-            } else if (id === 'transferModal') {
-                syncTransferDirection();
-            }
+            document.getElementById(id)?.classList.remove('hidden');
+            updateGlobalBalances();
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id)?.classList.add('hidden');
         }
 
-        function copyAddress() {
-            const text = document.getElementById('deposit-address-text').textContent;
-            const temp = document.createElement('textarea');
-            temp.value = text;
+        function copyWalletAddress() {
+            const addr = 'TVongTradeGlobal888999LaosWalletTRC20';
+            const temp = document.createElement('input');
+            temp.value = addr;
             document.body.appendChild(temp);
             temp.select();
             document.execCommand('copy');
@@ -1843,174 +1974,122 @@
             showToast('ສຳເນົາທີ່ຢູ່ກະເປົາ USDT ສຳເລັດແລ້ວ!', 'success');
         }
 
-        function executeDemoDeposit() {
-            const amt = parseFloat(document.getElementById('demo-deposit-amount').value);
-            if (!amt || amt <= 0) return;
+        function confirmDeposit() {
+            const amt = parseFloat(document.getElementById('deposit-amount').value) || 0;
+            if (amt <= 0) {
+                showToast('ກະລຸນາປ້ອນຈຳນວນເງິນຝາກໃຫ້ຖືກຕ້ອງ', 'error');
+                return;
+            }
             state.wallets.spot.USDT += amt;
             closeModal('depositModal');
-            showToast(`ຝາກເງິນ +${amt.toLocaleString()} USDT ເຂົ້າບັນຊີ Spot ສຳເລັດ!`, 'success');
             updateGlobalBalances();
-            updateSpotAvailBalance();
-            if (state.currentTab === 'assets') renderAssetsView();
+            updateSpotBalanceUI();
+            renderAssetsView();
+            showToast(`ຝາກເງິນ ${amt.toLocaleString()} USDT ເຂົ້າບັນຊີ Spot ສຳເລັດ!`, 'success');
         }
 
-        function executeWithdraw() {
+        function confirmWithdraw() {
             const addr = document.getElementById('withdraw-address').value.trim();
-            const amt = parseFloat(document.getElementById('withdraw-amount').value);
+            const amt = parseFloat(document.getElementById('withdraw-amount').value) || 0;
             if (!addr) {
                 showToast('ກະລຸນາປ້ອນທີ່ຢູ່ກະເປົາປາຍທາງ', 'error');
                 return;
             }
-            if (!amt || amt <= 0 || amt > state.wallets.spot.USDT) {
-                showToast('ຈຳນວນເງິນບໍ່ຖືກຕ້ອງ ຫຼື ຍອດເງິນບໍ່ພຽງພໍ', 'error');
+            if (amt <= 0 || amt > state.wallets.spot.USDT) {
+                showToast('ຈຳນວນເງິນຖອນບໍ່ຖືກຕ້ອງ ຫຼື ຍອດເງິນບໍ່ພຽງພໍ', 'error');
                 return;
             }
             state.wallets.spot.USDT -= amt;
             document.getElementById('withdraw-amount').value = '';
             closeModal('withdrawModal');
-            showToast(`ສົ່ງຄຳສັ່ງຖອນເງິນ ${amt.toFixed(2)} USDT ສຳເລັດ!`, 'success');
             updateGlobalBalances();
-            updateSpotAvailBalance();
-            if (state.currentTab === 'assets') renderAssetsView();
+            updateSpotBalanceUI();
+            renderAssetsView();
+            showToast(`ສົ່ງຄຳສັ່ງຖອນ ${amt.toLocaleString()} USDT ສຳເລັດ!`, 'success');
         }
 
-        function syncTransferDirection() {
-            const from = document.getElementById('transfer-from').value;
-            const toInput = document.getElementById('transfer-to-display');
-            const availLabel = document.getElementById('transfer-avail-label');
-
-            if (from === 'spot') {
-                toInput.value = 'ບັນຊີຟິວເຈີ (Futures Wallet)';
-                availLabel.textContent = `ໃຊ້ໄດ້: ${state.wallets.spot.USDT.toFixed(2)} USDT`;
-            } else {
-                toInput.value = 'ບັນຊີ Spot (Spot Account)';
-                availLabel.textContent = `ໃຊ້ໄດ້: ${state.wallets.futuresUSDT.toFixed(2)} USDT`;
-            }
-        }
-
-        function executeTransfer() {
-            const from = document.getElementById('transfer-from').value;
-            const amt = parseFloat(document.getElementById('transfer-amount').value);
-            if (!amt || amt <= 0) {
-                showToast('ກະລຸນາປ້ອນຈຳນວນເງິນທີ່ຕ້ອງການໂອນ', 'error');
+        function confirmTransfer() {
+            const dir = document.getElementById('transfer-direction').value;
+            const amt = parseFloat(document.getElementById('transfer-amount').value) || 0;
+            if (amt <= 0) {
+                showToast('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ', 'error');
                 return;
             }
 
-            if (from === 'spot') {
+            if (dir === 'spot_to_fut') {
                 if (amt > state.wallets.spot.USDT) {
-                    showToast('ຍອດເງິນໃນບັນຊີ Spot ບໍ່ພຽງພໍ!', 'error');
+                    showToast('ຍອດເງິນໃນບັນຊີ Spot ບໍ່ພຽງພໍ', 'error');
                     return;
                 }
                 state.wallets.spot.USDT -= amt;
                 state.wallets.futuresUSDT += amt;
             } else {
                 if (amt > state.wallets.futuresUSDT) {
-                    showToast('ຍອດເງິນໃນບັນຊີຟິວເຈີບໍ່ພຽງພໍ!', 'error');
+                    showToast('ຍອດເງິນໃນບັນຊີ Futures ບໍ່ພຽງພໍ', 'error');
                     return;
                 }
                 state.wallets.futuresUSDT -= amt;
                 state.wallets.spot.USDT += amt;
             }
 
-            document.getElementById('transfer-amount').value = '';
             closeModal('transferModal');
-            showToast(`ໂອນເງິນ ${amt.toFixed(2)} USDT ສຳເລັດແລ້ວ!`, 'success');
             updateGlobalBalances();
-            updateSpotAvailBalance();
-            updateFuturesCalc();
-            if (state.currentTab === 'assets') renderAssetsView();
+            updateSpotBalanceUI();
+            renderAssetsView();
+            showToast(`ໂອນຍ້າຍ ${amt.toLocaleString()} USDT ສຳເລັດ!`, 'success');
         }
 
-        // ==================== 12. TOAST NOTIFICATION SYSTEM ====================
+        // ==================== 12. TOAST NOTIFICATION ====================
         function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const borderColor = type === 'success' ? 'border-bull' : 'border-bear';
-            const iconColor = type === 'success' ? 'text-bull' : 'text-bear';
-
-            toast.className = `pointer-events-auto bg-bgCard border-l-4 ${borderColor} border border-borderMain text-textPrimary px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm transition-all duration-300`;
-            toast.innerHTML = `
-                <span class="font-bold ${iconColor}">${type === 'success' ? '✓' : '!'}</span>
-                <span class="flex-1 leading-snug">${message}</span>
-            `;
-            container.appendChild(toast);
-
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            const bg = type === 'success' ? 'bg-bgCard border-bull text-textPrimary' : 'bg-bgCard border-bear text-textPrimary';
+            const dot = type === 'success' ? 'bg-bull' : 'bg-bear';
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border ${bg} shadow-xl text-xs sm:text-sm font-medium animate-fade-in`;
+            el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${dot} shrink-0"></span><span>${message}</span>`;
+            box.appendChild(el);
             setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(20px)';
-                setTimeout(() => toast.remove(), 300);
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
             }, 3200);
         }
 
-        // ==================== 13. LIVE SIMULATED PRICE TICKER ENGINE ====================
+        // ==================== 13. LIVE PERIODIC SYNC ====================
         function startLiveMarketEngine() {
-            setInterval(() => {
-                state.markets.forEach(m => {
-                    m.prevPrice = m.price;
-                    // Random walk (-0.28% to +0.28%)
-                    const deltaPct = (Math.random() - 0.495) * 0.0055;
-                    m.price = Math.max(0.0001, m.price * (1 + deltaPct));
-                    m.change24h += deltaPct * 100;
-                    if (m.price > m.high24h) m.high24h = m.price;
-                    if (m.price < m.low24h) m.low24h = m.price;
-
-                    // Update sparkline
-                    m.sparkline.shift();
-                    m.sparkline.push(m.price);
-
-                    // Update last candle
-                    const cList = state.candles[m.symbol];
-                    if (cList && cList.length) {
-                        const last = cList[cList.length - 1];
-                        last.close = m.price;
-                        if (m.price > last.high) last.high = m.price;
-                        if (m.price < last.low) last.low = m.price;
-                    }
-                });
-
-                // Refresh active views
-                updateGlobalBalances();
-
-                if (state.currentTab === 'home') {
-                    renderHomeView();
-                } else if (state.currentTab === 'markets') {
-                    renderMarketsTable();
-                } else if (state.currentTab === 'spot') {
-                    updateSpotHeader();
+            setInterval(async () => {
+                await fetchRealMarketTickers();
+                if (state.currentTab === 'spot') {
+                    await fetchRealOrderBook(state.spotPair);
                     renderOrderBook('spot-orderbook-asks', 'spot-orderbook-bids', 'spot-ob-mid', state.spotPair);
-                    drawCandlestickChart('spot-chart-canvas', state.spotPair);
-                    if (state.spotOrderType === 'market') {
-                        document.getElementById('spot-input-price').value = getMarket(state.spotPair).price.toFixed(2);
-                        calcSpotTotal();
-                    }
                 } else if (state.currentTab === 'futures') {
-                    updateFuturesHeader();
-                    updateFuturesCalc();
+                    await fetchRealOrderBook(state.futuresPair);
                     renderOrderBook('fut-orderbook-asks', 'fut-orderbook-bids', 'fut-ob-mid', state.futuresPair);
-                    drawCandlestickChart('futures-chart-canvas', state.futuresPair);
-                    renderFuturesPositions();
-                } else if (state.currentTab === 'assets') {
-                    renderAssetsView();
                 }
-            }, 1500);
+            }, 6000);
         }
 
         // ==================== 14. INITIALIZATION ====================
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            initCandles();
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.lucide) lucide.createIcons();
             populatePairSelectors();
+            renderSpotHistory();
+
+            await fetchRealMarketTickers();
+            await Promise.all(state.markets.slice(0, 5).map(m => fetchRealKlines(m.symbol, '1h')));
+
             renderHomeView();
             renderMarketsTable();
-            renderSpotHistory();
-            renderFuturesPositions();
             updateGlobalBalances();
+
+            connectBinanceWebSocket();
             startLiveMarketEngine();
         });
 
         window.addEventListener('resize', () => {
-            if (state.currentTab === 'spot') drawCandlestickChart('spot-chart-canvas', state.spotPair);
-            if (state.currentTab === 'futures') drawCandlestickChart('futures-chart-canvas', state.futuresPair);
+            if (state.currentTab === 'spot') drawCandlestickChart('spot-chart-canvas', state.spotPair, state.spotTimeframe);
+            if (state.currentTab === 'futures') drawCandlestickChart('futures-chart-canvas', state.futuresPair, state.futuresTimeframe);
         });
     </script>
 </body>
