@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -605,7 +604,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <option value="BCEL / Bank Transfer">BCEL / Bank Transfer (LAK)</option>
               <option value="QR PromptPay / VietQR">QR PromptPay / VietQR (THB)</option>
               <option value="VietQR / VN Bank (VND)">VietQR / VN Bank (VND)</option>
-             
+              <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20) (USD)</option>
             </select>
           </label>
           <label>
@@ -3138,6 +3137,10 @@ function renderUserAll() {
 
 async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
   if (!requireGoogleLogin()) return;
+  if (type === "withdraw" && /usdt|crypto|trc20|bep20/i.test(String(method || ""))) {
+    showToast("ບໍ່ຮັບຖອນຄຣິບໂຕ — ຖອນໄດ້ແຕ່ຜ່ານທະນາຄານເທົ່ານັ້ນ (ໄລ່ຕາມເລດຖອນ)");
+    return;
+  }
   const cleanUid = ensureGoogleUser(getAuthenticatedUid());
   const numAmount = Number(amount);
   const { rate: numRate, currency } = syncLockedRateFromAdmin();
@@ -3796,34 +3799,33 @@ renderUserAll();
 
     if (!sel || !list.length) return;
 
-    const prev = sel.value;
-    const opts = list.map((m) => `<option value="${String(m.name).replace(/"/g, "&quot;")}">${m.name}</option>`).join("");
-    if (sel.innerHTML !== opts) sel.innerHTML = opts;
-    sel.value = list.some((m) => m.name === prev) ? prev : list[0].name;
-
-    const chosen = list.find((m) => m.name === sel.value) || list[0];
     const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
-    const qrUrl = toDirectQrUrl(chosen.qr);
+    const isItemCrypto = (m) => /usdt|crypto|trc20|bep20/i.test(String((m && m.name) || ""));
+    const filteredList = isWithdraw ? list.filter((m) => !isItemCrypto(m)) : list;
+    const activeList = filteredList.length ? filteredList : list;
 
-    const isCrypto = /usdt|crypto|trc20|bep20/i.test(String(chosen.name || ""));
-    const showAdminRecvBox = !isWithdraw || isCrypto;
+    const prev = sel.value;
+    const opts = activeList.map((m) => `<option value="${String(m.name).replace(/"/g, "&quot;")}">${m.name}</option>`).join("");
+    if (sel.innerHTML !== opts) sel.innerHTML = opts;
+    const canKeepPrev = activeList.some((m) => m.name === prev) && !(isWithdraw && isItemCrypto({ name: prev }));
+    sel.value = canKeepPrev ? prev : activeList[0].name;
+
+    const currentChosen = activeList.find((m) => m.name === sel.value) || activeList[0];
+    const isCrypto = isItemCrypto(currentChosen);
+    const currentQrUrl = toDirectQrUrl(currentChosen.qr);
 
     if (boxEl) {
-      boxEl.style.display = showAdminRecvBox ? "grid" : "none";
+      boxEl.style.display = isWithdraw ? "none" : "grid";
     }
-    if (showAdminRecvBox) {
-      if (nameEl) nameEl.textContent = isWithdraw
-        ? `${chosen.name} — ກະເປົາແອັດມິ້ນ (Admin Exchange Wallet)`
-        : chosen.name;
-      if (numEl) numEl.textContent = chosen.account || "-";
-      if (noteEl) noteEl.textContent = isWithdraw
-        ? `ໂອນຫຼຽນເຂົ້າກະເປົາແອັດມິ້ນໃນເອັກເຊນ (${chosen.holder || "ກວດສອບ Network ໃຫ້ຖືກຕ້ອງ"}) ແລ້ວປ້ອນ TXID / ກະເປົາຂອງທ່ານ`
-        : (chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ");
+    if (!isWithdraw) {
+      if (nameEl) nameEl.textContent = currentChosen.name;
+      if (numEl) numEl.textContent = currentChosen.account || "-";
+      if (noteEl) noteEl.textContent = currentChosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
     }
 
     if (qrWrap && qrImg) {
-      if (qrUrl && showAdminRecvBox) {
-        qrImg.src = qrUrl;
+      if (currentQrUrl && !isWithdraw) {
+        qrImg.src = currentQrUrl;
         qrWrap.style.display = "block";
         if (btn) btn.style.display = "inline-block";
       } else {
@@ -3835,16 +3837,14 @@ renderUserAll();
 
     if (accInput) {
       accInput.placeholder = isWithdraw
-        ? (isCrypto
-            ? "ປ້ອນ TXID ທີ່ໂອນເຂົ້າກະເປົາແອັດມິ້ນ / Wallet Address ຂອງທ່ານ..."
-            : "ປ້ອນເລກບັນຊີ / Wallet Address ຂອງທ່ານທີ່ຈະຮັບເງິນຖອນ...")
+        ? "ປ້ອນເລກບັນຊີທະນາຄານຂອງທ່ານທີ່ຈະຮັບເງິນຖອນ (ຖອນໄດ້ແຕ່ທະນາຄານເທົ່ານັ້ນ)..."
         : "ACC-123456 / TXID ຫຼັງໂອນເງິນ...";
     }
     if (slipInput) {
       slipInput.required = !isWithdraw && !isCrypto;
     }
 
-    const { rate, currency } = resolveRateAndCurrency(chosen.name, isWithdraw);
+    const { rate, currency } = resolveRateAndCurrency(currentChosen.name, isWithdraw);
     if (rateInput) rateInput.value = String(rate);
 
     const usdAmt = Math.max(0, Number(amountEl?.value || 0) || 0);
@@ -3852,9 +3852,9 @@ renderUserAll();
     const fmtRate = (currency === "LAK" || currency === "VND") ? Math.round(rate).toLocaleString() : rate.toLocaleString(undefined, { maximumFractionDigits: 4 });
     const fmtConv = (currency === "LAK" || currency === "VND") ? Math.round(conv).toLocaleString() : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    if (badgeEl) badgeEl.textContent = `${isWithdraw ? "ເລດຖອນ" : "ເລດຝາກ"}: 1 USD = ${fmtRate} ${currency}`;
-    if (formulaEl) formulaEl.textContent = `${isWithdraw ? "ອັດຕາຖອນ (Withdraw)" : "ອັດຕາຝາກ (Deposit)"}: 1 USD = ${fmtRate} ${currency}`;
-    if (calcEl) calcEl.textContent = `${isWithdraw ? "ຍອດທີ່ທ່ານຈະໄດ້ຮັບ" : "ຍອດທີ່ຕ້ອງໂອນ"}: ${fmtConv} ${currency}`;
+    if (badgeEl) badgeEl.textContent = `${isWithdraw ? "ເລດຖອນ (ທະນາຄານ)" : "ເລດຝາກ"}: 1 USD = ${fmtRate} ${currency}`;
+    if (formulaEl) formulaEl.textContent = `${isWithdraw ? "ຖອນຜ່ານທະນາຄານເທົ່ານັ້ນ • ເລດຖອນ" : "ອັດຕາຝາກ (Deposit)"}: 1 USD = ${fmtRate} ${currency}`;
+    if (calcEl) calcEl.textContent = `${isWithdraw ? "ຍອດຮັບເງິນທະນາຄານ" : "ຍອດທີ່ຕ້ອງໂອນ"}: ${fmtConv} ${currency}`;
   }
 
   async function pullFromGas() {
@@ -3872,6 +3872,7 @@ renderUserAll();
 
   document.addEventListener("change", (e) => {
     if (e.target && ["txMethod", "txType"].includes(e.target.id)) {
+      renderForm();
       setTimeout(renderForm, 0);
     }
   });
@@ -3924,4 +3925,3 @@ renderUserAll();
 </script>
 </body>
 </html>
-ก
