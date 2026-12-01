@@ -126,6 +126,28 @@
   .btn-pct:hover {
     background: rgba(56, 189, 248, 0.25);
   }
+  .order-type-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(9, 14, 24, 0.75);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .order-type-btn {
+    padding: 7px 10px;
+    font-size: 0.84rem;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+  }
+  .order-type-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.25));
+    color: #eef2ff;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
   .rate-box, .recv-box {
     background: rgba(9, 14, 24, 0.82);
     border: 1px solid rgba(56, 189, 248, 0.3);
@@ -188,6 +210,40 @@
   }
   .pnl-pos { color: #4ade80; font-weight: 700; }
   .pnl-neg { color: #f87171; font-weight: 700; }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    background: linear-gradient(180deg, rgba(13, 20, 36, 0.96), rgba(7, 11, 20, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .chart-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-swatch {
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
 
   .ob-grid {
     display: grid;
@@ -593,7 +649,16 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <span id="gmSelectedCoinChange" class="status-pill st-approved" style="margin-left:6px;">+2.45%</span>
             </div>
           </div>
-          <canvas id="globalPriceCanvas" width="760" height="260" style="width:100%;height:260px;background:#090e18;border:1px solid var(--border);border-radius:10px;"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span> Bullish</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span> Bearish</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> EMA(9)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span> EMA(21)</span>
+            <span class="hint" id="chartHoverReadout" style="margin-left:auto;">Hover chart for OHLC</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="globalPriceCanvas" width="820" height="310"></canvas>
+          </div>
         </div>
 
         <div class="stat" style="display:flex;flex-direction:column;gap:10px;">
@@ -608,11 +673,26 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             </select>
           </div>
 
+          <div id="gmOrderTypeWrap" style="display:grid;gap:6px;">
+            <span class="hint" data-i18n="orderTypeLabel">ປະເພດອໍເດີ (Order Type — Limit / Market):</span>
+            <div class="order-type-tabs" role="tablist">
+              <button type="button" id="orderTypeMarketBtn" class="order-type-btn active" onclick="setOrderExecutionType('market')">Market Order (ຕາມຕະຫຼາດ)</button>
+              <button type="button" id="orderTypeLimitBtn" class="order-type-btn" onclick="setOrderExecutionType('limit')">Limit Order (ກຳນົດລາຄາ)</button>
+            </div>
+          </div>
+
           <div id="gmModeParams" class="form-grid" style="gap:10px;">
             <div class="grid-2" style="gap:10px;">
               <label>
                 <span data-i18n="gmOrderSizeLabel">Order / Margin Size (USD)</span>
                 <input id="gmOrderSizeInput" type="number" min="1" step="0.01" value="100.00" />
+              </label>
+              <label id="gmLimitPriceWrap" style="display:none;">
+                <span data-i18n="limitPriceLabel">ລາຄາ Limit (USD)</span>
+                <div style="display:flex;gap:6px;">
+                  <input id="gmLimitPriceInput" type="number" min="0.0000001" step="any" placeholder="0.00" style="flex:1;" />
+                  <button type="button" class="btn-copy" onclick="fillLimitPriceWithMarket()">Last</button>
+                </div>
               </label>
               <label id="gmLeverageWrap">
                 <span data-i18n="gmLeverageLabel">Leverage (Futures)</span>
@@ -704,8 +784,8 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
           </div>
 
           <div class="actions" style="margin-top:4px;">
-            <button id="gmPrimaryActionBtn" class="btn-ok" style="flex:1;" type="button" data-i18n="executeOrderBtn">Execute Order</button>
-            <button id="gmSecondaryActionBtn" class="btn-bad" style="flex:1;" type="button" data-i18n="shortOrPutBtn">Short / PUT / Stop</button>
+            <button id="gmPrimaryActionBtn" class="btn-ok" style="flex:1;" type="button" data-i18n="executeOrderBtn">Buy / Long</button>
+            <button id="gmSecondaryActionBtn" class="btn-bad" style="flex:1;" type="button" data-i18n="shortOrPutBtn">Sell / Short</button>
           </div>
         </div>
       </div>
@@ -719,7 +799,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         <div class="ob-pressure-wrap">
           <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
             <span style="color:#4ade80;" id="obBuyRatioText">B 50.0%</span>
-            <span class="hint" data-i18n="obClickHint">ຄລິກແຖວລາຄາເພື່ອໃສ່ງົບ</span>
+            <span class="hint" data-i18n="obClickHint">ຄລິກແຖວລາຄາເພື່ອໃສ່ລາຄາ Limit / ງົບ</span>
             <span style="color:#f87171;" id="obSellRatioText">50.0% S</span>
           </div>
           <div class="ob-pressure-bar">
@@ -758,7 +838,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 
       <div style="margin-bottom:18px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-          <strong data-i18n="activePositionsTitle">Active Positions, Copy & Bots (Portfolio PnL)</strong>
+          <strong data-i18n="activePositionsTitle">Active Positions, Limit Orders, Copy & Bots (Portfolio PnL)</strong>
           <span class="hint" id="gmPositionsCount">0</span>
         </div>
 
@@ -783,11 +863,12 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <tr>
                 <th data-i18n="colTime">Time</th>
                 <th data-i18n="colMode">Mode</th>
+                <th data-i18n="colOrderType">Type</th>
                 <th data-i18n="colCoin">Coin</th>
                 <th data-i18n="colSide">Side</th>
                 <th data-i18n="colSize">Size</th>
                 <th data-i18n="colFee">Fee</th>
-                <th data-i18n="colEntry">Entry</th>
+                <th data-i18n="colEntry">Entry / Limit</th>
                 <th data-i18n="colMarkPrice">Mark Price</th>
                 <th data-i18n="colLivePnl">Live PnL (ROI %)</th>
                 <th data-i18n="colExtra">Details</th>
@@ -927,6 +1008,7 @@ const I18N = {
     myRequestsTitle: "ປະຫວັດຄຳຂໍຝາກ-ຖອນຂອງຂ້ອຍ",
     colTime: "ເວລາ",
     colType: "ປະເພດ",
+    colOrderType: "ປະເພດອໍເດີ",
     colWallet: "ກະເປົາ",
     colAmount: "ຈຳນວນ",
     colRate: "ເລດ",
@@ -940,6 +1022,7 @@ const I18N = {
     sentToast: "ສົ່ງຄຳຂໍສຳເລັດແລ້ວ! ລໍຖ້າ Admin ອະນຸມັດ.",
     copiedToast: "ກັອບປີ້ຂໍ້ມູນແລ້ວ: ",
     insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ (ລວມຄ່າທຳນຽມແລ້ວ).",
+    invalidLimitPriceToast: "ກະລຸນາປ້ອນລາຄາ Limit ໃຫ້ຖືກຕ້ອງ (> 0).",
     balanceUpdatedToast: "ຍອດເງິນຖືກອັບເດດເປັນຍອດປັດຈຸບັນແລ້ວ: ",
     googleSignInBtn: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google",
     googleSignOutBtn: "ອອກຈາກລະບົບ",
@@ -949,13 +1032,15 @@ const I18N = {
     googleLoginFail: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google ບໍ່ສຳເລັດ",
     firebaseNotConfigured: "ກະລຸນາຕັ້ງຄ່າ FIREBASE_CONFIG ກ່ອນ",
     globalSuiteTitle: "ກາຟແທ່ງທຽນ, ລາຄາຕະຫຼາດໂລກປະຈຸບັນ, 100 ອັນດັບຫຼຽນ & ເທຣດຫຼາຍຮູບແບບ",
-    globalChartTitle: "ກາຟແທ່ງທຽນສົດຕະຫຼາດໂລກ (Candlestick OHLC)",
+    globalChartTitle: "ກາຟແທ່ງທຽນສົດຕະຫຼາດໂລກ (Candlestick + EMA + Volume)",
     marketModeTitle: "ຮູບແບບການເທຣດ",
     modeSpot: "Spot (ເທຣດສະປັອດ)",
     modeFutures: "Futures (ຟິວເຈີ)",
     modeOptions: "Options (ອັອບຊັນ Call/Put)",
     modeCopy: "Copy Trading (ກັອບປີ້ເທຣດ)",
     modeBot: "Trading Bot (ບ໋ອດເທຣດ Grid/DCA)",
+    orderTypeLabel: "ປະເພດອໍເດີ (Limit / Market):",
+    limitPriceLabel: "ລາຄາ Limit (USD)",
     gmOrderSizeLabel: "ຈຳນວນເງິນຊື້ / Margin (USD)",
     budgetSplitLabel: "ແບ່ງງົບການຊື້ (DCA / Split Budget):",
     feeRateLabel: "ອັດຕາຄ່າທຳນຽມ (Fee Rate):",
@@ -963,7 +1048,7 @@ const I18N = {
     estCoinQtyLabel: "ຈຳນວນຫຼຽນທີ່ຈະໄດ້ຮັບ (Est. Qty):",
     totalDeductionLabel: "ຍອດຫັກລວມທັງໝົດ (Order + Fee):",
     orderBookTitle: "ກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask)",
-    obClickHint: "ຄລິກແຖວລາຄາເພື່ອໃສ່ງົບ",
+    obClickHint: "ຄລິກແຖວລາຄາເພື່ອໃສ່ລາຄາ Limit / ງົບ",
     obBuySideTitle: "ຝັ່ງຜູ້ຊື້ (Bids / Buy Orders)",
     obSellSideTitle: "ຝັ່ງຜູ້ຂາຍ (Asks / Sell Orders)",
     obColBidPrice: "ລາຄາຮັບຊື້ (Bid)",
@@ -982,22 +1067,24 @@ const I18N = {
     gmTraderLabel: "ເທຣດເດີຕົ້ນແບບ (Master Trader)",
     gmBotTypeLabel: "ກົນລະຍຸດ Bot",
     gmGridStepLabel: "ໄລຍະ Grid / ຮອບ (%)",
-    executeOrderBtn: "ສັ່ງຊື້ / ເລີ່ມໃຊ້ງານ",
-    shortOrPutBtn: "Short / PUT / ຢຸດ",
-    activePositionsTitle: "ພ໋ອດທີ່ຊື້, ອໍເດີ, Copy & Bot (ຜົນກຳໄລສົດ)",
+    executeOrderBtn: "ຊື້ / ເປີດ Long",
+    shortOrPutBtn: "ຂາຍ / ເປີດ Short",
+    activePositionsTitle: "ພ໋ອດທີ່ຊື້, ອໍເດີ Limit, Copy & Bot (ຜົນກຳໄລສົດ)",
     top100Title: "100 ອັນດັບຫຼຽນຄຣິບໂຕຂອງໂລກ (Top 100 Global Coins)",
     colMode: "ຮູບແບບ",
     colCoin: "ຫຼຽນ",
     colSide: "ຝັ່ງ",
     colSize: "ຂະໜາດ",
-    colEntry: "ລາຄາເຂົ້າ",
+    colEntry: "ລາຄາເຂົ້າ / Limit",
     colExtra: "ລາຍລະອຽດ",
     colPrice: "ລາຄາໂລກ (USD)",
     colChange24h: "ປ່ຽນແປງ 24ຊມ.",
     colMarketCap: "ມູນຄ່າຕະຫຼາດ",
-    closePosBtn: "ປິດ / ຂາຍ",
+    closePosBtn: "ປິດ / ຍົກເລີກ",
     selectCoinBtn: "ເລືອກກາຟ",
     gmOrderSuccess: "ສົ່ງຄຳສັ່ງສຳເລັດແລ້ວ!",
+    gmLimitQueued: "ຕັ້ງອໍເດີ Limit ລໍຖ້າລາຄາຕະຫຼາດຮອດແລ້ວ!",
+    gmLimitTriggered: "ອໍເດີ Limit ຈັບຄູ່ລາຄາສຳເລັດແລ້ວ: ",
     gmPositionClosed: "ປິດອໍເດີແລະໂອນເງິນ + ກຳໄລ/ຂາດທຶນເຂົ້າກະເປົາແລ້ວ",
     liveFeedOk: "● ລາຄາຕະຫຼາດໂລກປະຈຸບັນ (Live)",
     liveFeedFallback: "● ໂໝດສຳຮອງຕະຫຼາດໂລກ"
@@ -1028,6 +1115,7 @@ const I18N = {
     myRequestsTitle: "รายการฝาก-ถอนของฉัน",
     colTime: "เวลา",
     colType: "ประเภท",
+    colOrderType: "ประเภทคำสั่ง",
     colWallet: "กระเป๋า",
     colAmount: "จำนวน",
     colRate: "เรท",
@@ -1041,6 +1129,7 @@ const I18N = {
     sentToast: "ส่งคำขอเรียบร้อยแล้ว รอแอดมินอนุมัติ",
     copiedToast: "คัดลอกข้อมูลแล้ว: ",
     insufficientToast: "ยอดเงินไม่เพียงพอ (รวมค่าธรรมเนียมแล้ว)",
+    invalidLimitPriceToast: "กรุณากรอกราคา Limit ให้ถูกต้อง (> 0)",
     balanceUpdatedToast: "อัปเดตยอดเงินปัจจุบันแล้ว: ",
     googleSignInBtn: "เข้าสู่ระบบด้วย Google",
     googleSignOutBtn: "ออกจากระบบ",
@@ -1050,13 +1139,15 @@ const I18N = {
     googleLoginFail: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ",
     firebaseNotConfigured: "กรุณาตั้งค่า FIREBASE_CONFIG ก่อน",
     globalSuiteTitle: "กราฟแท่งเทียน, ราคาตลาดโลกปัจจุบัน, 100 อันดับเหรียญ & เทรดหลายรูปแบบ",
-    globalChartTitle: "กราฟแท่งเทียนสดตลาดโลก (Candlestick OHLC)",
+    globalChartTitle: "กราฟแท่งเทียนสดตลาดโลก (Candlestick + EMA + Volume)",
     marketModeTitle: "โหมดการเทรด",
     modeSpot: "Spot (สปอต)",
     modeFutures: "Futures (ฟิวเจอร์ส)",
     modeOptions: "Options (ออปชัน Call/Put)",
     modeCopy: "Copy Trading (ก๊อปปี้เทรด)",
     modeBot: "Trading Bot (บอทเทรด Grid/DCA)",
+    orderTypeLabel: "ประเภทคำสั่ง (Limit / Market):",
+    limitPriceLabel: "ราคา Limit (USD)",
     gmOrderSizeLabel: "จำนวนเงินซื้อ / Margin (USD)",
     budgetSplitLabel: "แบ่งงบการซื้อ (DCA / Split Budget):",
     feeRateLabel: "อัตราค่าธรรมเนียม (Fee Rate):",
@@ -1064,7 +1155,7 @@ const I18N = {
     estCoinQtyLabel: "จำนวนเหรียญที่จะได้รับ (Est. Qty):",
     totalDeductionLabel: "ยอดหักรวมทั้งหมด (Order + Fee):",
     orderBookTitle: "กระดานฝั่งผู้ซื้อ - ผู้ขายตามราคา (Live Order Book: Bid / Ask)",
-    obClickHint: "คลิกแถวราคาเพื่อใส่จำนวนเงิน",
+    obClickHint: "คลิกแถวราคาเพื่อใส่ราคา Limit / งบ",
     obBuySideTitle: "ฝั่งผู้ซื้อ (Bids / Buy Orders)",
     obSellSideTitle: "ฝั่งผู้ขาย (Asks / Sell Orders)",
     obColBidPrice: "ราคารับซื้อ (Bid)",
@@ -1083,22 +1174,24 @@ const I18N = {
     gmTraderLabel: "เทรดเดอร์ต้นแบบ (Master Trader)",
     gmBotTypeLabel: "กลยุทธ์ Bot",
     gmGridStepLabel: "ระยะ Grid / รอบ (%)",
-    executeOrderBtn: "ส่งคำสั่ง / เริ่มใช้งาน",
-    shortOrPutBtn: "Short / PUT / หยุด",
-    activePositionsTitle: "พอร์ตที่ซื้อ, สถานะ Copy และ Bot (กำไร/ขาดทุนสด)",
+    executeOrderBtn: "ซื้อ / เปิด Long",
+    shortOrPutBtn: "ขาย / เปิด Short",
+    activePositionsTitle: "พอร์ตที่ถือ, คำสั่ง Limit, Copy และ Bot (กำไร/ขาดทุนสด)",
     top100Title: "100 อันดับเหรียญคริปโตของโลก (Top 100 Global Coins)",
     colMode: "โหมด",
     colCoin: "เหรียญ",
     colSide: "ฝั่ง",
     colSize: "ขนาด",
-    colEntry: "ราคาเข้า",
+    colEntry: "ราคาเข้า / Limit",
     colExtra: "รายละเอียด",
     colPrice: "ราคาโลก (USD)",
     colChange24h: "24 ชม.",
     colMarketCap: "มูลค่าตลาด",
-    closePosBtn: "ปิด / ขาย",
+    closePosBtn: "ปิด / ยกเลิก",
     selectCoinBtn: "ดูกราฟ",
     gmOrderSuccess: "ส่งคำสั่งระบบสากลเรียบร้อยแล้ว",
+    gmLimitQueued: "ตั้งคำสั่ง Limit รอราคาตลาดถึงเป้าหมายแล้ว",
+    gmLimitTriggered: "คำสั่ง Limit จับคู่ราคาสำเร็จแล้ว: ",
     gmPositionClosed: "ปิดรายการและคำนวณกำไร/ขาดทุนเข้ากระเป๋าแล้ว",
     liveFeedOk: "● ราคาตลาดโลกปัจจุบัน (Live)",
     liveFeedFallback: "● โหมดสำรองตลาดโลก"
@@ -1129,6 +1222,7 @@ const I18N = {
     myRequestsTitle: "My Deposit / Withdraw Requests",
     colTime: "Time",
     colType: "Type",
+    colOrderType: "Order Type",
     colWallet: "Wallet",
     colAmount: "Amount",
     colRate: "Rate",
@@ -1142,6 +1236,7 @@ const I18N = {
     sentToast: "Request submitted! Waiting for Admin approval.",
     copiedToast: "Copied to clipboard: ",
     insufficientToast: "Insufficient balance (including trading fee).",
+    invalidLimitPriceToast: "Please enter a valid Limit price (> 0).",
     balanceUpdatedToast: "Balance updated to current balance: ",
     googleSignInBtn: "Sign in with Google",
     googleSignOutBtn: "Sign out",
@@ -1151,13 +1246,15 @@ const I18N = {
     googleLoginFail: "Google Sign-In failed",
     firebaseNotConfigured: "Please configure FIREBASE_CONFIG first",
     globalSuiteTitle: "Candlestick Chart, Current Global Prices, Top 100 & Multi-Mode Trading",
-    globalChartTitle: "Global Live Candlestick Chart (OHLC)",
+    globalChartTitle: "Global Live Candlestick Chart (OHLC + EMA + Volume)",
     marketModeTitle: "Trading Mode",
     modeSpot: "Spot",
     modeFutures: "Futures",
     modeOptions: "Options (Call/Put)",
     modeCopy: "Copy Trading",
     modeBot: "Trading Bot (Grid/DCA)",
+    orderTypeLabel: "Order Type (Limit / Market):",
+    limitPriceLabel: "Limit Price (USD)",
     gmOrderSizeLabel: "Order / Margin Size (USD)",
     budgetSplitLabel: "Split Budget Allocation (DCA):",
     feeRateLabel: "Trading Fee Rate:",
@@ -1165,7 +1262,7 @@ const I18N = {
     estCoinQtyLabel: "Estimated Coin Received:",
     totalDeductionLabel: "Total Deduction (Order + Fee):",
     orderBookTitle: "Buyers & Sellers by Price Level (Live Order Book: Bid / Ask)",
-    obClickHint: "Click any price row to fill order size",
+    obClickHint: "Click any price row to set Limit price / budget",
     obBuySideTitle: "Buyers Side (Bids / Buy Orders)",
     obSellSideTitle: "Sellers Side (Asks / Sell Orders)",
     obColBidPrice: "Bid Price",
@@ -1184,22 +1281,24 @@ const I18N = {
     gmTraderLabel: "Master Trader",
     gmBotTypeLabel: "Bot Strategy",
     gmGridStepLabel: "Grid / Step (%)",
-    executeOrderBtn: "Execute Order",
-    shortOrPutBtn: "Short / PUT / Stop",
-    activePositionsTitle: "Portfolio Holdings, Copy & Bots (Live PnL)",
+    executeOrderBtn: "Buy / Long",
+    shortOrPutBtn: "Sell / Short",
+    activePositionsTitle: "Portfolio Holdings, Limit Orders, Copy & Bots (Live PnL)",
     top100Title: "Top 100 Global Coins",
     colMode: "Mode",
     colCoin: "Coin",
     colSide: "Side",
     colSize: "Size",
-    colEntry: "Entry",
+    colEntry: "Entry / Limit",
     colExtra: "Details",
     colPrice: "Global Price (USD)",
     colChange24h: "24h %",
     colMarketCap: "Market Cap",
-    closePosBtn: "Close / Sell",
+    closePosBtn: "Close / Cancel",
     selectCoinBtn: "Chart",
     gmOrderSuccess: "Global trading order executed!",
+    gmLimitQueued: "Limit order placed and waiting for target price!",
+    gmLimitTriggered: "Limit order filled: ",
     gmPositionClosed: "Position closed and realized PnL settled to wallet",
     liveFeedOk: "● Live Global Market Prices",
     liveFeedFallback: "● Global Market Fallback Feed"
@@ -1226,6 +1325,8 @@ let sheetsPollTimer = null;
 let isApplyingRemoteSync = false;
 let isSubmittingOrder = false;
 let isLiveGlobalFeed = false;
+let orderExecutionType = "market";
+let hoverCandleIndex = -1;
 let lastKnownBalances = { uid: "", real: null, demo: null };
 const recentlyClosedIds = new Map();
 
@@ -1282,7 +1383,7 @@ const EXTRA_SYMBOLS = [
   ["PIXEL","Pixels","pixels",0.21],["AEVO","Aevo","aevo",0.48],["BOME","BOOK OF MEME","book-of-meme",0.0092],["MEME","Memecoin","memecoin-2",0.016]
 ];
 
-function buildCandlesAroundPrice(basePrice, count = 32, seed = 1) {
+function buildCandlesAroundPrice(basePrice, count = 36, seed = 1) {
   const out = [];
   let prevClose = Number(basePrice) || 1;
   for (let i = 0; i < count; i++) {
@@ -1292,7 +1393,8 @@ function buildCandlesAroundPrice(basePrice, count = 32, seed = 1) {
     const wickPad = Math.abs(close - open) * 0.65 + open * (0.002 + Math.random() * 0.006);
     const high = Math.max(open, close) + wickPad;
     const low = Math.max(0.0000001, Math.min(open, close) - wickPad);
-    out.push({ open, high, low, close });
+    const volFactor = 0.45 + Math.random() * 1.35 + Math.abs(wave) * 45;
+    out.push({ open, high, low, close, volume: Number(volFactor.toFixed(2)) });
     prevClose = close;
   }
   const last = out[out.length - 1];
@@ -1304,6 +1406,19 @@ function buildCandlesAroundPrice(basePrice, count = 32, seed = 1) {
   return out;
 }
 
+function calcEMA(candles, period) {
+  if (!Array.isArray(candles) || !candles.length) return [];
+  const k = 2 / (period + 1);
+  const ema = [];
+  let prev = Number(candles[0].close) || 0;
+  for (let i = 0; i < candles.length; i++) {
+    const c = Number(candles[i].close) || prev;
+    prev = i === 0 ? c : c * k + prev * (1 - k);
+    ema.push(prev);
+  }
+  return ema;
+}
+
 const TOP_100_COINS = SEED_TOP_100.map(([sym, name, cgId, price, chg, mcap], idx) => ({
   rank: idx + 1,
   sym,
@@ -1312,7 +1427,7 @@ const TOP_100_COINS = SEED_TOP_100.map(([sym, name, cgId, price, chg, mcap], idx
   price,
   change24h: chg,
   marketCap: mcap,
-  candles: buildCandlesAroundPrice(price, 32, idx + 1)
+  candles: buildCandlesAroundPrice(price, 36, idx + 1)
 })).concat(EXTRA_SYMBOLS.map(([sym, name, cgId, price], idx) => {
   const rank = idx + 21;
   const chg = Number((((idx % 9) - 4) * 1.15).toFixed(2));
@@ -1325,7 +1440,7 @@ const TOP_100_COINS = SEED_TOP_100.map(([sym, name, cgId, price, chg, mcap], idx
     price,
     change24h: chg,
     marketCap: mcap,
-    candles: buildCandlesAroundPrice(price, 32, rank)
+    candles: buildCandlesAroundPrice(price, 36, rank)
   };
 }));
 
@@ -1350,6 +1465,33 @@ function setOrderButtonsDisabled(disabled) {
   const sBtn = document.getElementById("gmSecondaryActionBtn");
   if (pBtn) pBtn.disabled = Boolean(disabled);
   if (sBtn) sBtn.disabled = Boolean(disabled);
+}
+
+function setOrderExecutionType(nextType) {
+  orderExecutionType = nextType === "limit" ? "limit" : "market";
+  const mBtn = document.getElementById("orderTypeMarketBtn");
+  const lBtn = document.getElementById("orderTypeLimitBtn");
+  const limitWrap = document.getElementById("gmLimitPriceWrap");
+  const limitInput = document.getElementById("gmLimitPriceInput");
+
+  if (mBtn) mBtn.classList.toggle("active", orderExecutionType === "market");
+  if (lBtn) lBtn.classList.toggle("active", orderExecutionType === "limit");
+  if (limitWrap) limitWrap.style.display = orderExecutionType === "limit" ? "grid" : "none";
+
+  if (orderExecutionType === "limit" && limitInput && (!limitInput.value || Number(limitInput.value) <= 0)) {
+    const coin = getSelectedCoinObj();
+    limitInput.value = coin && coin.price > 0 ? Number(coin.price.toFixed(coin.price < 1 ? 6 : 2)) : "";
+  }
+  updateFeeAndBudgetPreview();
+}
+
+function fillLimitPriceWithMarket() {
+  const coin = getSelectedCoinObj();
+  const limitInput = document.getElementById("gmLimitPriceInput");
+  if (limitInput && coin && coin.price > 0) {
+    limitInput.value = Number(coin.price.toFixed(coin.price < 1 ? 6 : 2));
+    updateFeeAndBudgetPreview();
+  }
 }
 
 function copyReceivingField(elId) {
@@ -1784,6 +1926,9 @@ async function syncFromGoogleSheets(onUpdate) {
         })
         .map((p) => ({
           ...p,
+          orderType: p.orderType === "limit" ? "limit" : "market",
+          limitPrice: Number(p.limitPrice || 0),
+          status: p.status === "pending_limit" ? "pending_limit" : "open",
           size: Number(p.size || 0),
           fee: Number(p.fee || 0),
           entryPrice: Number(p.entryPrice || 0),
@@ -1791,7 +1936,6 @@ async function syncFromGoogleSheets(onUpdate) {
         }));
 
       const remoteIds = new Set(remotePos.map((p) => p.id));
-      // ຮັກສາອໍເດີທີ່ຫາກໍເປີດໃນເຄື່ອງພາຍໃນ 30 ວິນາທີ ບໍ່ໃຫ້ຖືກ Poll ຂຽນທັບ/ປິດເອງ
       const pendingSyncPos = (sharedState.globalPositions || []).filter(
         (p) => p && p.id && !remoteIds.has(p.id) && !recentlyClosedIds.has(p.id) && (nowTs - Number(p.createdAt || 0) < 30000)
       );
@@ -2058,78 +2202,190 @@ function renderCandlestickChart() {
   chgEl.className = "status-pill " + (pos ? "st-approved" : "st-rejected");
 
   const canvas = document.getElementById("globalPriceCanvas");
+  const wrap = canvas.parentElement;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = Math.max(320, wrap ? wrap.clientWidth : canvas.clientWidth || 820);
+  const cssH = Math.max(220, wrap ? wrap.clientHeight : canvas.clientHeight || 310);
+
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+
   const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
 
   const candles = coin.candles || [];
-  if (!candles.length) return;
+  if (!candles.length) {
+    ctx.restore();
+    return;
+  }
 
-  let minLow = Infinity, maxHigh = -Infinity;
+  let minLow = Infinity, maxHigh = -Infinity, maxVol = 0.01;
   candles.forEach((c) => {
     if (c.low < minLow) minLow = c.low;
     if (c.high > maxHigh) maxHigh = c.high;
+    if ((c.volume || 0) > maxVol) maxVol = c.volume || 0;
   });
-  const span = Math.max(1e-9, maxHigh - minLow);
-  const padX = 18, padTop = 18, padBottom = 22;
-  const chartH = h - padTop - padBottom;
-  const toY = (price) => padTop + ((maxHigh - price) / span) * chartH;
 
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-  ctx.lineWidth = 1;
+  const padRange = Math.max(1e-9, (maxHigh - minLow) * 0.08);
+  minLow = Math.max(0.0000001, minLow - padRange);
+  maxHigh = maxHigh + padRange;
+  const span = Math.max(1e-9, maxHigh - minLow);
+
+  const padLeft = 14;
+  const rightAxisW = 84;
+  const padTop = 16;
+  const volAreaH = 46;
+  const padBottom = 18;
+  const plotW = Math.max(80, cssW - padLeft - rightAxisW);
+  const priceH = Math.max(90, cssH - padTop - volAreaH - padBottom);
+  const volTop = padTop + priceH + 8;
+
+  const toY = (price) => padTop + ((maxHigh - price) / span) * priceH;
+
+  // Grid lines & right price axis labels
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
   for (let g = 0; g <= 4; g++) {
-    const gy = padTop + (chartH * g) / 4;
+    const gy = padTop + (priceH * g) / 4;
+    const lvlPrice = maxHigh - (span * g) / 4;
+
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(padX, gy);
-    ctx.lineTo(w - padX, gy);
+    ctx.moveTo(padLeft, gy);
+    ctx.lineTo(padLeft + plotW, gy);
     ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(formatCoinPrice(lvlPrice), padLeft + plotW + 8, gy);
   }
 
-  const slotW = (w - padX * 2) / candles.length;
-  const bodyW = Math.max(3, Math.min(14, slotW * 0.62));
+  const slotW = plotW / candles.length;
+  const bodyW = Math.max(4, Math.min(16, slotW * 0.64));
 
+  // Volume histogram
   candles.forEach((c, idx) => {
-    const cx = padX + slotW * idx + slotW / 2;
+    const cx = padLeft + slotW * idx + slotW / 2;
+    const bullish = c.close >= c.open;
+    const vRatio = Math.min(1, (c.volume || 0.5) / maxVol);
+    const barH = Math.max(2, vRatio * (volAreaH - 6));
+    ctx.fillStyle = bullish ? "rgba(34, 197, 94, 0.24)" : "rgba(239, 68, 68, 0.24)";
+    ctx.fillRect(cx - bodyW / 2, volTop + (volAreaH - 6) - barH, bodyW, barH);
+  });
+
+  // Candlesticks
+  candles.forEach((c, idx) => {
+    const cx = padLeft + slotW * idx + slotW / 2;
     const yOpen = toY(c.open);
     const yClose = toY(c.close);
     const yHigh = toY(c.high);
     const yLow = toY(c.low);
     const bullish = c.close >= c.open;
-    const color = bullish ? "#22c55e" : "#ef4444";
+    const strokeCol = bullish ? "#22c55e" : "#ef4444";
+    const fillCol = bullish ? "rgba(34, 197, 94, 0.9)" : "rgba(239, 68, 68, 0.9)";
 
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.moveTo(cx, yHigh);
     ctx.lineTo(cx, yLow);
     ctx.stroke();
 
     const topY = Math.min(yOpen, yClose);
-    const boxH = Math.max(2, Math.abs(yClose - yOpen));
-    ctx.fillStyle = color;
+    const boxH = Math.max(2.5, Math.abs(yClose - yOpen));
+    ctx.fillStyle = fillCol;
     ctx.fillRect(cx - bodyW / 2, topY, bodyW, boxH);
   });
 
+  // EMA(9) & EMA(21) lines
+  const ema9 = calcEMA(candles, 9);
+  const ema21 = calcEMA(candles, 21);
+
+  const drawEmaLine = (arr, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    arr.forEach((val, i) => {
+      const x = padLeft + slotW * i + slotW / 2;
+      const y = toY(val);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  };
+
+  drawEmaLine(ema9, "#38bdf8");
+  drawEmaLine(ema21, "#f59e0b");
+
+  // Last price dashed line + badge
   const lastY = toY(coin.price);
-  ctx.strokeStyle = "#38bdf8";
+  const lastBull = candles[candles.length - 1] ? candles[candles.length - 1].close >= candles[candles.length - 1].open : true;
+  const tagBg = lastBull ? "#16a34a" : "#dc2626";
+
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
   ctx.setLineDash([4, 4]);
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(padX, lastY);
-  ctx.lineTo(w - padX, lastY);
+  ctx.moveTo(padLeft, lastY);
+  ctx.lineTo(padLeft + plotW, lastY);
   ctx.stroke();
   ctx.setLineDash([]);
+
+  ctx.fillStyle = tagBg;
+  ctx.fillRect(padLeft + plotW + 4, lastY - 10, rightAxisW - 6, 20);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 11px system-ui, sans-serif";
+  ctx.fillText(formatCoinPrice(coin.price), padLeft + plotW + 8, lastY);
+
+  // Hover crosshair & readout
+  const readoutEl = document.getElementById("chartHoverReadout");
+  if (hoverCandleIndex >= 0 && hoverCandleIndex < candles.length) {
+    const hc = candles[hoverCandleIndex];
+    const hx = padLeft + slotW * hoverCandleIndex + slotW / 2;
+    const hy = toY(hc.close);
+
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(hx, padTop);
+    ctx.lineTo(hx, volTop + volAreaH);
+    ctx.moveTo(padLeft, hy);
+    ctx.lineTo(padLeft + plotW, hy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (readoutEl) {
+      readoutEl.textContent = `O: ${formatCoinPrice(hc.open)} | H: ${formatCoinPrice(hc.high)} | L: ${formatCoinPrice(hc.low)} | C: ${formatCoinPrice(hc.close)}`;
+    }
+  } else if (readoutEl) {
+    readoutEl.textContent = `O: ${formatCoinPrice(candles[candles.length - 1].open)} | H: ${formatCoinPrice(candles[candles.length - 1].high)} | L: ${formatCoinPrice(candles[candles.length - 1].low)} | C: ${formatCoinPrice(candles[candles.length - 1].close)}`;
+  }
+
+  ctx.restore();
 }
 
-function selectOrderBookLevel(usdTotal) {
+function selectOrderBookLevel(usdTotal, priceLevel = null) {
   const avail = getCurrentAvailableBudget();
   const feeRate = getActiveFeeRate();
   const cap = avail > 0 ? Math.min(usdTotal, avail / (1 + feeRate)) : usdTotal;
   const input = document.getElementById("gmOrderSizeInput");
   if (input && cap > 0) {
     input.value = Math.max(1, Math.floor(cap * 100) / 100).toFixed(2);
-    updateFeeAndBudgetPreview();
   }
+  if (priceLevel && Number(priceLevel) > 0) {
+    setOrderExecutionType("limit");
+    const limitInput = document.getElementById("gmLimitPriceInput");
+    if (limitInput) {
+      limitInput.value = Number(priceLevel.toFixed(priceLevel < 1 ? 6 : 2));
+    }
+  }
+  updateFeeAndBudgetPreview();
 }
 
 function renderOrderBook() {
@@ -2197,7 +2453,7 @@ function renderOrderBook() {
     bidsEl.innerHTML = bids.map((b) => {
       const pct = Math.min(100, Math.round((b.total / maxBidTotal) * 100));
       return `
-        <div class="ob-row" onclick="selectOrderBookLevel(${b.total})">
+        <div class="ob-row" onclick="selectOrderBookLevel(${b.total}, ${b.price})">
           <div class="ob-depth-bar ob-bid-bar" style="width:${pct}%;"></div>
           <span class="ob-cell" style="color:#4ade80;font-weight:700;">${formatCoinPrice(b.price)}</span>
           <span class="ob-cell" style="text-align:right;">${formatQty(b.qty)}</span>
@@ -2212,7 +2468,7 @@ function renderOrderBook() {
     asksEl.innerHTML = asks.map((a) => {
       const pct = Math.min(100, Math.round((a.total / maxAskTotal) * 100));
       return `
-        <div class="ob-row" onclick="selectOrderBookLevel(${a.total})">
+        <div class="ob-row" onclick="selectOrderBookLevel(${a.total}, ${a.price})">
           <div class="ob-depth-bar ob-ask-bar" style="width:${pct}%;"></div>
           <span class="ob-cell" style="color:#f87171;font-weight:700;">${formatCoinPrice(a.price)}</span>
           <span class="ob-cell" style="text-align:right;">${formatQty(a.qty)}</span>
@@ -2255,7 +2511,9 @@ function updateFeeAndBudgetPreview() {
   const totalCost = Number((size + feeUsd).toFixed(4));
   const avail = getCurrentAvailableBudget();
   const coin = getSelectedCoinObj();
-  const estCoins = coin && coin.price > 0 ? (size / coin.price) : 0;
+  const limitVal = Number(document.getElementById("gmLimitPriceInput")?.value || 0);
+  const refPrice = (orderExecutionType === "limit" && limitVal > 0) ? limitVal : (coin ? coin.price : 1);
+  const estCoins = refPrice > 0 ? (size / refPrice) : 0;
 
   const availEl = document.getElementById("gmAvailBudgetHint");
   const rateEl = document.getElementById("gmFeeRateDisplay");
@@ -2265,7 +2523,7 @@ function updateFeeAndBudgetPreview() {
   const totalEl = document.getElementById("gmTotalCostDisplay");
 
   if (availEl) availEl.textContent = `Available: $${avail.toFixed(2)}`;
-  if (rateEl) rateEl.textContent = `${(feeRate * 100).toFixed(2)}%`;
+  if (rateEl) rateEl.textContent = `${(feeRate * 100).toFixed(2)}% (${orderExecutionType.toUpperCase()})`;
   if (feeEl) feeEl.textContent = `$${feeUsd.toFixed(4)}`;
   if (qtyRow) qtyRow.style.display = mode === "spot" ? "flex" : "none";
   if (qtyEl && coin) qtyEl.textContent = `${estCoins.toFixed(6)} ${coin.sym}`;
@@ -2277,6 +2535,16 @@ function updateFeeAndBudgetPreview() {
 
 function syncGlobalModeControls() {
   const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
+  const orderTypeWrap = document.getElementById("gmOrderTypeWrap");
+  const supportsLimitMarket = mode === "spot" || mode === "futures";
+
+  if (orderTypeWrap) {
+    orderTypeWrap.style.display = supportsLimitMarket ? "grid" : "none";
+  }
+  if (!supportsLimitMarket && orderExecutionType === "limit") {
+    setOrderExecutionType("market");
+  }
+
   document.getElementById("gmLeverageWrap").style.display = mode === "futures" ? "grid" : "none";
   document.getElementById("gmOptionsWrap").style.display = mode === "options" ? "grid" : "none";
   document.getElementById("gmCopyWrap").style.display = mode === "copy" ? "grid" : "none";
@@ -2287,6 +2555,9 @@ function syncGlobalModeControls() {
 function computePositionPnL(pos) {
   const coin = getCoinObjBySym(pos.coin);
   const currentPrice = Number(coin ? coin.price : pos.entryPrice) || Number(pos.entryPrice) || 1;
+  if (pos.status === "pending_limit") {
+    return { currentPrice, pnlUsd: 0, roiPct: 0 };
+  }
   const entryPrice = Number(pos.entryPrice) || currentPrice;
   const size = Number(pos.size) || 0;
   const priceDiffRatio = (currentPrice - entryPrice) / entryPrice;
@@ -2314,6 +2585,41 @@ function computePositionPnL(pos) {
   };
 }
 
+function canTriggerLimitOrder(pos, currentPrice) {
+  const target = Number(pos.limitPrice || pos.entryPrice || 0);
+  if (!target || target <= 0 || !currentPrice || currentPrice <= 0) return false;
+  if (pos.side === "BUY" || pos.side === "LONG") {
+    return currentPrice <= target;
+  }
+  if (pos.side === "SELL" || pos.side === "SHORT") {
+    return currentPrice >= target;
+  }
+  return false;
+}
+
+function checkAndFillPendingLimitOrders() {
+  let filledAny = false;
+  (sharedState.globalPositions || []).forEach((pos) => {
+    if (!pos || pos.status !== "pending_limit") return;
+    const coin = getCoinObjBySym(pos.coin);
+    const markPrice = Number(coin ? coin.price : 0);
+    if (canTriggerLimitOrder(pos, markPrice)) {
+      pos.status = "open";
+      pos.entryPrice = Number(pos.limitPrice || markPrice);
+      const qty = (Number(pos.size || 0) / pos.entryPrice).toFixed(6);
+      pos.extra = pos.mode === "spot"
+        ? `LIMIT FILLED @ ${formatCoinPrice(pos.entryPrice)} (${qty} ${pos.coin})`
+        : `${pos.extra || ""} • LIMIT FILLED @ ${formatCoinPrice(pos.entryPrice)}`.trim();
+      filledAny = true;
+      showToast(`${t("gmLimitTriggered")}${pos.coin} ${pos.side} @ ${formatCoinPrice(pos.entryPrice)}`);
+      syncPositionToSheets(pos);
+    }
+  });
+  if (filledAny) {
+    saveSharedState();
+  }
+}
+
 async function executeGlobalModeOrder(directionOverride) {
   if (isSubmittingOrder) return;
   if (!requireGoogleLogin()) return;
@@ -2328,6 +2634,19 @@ async function executeGlobalModeOrder(directionOverride) {
     const size = Number(document.getElementById("gmOrderSizeInput").value);
     if (!size || size <= 0) return;
 
+    const supportsLimitMarket = mode === "spot" || mode === "futures";
+    const activeOrderType = supportsLimitMarket ? orderExecutionType : "market";
+    const coin = getSelectedCoinObj();
+    let limitPrice = 0;
+
+    if (activeOrderType === "limit") {
+      limitPrice = Number(document.getElementById("gmLimitPriceInput")?.value || 0);
+      if (!limitPrice || limitPrice <= 0) {
+        showToast(t("invalidLimitPriceToast"));
+        return;
+      }
+    }
+
     const feeRate = getActiveFeeRate();
     const feeUsd = Number((size * feeRate).toFixed(4));
     const totalDeduction = Number((size + feeUsd).toFixed(4));
@@ -2338,7 +2657,6 @@ async function executeGlobalModeOrder(directionOverride) {
       return;
     }
 
-    const coin = getSelectedCoinObj();
     let side = directionOverride || "BUY";
     let extra = "";
 
@@ -2362,8 +2680,26 @@ async function executeGlobalModeOrder(directionOverride) {
       extra = `${bType} (${step}%)`;
     } else {
       side = directionOverride === "SELL" ? "SELL" : "BUY";
-      const coinQty = (size / coin.price).toFixed(6);
+      const refP = activeOrderType === "limit" ? limitPrice : coin.price;
+      const coinQty = (size / refP).toFixed(6);
       extra = `${walletKey.toUpperCase()} Spot (${coinQty} ${coin.sym})`;
+    }
+
+    let status = "open";
+    let entryPrice = coin.price;
+
+    if (activeOrderType === "limit") {
+      const immediateFill = (side === "BUY" || side === "LONG")
+        ? coin.price <= limitPrice
+        : coin.price >= limitPrice;
+      if (immediateFill) {
+        status = "open";
+        entryPrice = limitPrice;
+      } else {
+        status = "pending_limit";
+        entryPrice = limitPrice;
+        extra = `Limit Target ${formatCoinPrice(limitPrice)} • ${extra}`;
+      }
     }
 
     const posItem = {
@@ -2371,11 +2707,14 @@ async function executeGlobalModeOrder(directionOverride) {
       uid,
       walletMode: walletKey,
       mode,
+      orderType: activeOrderType,
+      limitPrice: activeOrderType === "limit" ? limitPrice : 0,
+      status,
       coin: coin.sym,
       side,
       size,
       fee: feeUsd,
-      entryPrice: coin.price,
+      entryPrice,
       extra,
       createdAt: Date.now()
     };
@@ -2388,7 +2727,7 @@ async function executeGlobalModeOrder(directionOverride) {
 
     await syncUserWalletToSheets(uid, sharedState.users[uid]);
     await syncPositionToSheets(posItem);
-    showToast(`${t("gmOrderSuccess")} (Fee: $${feeUsd.toFixed(4)})`);
+    showToast(status === "pending_limit" ? t("gmLimitQueued") : `${t("gmOrderSuccess")} (Fee: $${feeUsd.toFixed(4)})`);
   } finally {
     isSubmittingOrder = false;
     setOrderButtonsDisabled(false);
@@ -2410,10 +2749,20 @@ async function closeGlobalPosition(posId) {
 
   try {
     recentlyClosedIds.set(posId, Date.now());
-    const { pnlUsd } = computePositionPnL(pos);
     const wKey = pos.walletMode === "demo" ? "demo" : "real";
     const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
-    const payout = Math.max(0, Number(pos.size || 0) + pnlUsd);
+
+    let payout = Number(pos.size || 0);
+    let pnlUsd = 0;
+
+    if (pos.status === "pending_limit") {
+      // ຖ້າຍົກເລີກອໍເດີ Limit ທີ່ຍັງບໍ່ຖືກຈັບຄູ່ ໃຫ້ຄືນເງິນຕົ້ນທຶນ + ຄ່າທຳນຽມ
+      payout = Number(pos.size || 0) + Number(pos.fee || 0);
+    } else {
+      const calc = computePositionPnL(pos);
+      pnlUsd = calc.pnlUsd;
+      payout = Math.max(0, Number(pos.size || 0) + pnlUsd);
+    }
 
     sharedState.users[uid][wKey] = Number((curBal + payout).toFixed(4));
     sharedState.globalPositions.splice(idx, 1);
@@ -2446,7 +2795,7 @@ function renderGlobalPositions() {
       pnlEl.textContent = "+$0.00 (0.00%)";
       pnlEl.className = "stat-val";
     }
-    tbody.innerHTML = `<tr><td colspan="11" class="hint">${t("notSignedIn")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="12" class="hint">${t("notSignedIn")}</td></tr>`;
     return;
   }
 
@@ -2463,7 +2812,7 @@ function renderGlobalPositions() {
       pnlEl.textContent = "+$0.00 (0.00%)";
       pnlEl.className = "stat-val";
     }
-    tbody.innerHTML = `<tr><td colspan="11" class="hint">${t("emptyText")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="12" class="hint">${t("emptyText")}</td></tr>`;
     return;
   }
 
@@ -2473,17 +2822,24 @@ function renderGlobalPositions() {
     totalPnl += pnlUsd;
     const isProfit = pnlUsd >= 0;
     const sign = isProfit ? "+" : "";
+    const oType = (p.orderType || "market").toUpperCase();
+    const isPendingLimit = p.status === "pending_limit";
+    const statusBadge = isPendingLimit
+      ? `<span class="status-pill st-pending">${oType} (WAIT)</span>`
+      : `<span class="status-pill st-approved">${oType}</span>`;
+
     return `
       <tr>
         <td>${formatTime(p.createdAt)}</td>
         <td><strong>${p.mode.toUpperCase()}</strong></td>
+        <td>${statusBadge}</td>
         <td><strong>${p.coin}</strong></td>
         <td><span class="status-pill st-approved">${p.side}</span></td>
         <td>$${Number(p.size).toFixed(2)}</td>
         <td style="color:#fcd34d;">$${Number(p.fee || 0).toFixed(4)}</td>
         <td>${formatCoinPrice(p.entryPrice)}</td>
         <td>${formatCoinPrice(currentPrice)}</td>
-        <td class="${isProfit ? "pnl-pos" : "pnl-neg"}">${sign}$${pnlUsd.toFixed(2)} (${sign}${roiPct.toFixed(2)}%)</td>
+        <td class="${isPendingLimit ? "hint" : (isProfit ? "pnl-pos" : "pnl-neg")}">${isPendingLimit ? "Pending Fill" : `${sign}$${pnlUsd.toFixed(2)} (${sign}${roiPct.toFixed(2)}%)`}</td>
         <td class="hint">${p.extra || ""}</td>
         <td><button class="btn-ghost" type="button" onclick="closeGlobalPosition('${p.id}')">${t("closePosBtn")}</button></td>
       </tr>
@@ -2527,12 +2883,13 @@ function updateCoinLatestCandle(coin, newPrice) {
   const prevPrice = Number(coin.price || priceNum);
   coin.price = priceNum;
   if (!prevPrice || Math.abs(priceNum - prevPrice) / prevPrice > 0.05) {
-    coin.candles = buildCandlesAroundPrice(priceNum, 32, coin.rank);
+    coin.candles = buildCandlesAroundPrice(priceNum, 36, coin.rank);
     return;
   }
   const last = coin.candles[coin.candles.length - 1];
   if (!last) return;
   last.close = priceNum;
+  last.volume = Number(((last.volume || 1) + 0.08).toFixed(2));
   if (priceNum > last.high) last.high = priceNum;
   if (priceNum < last.low) last.low = priceNum;
 }
@@ -2547,9 +2904,10 @@ function rollNewCandleTick() {
       open,
       high: Math.max(open, close) + pad,
       low: Math.max(0.0000001, Math.min(open, close) - pad),
-      close
+      close,
+      volume: Number((0.5 + Math.random() * 1.4).toFixed(2))
     });
-    if (c.candles.length > 36) c.candles.shift();
+    if (c.candles.length > 42) c.candles.shift();
   });
 }
 
@@ -2576,6 +2934,7 @@ async function fetchLiveGlobalMarketPrices() {
       }
     });
 
+    checkAndFillPendingLimitOrders();
     isLiveGlobalFeed = true;
     renderMarketFeedBadge();
     renderCandlestickChart();
@@ -2594,6 +2953,7 @@ setInterval(() => {
     const jitter = (Math.random() - 0.495) * 0.0025;
     updateCoinLatestCandle(c, c.price * (1 + jitter));
   });
+  checkAndFillPendingLimitOrders();
   renderCandlestickChart();
   renderOrderBook();
   renderGlobalPositions();
@@ -2608,6 +2968,27 @@ setInterval(() => {
 
 fetchLiveGlobalMarketPrices();
 setInterval(fetchLiveGlobalMarketPrices, 30000);
+
+const chartCanvasEl = document.getElementById("globalPriceCanvas");
+chartCanvasEl.addEventListener("mousemove", (e) => {
+  const coin = getSelectedCoinObj();
+  const candles = coin.candles || [];
+  if (!candles.length) return;
+  const rect = chartCanvasEl.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const padLeft = 14;
+  const rightAxisW = 84;
+  const plotW = Math.max(80, rect.width - padLeft - rightAxisW);
+  const slotW = plotW / candles.length;
+  const idx = Math.floor((x - padLeft) / slotW);
+  hoverCandleIndex = (idx >= 0 && idx < candles.length) ? idx : -1;
+  renderCandlestickChart();
+});
+chartCanvasEl.addEventListener("mouseleave", () => {
+  hoverCandleIndex = -1;
+  renderCandlestickChart();
+});
+window.addEventListener("resize", renderCandlestickChart);
 
 function renderUserAll() {
   renderI18n();
@@ -2717,16 +3098,24 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
 
 document.getElementById("gmCoinSelect").addEventListener("change", (e) => {
   selectedGlobalCoin = e.target.value;
+  if (orderExecutionType === "limit") {
+    const coin = getSelectedCoinObj();
+    const limitInput = document.getElementById("gmLimitPriceInput");
+    if (limitInput && coin && coin.price > 0) {
+      limitInput.value = Number(coin.price.toFixed(coin.price < 1 ? 6 : 2));
+    }
+  }
   renderCandlestickChart();
   renderOrderBook();
   updateFeeAndBudgetPreview();
 });
 
 document.getElementById("gmOrderSizeInput").addEventListener("input", updateFeeAndBudgetPreview);
+document.getElementById("gmLimitPriceInput").addEventListener("input", updateFeeAndBudgetPreview);
 
 document.getElementById("gmTimeframeSelect").addEventListener("change", () => {
   const coin = getSelectedCoinObj();
-  coin.candles = buildCandlesAroundPrice(coin.price, 32, coin.rank);
+  coin.candles = buildCandlesAroundPrice(coin.price, 36, coin.rank);
   renderCandlestickChart();
 });
 
