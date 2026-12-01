@@ -1,0 +1,2170 @@
+
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VongTrade Global — User Portal</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --panel: #121a2b;
+    --panel-2: #182338;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Lao", "Noto Sans Thai", sans-serif;
+    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%), var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(11, 16, 27, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--ok));
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  select, input, textarea, button {
+    font-family: inherit;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #061021;
+  }
+  .btn-ok {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #86efac;
+  }
+  .btn-bad {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+  .btn-ghost {
+    background: transparent;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--bad);
+    color: #fff;
+  }
+  .badge.zero { background: rgba(148, 163, 184, 0.25); color: var(--muted); }
+  .container {
+    max-width: 1240px;
+    margin: 22px auto;
+    padding: 0 18px 48px;
+    display: grid;
+    gap: 20px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .balance-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); }
+  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  .form-grid {
+    display: grid;
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .slip-preview {
+    margin-top: 6px;
+    max-height: 190px;
+    width: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px dashed var(--border);
+    background: #090e18;
+    display: none;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  th { color: var(--muted); font-weight: 600; }
+  .status-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .st-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+  .st-approved { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+  .st-rejected { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+  .thumb {
+    width: 46px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .toast-wrap {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 50;
+    display: grid;
+    gap: 8px;
+    max-width: 360px;
+  }
+  .toast {
+    background: var(--panel-2);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 680px;
+    width: 100%;
+    padding: 18px;
+  }
+  .modal-card img {
+    max-height: 70vh;
+    width: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+  .hint { font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>VongTrade Global — <span data-i18n="roleUser">User View</span></span>
+  </div>
+  <div class="controls">
+    <select id="langSelect" aria-label="Language">
+      <option value="lo">🇱🇦 ລາວ</option>
+      <option value="th">🇹🇭 ไทย</option>
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+      <option value="en">🇺🇸 English</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ko">🇰🇷 한국어</option>
+    </select>
+    <select id="walletModeSelect" aria-label="Wallet Mode">
+      <option value="real" data-i18n="modeReal">REAL Wallet</option>
+      <option value="demo" data-i18n="modeDemo">DEMO Wallet</option>
+    </select>
+    <a href="admin.html"><button class="btn-ghost" type="button">Admin Web ↗</button></a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="grid-2">
+    <div class="card">
+      <h2 class="card-title">
+        <span data-i18n="userWalletTitle">User Account & Balances</span>
+        <span class="hint" id="syncStatusText">Shared State Sync</span>
+      </h2>
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <label style="flex:1;">
+            <span data-i18n="userRoomLabel">User Room / Account</span>
+            <select id="userRoomSelect"></select>
+          </label>
+          <button id="addUserRoomBtn" class="btn-ghost" type="button" data-i18n="addRoomBtn">+ Add Room</button>
+        </div>
+        <label>
+          <span data-i18n="userIdLabel">User ID / Username</span>
+          <input id="userIdInput" type="text" value="user_saisathone" />
+        </label>
+        <label>
+          <span data-i18n="userPasscodeLabel">User Access Code / PIN (Optional)</span>
+          <input id="userPasscodeInput" type="password" placeholder="••••" autocomplete="off" />
+        </label>
+      </div>
+      <div class="balance-box">
+        <div class="stat">
+          <div class="stat-label" data-i18n="realBalanceLabel">REAL Balance (USD)</div>
+          <div class="stat-val" id="realBalanceVal">$0.00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" data-i18n="demoBalanceLabel">DEMO Balance (USD)</div>
+          <div class="stat-val" id="demoBalanceVal">$10,000.00</div>
+        </div>
+      </div>
+      <p class="hint" data-i18n="balanceRuleHint">
+        Deposits and withdrawals stay PENDING until Admin reviews and approves the transfer slip.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="submitRequestTitle">Submit Deposit / Withdraw + Slip</h2>
+      <form id="paymentForm" class="form-grid">
+        <div class="grid-2" style="gap:10px;">
+          <label>
+            <span data-i18n="typeLabel">Transaction Type</span>
+            <select id="txType">
+              <option value="deposit" data-i18n="typeDeposit">Deposit</option>
+              <option value="withdraw" data-i18n="typeWithdraw">Withdraw</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="amountLabel">Amount (USD)</span>
+            <input id="txAmount" type="number" min="1" step="0.01" placeholder="100.00" required />
+          </label>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <label>
+            <span data-i18n="methodLabel">Channel / Method</span>
+            <select id="txMethod">
+              <option value="BCEL / Bank Transfer">BCEL / Bank Transfer</option>
+              <option value="QR PromptPay / VietQR">QR PromptPay / VietQR</option>
+              <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="accountInfoLabel">Account / Wallet / Ref Note</span>
+            <input id="txAccount" type="text" placeholder="ACC-123456 / TXID..." required />
+          </label>
+        </div>
+        <label>
+          <span data-i18n="slipLabel">Upload Transfer Slip Image</span>
+          <input id="txSlipFile" type="file" accept="image/*" />
+          <img id="slipPreview" class="slip-preview" alt="Slip Preview" />
+        </label>
+        <button class="btn-primary" type="submit" data-i18n="sendRequestBtn">Send Request to Admin</button>
+      </form>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2 class="card-title" data-i18n="myRequestsTitle">My Deposit / Withdraw Requests</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colTime">Time</th>
+              <th data-i18n="colType">Type</th>
+              <th data-i18n="colWallet">Wallet</th>
+              <th data-i18n="colAmount">Amount</th>
+              <th data-i18n="colMethod">Method & Ref</th>
+              <th data-i18n="colSlip">Slip</th>
+              <th data-i18n="colStatus">Status</th>
+            </tr>
+          </thead>
+          <tbody id="userRequestsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong data-i18n="slipModalTitle">Transfer Slip Preview</strong>
+      <button id="closeModalBtn" class="btn-ghost" type="button">✕</button>
+    </div>
+    <img id="modalSlipImg" src="" alt="Full Slip" />
+  </div>
+</div>
+
+<div id="passcodeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong data-i18n="verifyPasscodeTitle">Verify Passcode / PIN</strong>
+      <button id="closePasscodeModalBtn" class="btn-ghost" type="button">✕</button>
+    </div>
+    <p class="hint" data-i18n="verifyPasscodeDesc" style="margin-top:0;"></p>
+    <form id="passcodeVerifyForm" class="form-grid">
+      <input id="verifyPasscodeInput" type="password" placeholder="••••" autocomplete="off" required />
+      <div class="actions" style="justify-content:flex-end;">
+        <button id="cancelPasscodeBtn" class="btn-ghost" type="button" data-i18n="cancelBtn">Cancel</button>
+        <button id="unlockPasscodeBtn" class="btn-primary" type="submit" data-i18n="unlockBtn">Unlock</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+
+const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
+
+const I18N = {
+  lo: {
+    appTitle: "VongTrade Global — ຝາກ-ຖອນ & ແອັດມິນອະນຸມັດ",
+    roleUser: "ໜ້າຜູ້ໃຊ້ (User)",
+    roleAdmin: "ໜ້າແອັດມິນ (Admin)",
+    modeReal: "ກະເປົາ REAL",
+    modeDemo: "ກະເປົາ DEMO",
+    adminAlerts: "ແຈ້ງເຕືອນ Admin",
+    userWalletTitle: "ຂໍ້ມູນບັນຊີ & ຍອດເງິນ",
+    userIdLabel: "ລະຫັດຜູ້ໃຊ້ / ຊື່ບັນຊີ",
+    userPasscodeLabel: "ລະຫັດຜ່ານ / PIN ຜູ້ໃຊ້ (ຖ້າມີ)",
+    realBalanceLabel: "ຍອດເງິນ REAL (USD)",
+    demoBalanceLabel: "ຍອດເງິນ DEMO (USD)",
+    balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ.",
+    submitRequestTitle: "ສົ່ງຄຳຂໍຝາກ-ຖອນ ພ້ອມແນບບິນ",
+    typeLabel: "ປະເພດລາຍການ",
+    typeDeposit: "ຝາກເງິນ (Deposit)",
+    typeWithdraw: "ຖອນເງິນ (Withdraw)",
+    amountLabel: "ຈຳນວນເງິນ (USD)",
+    methodLabel: "ຊ່ອງທາງການໂອນ",
+    accountInfoLabel: "ເລກບັນຊີ / ກະເປົາ / ໝາຍເຫດ",
+    slipLabel: "ອັບໂຫຼດຮູບບິນໂອນເງິນ",
+    sendRequestBtn: "ສົ່ງຄຳຂໍໄປຫາ Admin",
+    myRequestsTitle: "ປະຫວັດຄຳຂໍຝາກ-ຖອນຂອງຂ້ອຍ",
+    adminPanelTitle: "ຄິວກວດສອບແລະອະນຸມັດຂອງ Admin",
+    soundOn: "ສຽງແຈ້ງເຕືອນ: ເປີດ",
+    soundOff: "ສຽງແຈ້ງເຕືອນ: ປິດ",
+    colTime: "ເວລາ",
+    colUser: "ຜູ້ໃຊ້",
+    colType: "ປະເພດ",
+    colWallet: "ກະເປົາ",
+    colAmount: "ຈຳນວນ",
+    colMethod: "ຊ່ອງທາງ & ຂໍ້ມູນ",
+    colSlip: "ບິນ",
+    colStatus: "ສະຖານະ",
+    colActions: "ຈັດການ",
+    slipModalTitle: "ຮູບບິນຫຼັກຖານການໂອນ",
+    approveBtn: "ອະນຸມັດ",
+    rejectBtn: "ປະຕິເສດ",
+    noSlip: "ບໍ່ມີບິນ",
+    emptyText: "ຍັງບໍ່ມີລາຍການ",
+    newAdminToast: "ມີຄຳຂໍຝາກ-ຖອນໃໝ່ເຂົ້າມາລໍຖ້າກວດສອບ!",
+    sentToast: "ສົ່ງຄຳຂໍສຳເລັດແລ້ວ! ລໍຖ້າ Admin ອະນຸມັດ.",
+    approvedToast: "ອະນຸມັດລາຍການແລະອັບເດດຍອດເງິນແລ້ວ.",
+    rejectedToast: "ປະຕິເສດລາຍການແລ້ວ.",
+    insufficientToast: "ຍອດເງິນຂອງຜູ້ໃຊ້ບໍ່ພຽງພໍສຳລັບການຖອນ.",
+    rejectPrompt: "ລະບຸເຫດຜົນການປະຕິເສດ (ຖ້າມີ):"
+  },
+  th: {
+    appTitle: "VongTrade Global — ฝาก-ถอน & แอดมินอนุมัติ",
+    roleUser: "ฝั่งผู้ใช้งาน (User)",
+    roleAdmin: "ฝั่งแอดมิน (Admin)",
+    modeReal: "กระเป๋า REAL",
+    modeDemo: "กระเป๋า DEMO",
+    adminAlerts: "แจ้งเตือน Admin",
+    userWalletTitle: "ข้อมูลบัญชี & ยอดคงเหลือ",
+    userIdLabel: "รหัสผู้ใช้ / ชื่อบัญชี",
+    userPasscodeLabel: "รหัสผ่าน / PIN ผู้ใช้ (ถ้ามี)",
+    realBalanceLabel: "ยอดเงิน REAL (USD)",
+    demoBalanceLabel: "ยอดเงิน DEMO (USD)",
+    balanceRuleHint: "รายการฝาก-ถอนจะค้างสถานะ PENDING จนกว่าแอดมินจะตรวจสลิปและอนุมัติ",
+    submitRequestTitle: "ส่งคำขอฝาก-ถอน พร้อมแนบสลิป",
+    typeLabel: "ประเภทรายการ",
+    typeDeposit: "ฝากเงิน (Deposit)",
+    typeWithdraw: "ถอนเงิน (Withdraw)",
+    amountLabel: "จำนวนเงิน (USD)",
+    methodLabel: "ช่องทางการโอน",
+    accountInfoLabel: "เลขบัญชี / กระเป๋า / หมายเหตุ",
+    slipLabel: "อัปโหลดรูปสลิปโอนเงิน",
+    sendRequestBtn: "ส่งคำขอให้ Admin",
+    myRequestsTitle: "รายการฝาก-ถอนของฉัน",
+    adminPanelTitle: "คิวตรวจสอบและอนุมัติของ Admin",
+    soundOn: "เสียงแจ้งเตือน: เปิด",
+    soundOff: "เสียงแจ้งเตือน: ปิด",
+    colTime: "เวลา",
+    colUser: "ผู้ใช้",
+    colType: "ประเภท",
+    colWallet: "กระเป๋า",
+    colAmount: "จำนวน",
+    colMethod: "ช่องทาง & รายละเอียด",
+    colSlip: "สลิป",
+    colStatus: "สถานะ",
+    colActions: "จัดการ",
+    slipModalTitle: "รูปสลิปหลักฐานการโอน",
+    approveBtn: "อนุมัติ",
+    rejectBtn: "ปฏิเสธ",
+    noSlip: "ไม่มีสลิป",
+    emptyText: "ยังไม่มีรายการ",
+    newAdminToast: "มีคำขอฝาก-ถอนใหม่เข้ามา รอตรวจสอบ!",
+    sentToast: "ส่งคำขอเรียบร้อยแล้ว รอแอดมินอนุมัติ",
+    approvedToast: "อนุมัติรายการและอัปเดตยอดเงินแล้ว",
+    rejectedToast: "ปฏิเสธรายการเรียบร้อยแล้ว",
+    insufficientToast: "ยอดเงินของผู้ใช้ไม่เพียงพอสำหรับการถอน",
+    rejectPrompt: "ระบุเหตุผลการปฏิเสธ (ถ้ามี):"
+  },
+  vi: {
+    appTitle: "VongTrade Global — Nạp/Rút & Admin Duyệt",
+    roleUser: "Người dùng (User)",
+    roleAdmin: "Quản trị (Admin)",
+    modeReal: "Ví REAL",
+    modeDemo: "Ví DEMO",
+    adminAlerts: "Thông báo Admin",
+    userWalletTitle: "Tài khoản & Số dư",
+    userIdLabel: "Mã người dùng / Tên tài khoản",
+    userPasscodeLabel: "Mã truy cập / PIN người dùng (Tùy chọn)",
+    realBalanceLabel: "Số dư REAL (USD)",
+    demoBalanceLabel: "Số dư DEMO (USD)",
+    balanceRuleHint: "Yêu cầu nạp/rút ở trạng thái PENDING cho đến khi Admin kiểm tra biên lai và duyệt.",
+    submitRequestTitle: "Gửi yêu cầu Nạp/Rút + Biên lai",
+    typeLabel: "Loại giao dịch",
+    typeDeposit: "Nạp tiền (Deposit)",
+    typeWithdraw: "Rút tiền (Withdraw)",
+    amountLabel: "Số tiền (USD)",
+    methodLabel: "Kênh thanh toán",
+    accountInfoLabel: "Số tài khoản / Ví / Ghi chú",
+    slipLabel: "Tải ảnh biên lai chuyển tiền",
+    sendRequestBtn: "Gửi yêu cầu tới Admin",
+    myRequestsTitle: "Lịch sử Nạp/Rút của tôi",
+    adminPanelTitle: "Hàng chờ Admin kiểm tra & duyệt",
+    soundOn: "Âm thanh báo: BẬT",
+    soundOff: "Âm thanh báo: TẮT",
+    colTime: "Thời gian",
+    colUser: "Người dùng",
+    colType: "Loại",
+    colWallet: "Ví",
+    colAmount: "Số tiền",
+    colMethod: "Kênh & Chi tiết",
+    colSlip: "Biên lai",
+    colStatus: "Trạng thái",
+    colActions: "Thao tác",
+    slipModalTitle: "Ảnh biên lai giao dịch",
+    approveBtn: "Duyệt",
+    rejectBtn: "Từ chối",
+    noSlip: "Không có ảnh",
+    emptyText: "Chưa có giao dịch nào",
+    newAdminToast: "Có yêu cầu nạp/rút mới cần kiểm tra!",
+    sentToast: "Đã gửi yêu cầu! Đang chờ Admin duyệt.",
+    approvedToast: "Đã duyệt yêu cầu và cập nhật số dư.",
+    rejectedToast: "Đã từ chối yêu cầu.",
+    insufficientToast: "Số dư người dùng không đủ để rút tiền.",
+    rejectPrompt: "Nhập lý do từ chối (nếu có):"
+  },
+  en: {
+    appTitle: "VongTrade Global — Deposit/Withdraw & Admin Approval",
+    roleUser: "User View",
+    roleAdmin: "Admin View",
+    modeReal: "REAL Wallet",
+    modeDemo: "DEMO Wallet",
+    adminAlerts: "Admin Alerts",
+    userWalletTitle: "Account & Balances",
+    userIdLabel: "User ID / Username",
+    userPasscodeLabel: "User Passcode / PIN (Optional)",
+    realBalanceLabel: "REAL Balance (USD)",
+    demoBalanceLabel: "DEMO Balance (USD)",
+    balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves.",
+    submitRequestTitle: "Submit Deposit / Withdraw + Slip",
+    typeLabel: "Transaction Type",
+    typeDeposit: "Deposit",
+    typeWithdraw: "Withdraw",
+    amountLabel: "Amount (USD)",
+    methodLabel: "Channel / Method",
+    accountInfoLabel: "Account / Wallet / Reference Note",
+    slipLabel: "Upload Transfer Slip Image",
+    sendRequestBtn: "Send Request to Admin",
+    myRequestsTitle: "My Deposit / Withdraw Requests",
+    adminPanelTitle: "Admin Verification & Approval Queue",
+    soundOn: "Alert Sound: ON",
+    soundOff: "Alert Sound: OFF",
+    colTime: "Time",
+    colUser: "User",
+    colType: "Type",
+    colWallet: "Wallet",
+    colAmount: "Amount",
+    colMethod: "Method & Ref",
+    colSlip: "Slip",
+    colStatus: "Status",
+    colActions: "Actions",
+    slipModalTitle: "Transfer Slip Preview",
+    approveBtn: "Approve",
+    rejectBtn: "Reject",
+    noSlip: "No slip",
+    emptyText: "No requests yet",
+    newAdminToast: "New deposit/withdraw request awaiting review!",
+    sentToast: "Request submitted! Waiting for Admin approval.",
+    approvedToast: "Request approved and balance updated.",
+    rejectedToast: "Request rejected.",
+    insufficientToast: "Insufficient user balance for withdrawal.",
+    rejectPrompt: "Optional rejection reason:"
+  },
+  zh: {
+    appTitle: "VongTrade Global — 充提凭证与管理员审核",
+    roleUser: "用户端 (User)",
+    roleAdmin: "管理端 (Admin)",
+    modeReal: "真实钱包 REAL",
+    modeDemo: "模拟钱包 DEMO",
+    adminAlerts: "管理员提醒",
+    userWalletTitle: "账户信息与余额",
+    userIdLabel: "用户 ID / 用户名",
+    userPasscodeLabel: "用户密码 / PIN（可选）",
+    realBalanceLabel: "真实余额 REAL (USD)",
+    demoBalanceLabel: "模拟余额 DEMO (USD)",
+    balanceRuleHint: "充值与提现将保持 PENDING 状态，直至管理员核对凭证并批准。",
+    submitRequestTitle: "提交充提申请并上传凭证",
+    typeLabel: "交易类型",
+    typeDeposit: "充值 (Deposit)",
+    typeWithdraw: "提现 (Withdraw)",
+    amountLabel: "金额 (USD)",
+    methodLabel: "转账渠道",
+    accountInfoLabel: "账号 / 钱包 / 备注",
+    slipLabel: "上传转账凭证图片",
+    sendRequestBtn: "发送申请给管理员",
+    myRequestsTitle: "我的充提记录",
+    adminPanelTitle: "管理员审核与批准队列",
+    soundOn: "提示音：开启",
+    soundOff: "提示音：关闭",
+    colTime: "时间",
+    colUser: "用户",
+    colType: "类型",
+    colWallet: "钱包",
+    colAmount: "金额",
+    colMethod: "渠道与详情",
+    colSlip: "凭证",
+    colStatus: "状态",
+    colActions: "操作",
+    slipModalTitle: "转账凭证预览",
+    approveBtn: "批准",
+    rejectBtn: "拒绝",
+    noSlip: "无凭证",
+    emptyText: "暂无记录",
+    newAdminToast: "收到新的充提申请，请及时审核！",
+    sentToast: "申请已提交，等待管理员审核。",
+    approvedToast: "已批准申请并更新余额。",
+    rejectedToast: "已拒绝该申请。",
+    insufficientToast: "用户余额不足，无法提现。",
+    rejectPrompt: "请输入拒绝原因（可选）："
+  },
+  ko: {
+    appTitle: "VongTrade Global — 입출금 증빙 & 관리자 승인",
+    roleUser: "사용자 화면 (User)",
+    roleAdmin: "관리자 화면 (Admin)",
+    modeReal: "실거래 지갑 REAL",
+    modeDemo: "모의 지갑 DEMO",
+    adminAlerts: "관리자 알림",
+    userWalletTitle: "계정 및 잔액",
+    userIdLabel: "사용자 ID / 계정명",
+    userPasscodeLabel: "사용자 비밀번호 / PIN (선택)",
+    realBalanceLabel: "실거래 잔액 REAL (USD)",
+    demoBalanceLabel: "모의 잔액 DEMO (USD)",
+    balanceRuleHint: "입출금 요청은 관리자가 이체 증빙을 확인하고 승인할 때까지 PENDING 상태로 유지됩니다.",
+    submitRequestTitle: "입출금 요청 및 증빙 업로드",
+    typeLabel: "거래 유형",
+    typeDeposit: "입금 (Deposit)",
+    typeWithdraw: "출금 (Withdraw)",
+    amountLabel: "금액 (USD)",
+    methodLabel: "결제/이체 수단",
+    accountInfoLabel: "계좌 / 지갑 / 메모",
+    slipLabel: "이체 확인증 이미지 업로드",
+    sendRequestBtn: "관리자에게 요청 전송",
+    myRequestsTitle: "내 입출금 내역",
+    adminPanelTitle: "관리자 확인 및 승인 대기열",
+    soundOn: "알림음: 켜짐",
+    soundOff: "알림음: 꺼짐",
+    colTime: "시간",
+    colUser: "사용자",
+    colType: "유형",
+    colWallet: "지갑",
+    colAmount: "금액",
+    colMethod: "수단 및 상세",
+    colSlip: "증빙",
+    colStatus: "상태",
+    colActions: "관리",
+    slipModalTitle: "이체 증빙 미리보기",
+    approveBtn: "승인",
+    rejectBtn: "거절",
+    noSlip: "증빙 없음",
+    emptyText: "내역이 없습니다",
+    newAdminToast: "새로운 입출금 요청이 도착했습니다!",
+    sentToast: "요청이 전송되었습니다. 관리자 승인을 기다려 주세요.",
+    approvedToast: "요청이 승인되고 잔액이 업데이트되었습니다.",
+    rejectedToast: "요청이 거절되었습니다.",
+    insufficientToast: "출금할 사용자 잔액이 부족합니다.",
+    rejectPrompt: "거절 사유 입력 (선택):"
+  }
+};
+
+
+const EXTRA_I18N = {"lo": {"verifyPasscodeTitle": "ຢືນຢັນລະຫັດຜ່ານ / PIN", "verifyPasscodeDesc": "ບັນຊີນີ້ມີການຕັ້ງລະຫັດ / PIN ໄວ້ ກະລຸນາປ້ອນລະຫັດເພື່ອເປີດເບິ່ງຍອດເງິນແລະສົ່ງຄຳຂໍ.", "unlockBtn": "ປົດລັອກ", "cancelBtn": "ຍົກເລີກ", "wrongPasscodeToast": "ລະຫັດຜ່ານ / PIN ບໍ່ຖືກຕ້ອງ!", "unlockedToast": "ປົດລັອກບັນຊີສຳເລັດແລ້ວ."}, "th": {"verifyPasscodeTitle": "ยืนยันรหัสผ่าน / PIN", "verifyPasscodeDesc": "บัญชีนี้มีการตั้งรหัสผ่าน / PIN ไว้ กรุณากรอกรหัสเพื่อดูยอดเงินและส่งคำขอ", "unlockBtn": "ปลดล็อก", "cancelBtn": "ยกเลิก", "wrongPasscodeToast": "รหัสผ่าน / PIN ไม่ถูกต้อง!", "unlockedToast": "ปลดล็อกบัญชีเรียบร้อยแล้ว"}, "vi": {"verifyPasscodeTitle": "Xác nhận Mã truy cập / PIN", "verifyPasscodeDesc": "Tài khoản này đã đặt mã / PIN. Vui lòng nhập để xem số dư và gửi yêu cầu.", "unlockBtn": "Mở khóa", "cancelBtn": "Hủy", "wrongPasscodeToast": "Mã truy cập / PIN không đúng!", "unlockedToast": "Đã mở khóa tài khoản."}, "en": {"verifyPasscodeTitle": "Verify Passcode / PIN", "verifyPasscodeDesc": "This account has a passcode / PIN set. Enter it to view balances and submit requests.", "unlockBtn": "Unlock", "cancelBtn": "Cancel", "wrongPasscodeToast": "Incorrect passcode / PIN!", "unlockedToast": "Account unlocked."}, "zh": {"verifyPasscodeTitle": "验证密码 / PIN", "verifyPasscodeDesc": "该账户已设置密码 / PIN，请输入以查看余额并提交申请。", "unlockBtn": "解锁", "cancelBtn": "取消", "wrongPasscodeToast": "密码 / PIN 错误！", "unlockedToast": "账户已解锁。"}, "ko": {"verifyPasscodeTitle": "비밀번호 / PIN 확인", "verifyPasscodeDesc": "이 계정에 비밀번호 / PIN이 설정되어 있습니다. 잔액 조회 및 요청 전송을 위해 입력하세요.", "unlockBtn": "잠금 해제", "cancelBtn": "취소", "wrongPasscodeToast": "비밀번호 / PIN이 올바르지 않습니다!", "unlockedToast": "계정 잠금이 해제되었습니다."}};
+Object.keys(EXTRA_I18N).forEach((lang) => {
+  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N[lang]);
+});
+
+
+const EXTRA_I18N_V4 = {"lo": {"userRoomLabel": "ຫ້ອງຜູ້ໃຊ້ / ບັນຊີ (User Room)", "addRoomBtn": "+ ເພີ່ມຫ້ອງ", "roomBadgePrefix": "ຫ້ອງ: ", "newRoomPrompt": "ປ້ອນຊື່ຫ້ອງ / ລະຫັດຜູ້ໃຊ້ໃໝ່ (ເຊັ່ນ user_room_02):"}, "th": {"userRoomLabel": "ห้องผู้ใช้ / บัญชี (User Room)", "addRoomBtn": "+ เพิ่มห้อง", "roomBadgePrefix": "ห้อง: ", "newRoomPrompt": "กรอกชื่อห้อง / รหัสผู้ใช้ใหม่ (เช่น user_room_02):"}, "vi": {"userRoomLabel": "Phòng người dùng / Tài khoản (User Room)", "addRoomBtn": "+ Thêm phòng", "roomBadgePrefix": "Phòng: ", "newRoomPrompt": "Nhập tên phòng / mã người dùng mới (vd: user_room_02):"}, "en": {"userRoomLabel": "User Room / Account", "addRoomBtn": "+ Add Room", "roomBadgePrefix": "Room: ", "newRoomPrompt": "Enter new User Room / ID (e.g. user_room_02):"}, "zh": {"userRoomLabel": "用户房间 / 账号 (User Room)", "addRoomBtn": "+ 添加房间", "roomBadgePrefix": "房间：", "newRoomPrompt": "输入新的用户房间 / ID（例如 user_room_02）："}, "ko": {"userRoomLabel": "사용자 룸 / 계정 (User Room)", "addRoomBtn": "+ 룸 추가", "roomBadgePrefix": "룸: ", "newRoomPrompt": "새 사용자 룸 / ID 입력 (예: user_room_02):"}};
+Object.keys(EXTRA_I18N_V4).forEach((lang) => {
+  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N_V4[lang]);
+});
+
+
+
+Object.keys(EXTRA_I18N).forEach((lang) => {
+  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N[lang]);
+});
+Object.keys(EXTRA_I18N_V4).forEach((lang) => {
+  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N_V4[lang]);
+});
+
+const sharedState = {
+  lang: "lo",
+  walletMode: "real",
+  soundEnabled: true,
+  users: {
+    user_saisathone: { real: 250.0, demo: 10000.0, passcode: "" }
+  },
+  requests: [],
+  knownPendingIds: new Set(),
+  unlockedUsers: new Set(),
+  pendingUnlockCallback: null
+};
+
+let db = null;
+
+function t(key) {
+  return (I18N[sharedState.lang] && I18N[sharedState.lang][key]) || I18N.en[key] || key;
+}
+
+function showToast(msg) {
+  const wrap = document.getElementById("toastWrap");
+  if (!wrap) return;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function playAlertBeep() {
+  if (!sharedState.soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.18);
+  } catch (_) {}
+}
+
+function ensureUser(uid) {
+  const clean = (uid || "guest_user").trim();
+  if (!sharedState.users[clean]) {
+    sharedState.users[clean] = { real: 0, demo: 10000, passcode: "" };
+  }
+  return clean;
+}
+
+function saveSharedState() {
+  try {
+    localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify({
+      lang: sharedState.lang,
+      walletMode: sharedState.walletMode,
+      soundEnabled: sharedState.soundEnabled,
+      users: sharedState.users,
+      requests: sharedState.requests
+    }));
+  } catch (_) {}
+}
+
+function loadSharedState() {
+  try {
+    const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
+    if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
+    if (typeof parsed.soundEnabled === "boolean") sharedState.soundEnabled = parsed.soundEnabled;
+    if (parsed.users) sharedState.users = parsed.users;
+    if (Array.isArray(parsed.requests)) sharedState.requests = parsed.requests;
+  } catch (_) {}
+}
+
+function compressSlipFile(file, maxWidth = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatTime(ts) {
+  try {
+    return new Date(ts).toLocaleString();
+  } catch (_) {
+    return String(ts);
+  }
+}
+
+function openSlipModal(src) {
+  document.getElementById("modalSlipImg").src = src;
+  document.getElementById("slipModal").classList.add("open");
+}
+
+function initFirestoreSync(onUpdate) {
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length > 0) {
+    db = firebase.firestore();
+    const syncEl = document.getElementById("syncStatusText");
+    if (syncEl) syncEl.textContent = "Firestore Live";
+    db.collection("payment_requests")
+      .orderBy("createdAt", "desc")
+      .onSnapshot((snap) => {
+        sharedState.requests = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (typeof onUpdate === "function") onUpdate();
+      });
+  }
+}
+
+// Cross-tab synchronization so User Web and Admin Web in the same browser update live
+window.addEventListener("storage", (e) => {
+  if (e.key === SHARED_STORAGE_KEY && e.newValue) {
+    loadSharedState();
+    if (typeof window.onProjectStateSync === "function") {
+      window.onProjectStateSync();
+    }
+  }
+});
+
+
+let currentSlipBase64 = "";
+
+function isUserLocked(uid) {
+  const clean = ensureUser(uid);
+  const savedPin = (sharedState.users[clean] && sharedState.users[clean].passcode) || "";
+  return Boolean(savedPin) && !sharedState.unlockedUsers.has(clean);
+}
+
+function promptPasscodeIfLocked(uid, onSuccess) {
+  const clean = ensureUser(uid);
+  if (!isUserLocked(clean)) {
+    if (typeof onSuccess === "function") onSuccess();
+    return;
+  }
+  sharedState.pendingUnlockCallback = onSuccess || null;
+  document.getElementById("verifyPasscodeInput").value = "";
+  document.getElementById("passcodeModal").classList.add("open");
+  setTimeout(() => document.getElementById("verifyPasscodeInput").focus(), 50);
+}
+
+function renderI18n() {
+  document.documentElement.lang = sharedState.lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    el.textContent = t(key);
+  });
+}
+
+function syncUserRoomSelect() {
+  const sel = document.getElementById("userRoomSelect");
+  const currentUid = ensureUser(document.getElementById("userIdInput").value);
+  const rooms = Object.keys(sharedState.users);
+  if (!rooms.includes(currentUid)) rooms.unshift(currentUid);
+  sel.innerHTML = rooms.map((r) => `<option value="${r.replace(/"/g, "&quot;")}">${t("roomBadgePrefix")}${r}</option>`).join("");
+  sel.value = currentUid;
+  const passInput = document.getElementById("userPasscodeInput");
+  if (passInput && document.activeElement !== passInput) {
+    passInput.value = (sharedState.users[currentUid] && sharedState.users[currentUid].passcode) || "";
+  }
+}
+
+function renderBalances() {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  if (isUserLocked(uid)) {
+    document.getElementById("realBalanceVal").textContent = "••••";
+    document.getElementById("demoBalanceVal").textContent = "••••";
+    return;
+  }
+  const u = sharedState.users[uid];
+  document.getElementById("realBalanceVal").textContent = "$" + Number(u.real || 0).toFixed(2);
+  document.getElementById("demoBalanceVal").textContent = "$" + Number(u.demo || 0).toFixed(2);
+}
+
+function renderSlipCell(slipBase64) {
+  if (!slipBase64) return `<span class="hint">${t("noSlip")}</span>`;
+  return `<img class="thumb" src="${slipBase64}" alt="slip" onclick="openSlipModal('${slipBase64.replace(/'/g, "")}')" />`;
+}
+
+function renderUserTable() {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  const tbody = document.getElementById("userRequestsBody");
+  if (isUserLocked(uid)) {
+    tbody.innerHTML = `<tr><td colspan="7"><button type="button" class="btn-primary" onclick="promptPasscodeIfLocked('${uid.replace(/'/g, "")}', renderUserAll)">${t("unlockBtn")}</button></td></tr>`;
+    return;
+  }
+  const rows = sharedState.requests.filter((r) => r.uid === uid);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="hint">${t("emptyText")}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map((r) => `
+    <tr>
+      <td>${formatTime(r.createdAt)}</td>
+      <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
+      <td>${r.walletMode.toUpperCase()}</td>
+      <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
+      <td><div>${r.method}</div><div class="hint">${r.accountInfo || ""}</div></td>
+      <td>${renderSlipCell(r.slipBase64)}</td>
+      <td>
+        <span class="status-pill st-${r.status}">${r.status}</span>
+        ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderUserAll() {
+  renderI18n();
+  syncUserRoomSelect();
+  renderBalances();
+  renderUserTable();
+}
+
+window.onProjectStateSync = renderUserAll;
+
+async function createPaymentRequest({ uid, passcode, type, amount, method, accountInfo, slipBase64, walletMode }) {
+  const cleanUid = ensureUser(uid);
+  const numAmount = Number(amount);
+  if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
+  if (passcode) sharedState.users[cleanUid].passcode = passcode;
+
+  const reqItem = {
+    id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    uid: cleanUid,
+    passcode: passcode || "",
+    type,
+    amount: numAmount,
+    method,
+    accountInfo,
+    slipBase64: slipBase64 || "",
+    walletMode: walletMode === "demo" ? "demo" : "real",
+    status: "pending",
+    rejectReason: "",
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+
+  if (db) {
+    const docRef = await db.collection("payment_requests").add(reqItem);
+    reqItem.id = docRef.id;
+  } else {
+    sharedState.requests.unshift(reqItem);
+    saveSharedState();
+  }
+
+  showToast(t("sentToast"));
+  renderUserAll();
+}
+
+document.getElementById("langSelect").addEventListener("change", (e) => {
+  sharedState.lang = e.target.value;
+  saveSharedState();
+  renderUserAll();
+});
+
+document.getElementById("walletModeSelect").addEventListener("change", (e) => {
+  sharedState.walletMode = e.target.value;
+  saveSharedState();
+  renderUserAll();
+});
+
+document.getElementById("userRoomSelect").addEventListener("change", (e) => {
+  const chosen = ensureUser(e.target.value);
+  document.getElementById("userIdInput").value = chosen;
+  renderUserAll();
+});
+
+document.getElementById("addUserRoomBtn").addEventListener("click", () => {
+  const raw = window.prompt(t("newRoomPrompt"), "");
+  if (!raw || !raw.trim()) return;
+  const newUid = ensureUser(raw.trim());
+  document.getElementById("userIdInput").value = newUid;
+  saveSharedState();
+  renderUserAll();
+});
+
+document.getElementById("userIdInput").addEventListener("input", () => {
+  ensureUser(document.getElementById("userIdInput").value);
+  renderUserAll();
+});
+
+document.getElementById("userPasscodeInput").addEventListener("input", (e) => {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  sharedState.users[uid].passcode = e.target.value;
+  saveSharedState();
+});
+
+document.getElementById("txSlipFile").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  const preview = document.getElementById("slipPreview");
+  if (!file) {
+    currentSlipBase64 = "";
+    preview.style.display = "none";
+    preview.src = "";
+    return;
+  }
+  currentSlipBase64 = await compressSlipFile(file);
+  preview.src = currentSlipBase64;
+  preview.style.display = "block";
+});
+
+const paymentFormEl = document.getElementById("paymentForm");
+paymentFormEl.addEventListener("submit", function(e) {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  if (isUserLocked(uid)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    promptPasscodeIfLocked(uid, () => paymentFormEl.requestSubmit());
+  }
+}, true);
+
+paymentFormEl.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await createPaymentRequest({
+    uid: document.getElementById("userIdInput").value,
+    passcode: document.getElementById("userPasscodeInput").value,
+    type: document.getElementById("txType").value,
+    amount: document.getElementById("txAmount").value,
+    method: document.getElementById("txMethod").value,
+    accountInfo: document.getElementById("txAccount").value,
+    slipBase64: currentSlipBase64,
+    walletMode: sharedState.walletMode
+  });
+  const keepUser = document.getElementById("userIdInput").value;
+  const keepPass = document.getElementById("userPasscodeInput").value;
+  e.target.reset();
+  document.getElementById("userIdInput").value = keepUser;
+  document.getElementById("userPasscodeInput").value = keepPass;
+  currentSlipBase64 = "";
+  const preview = document.getElementById("slipPreview");
+  preview.style.display = "none";
+  preview.src = "";
+});
+
+document.getElementById("passcodeVerifyForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  const entered = document.getElementById("verifyPasscodeInput").value;
+  const savedPin = (sharedState.users[uid] && sharedState.users[uid].passcode) || "";
+  if (entered === savedPin) {
+    sharedState.unlockedUsers.add(uid);
+    document.getElementById("passcodeModal").classList.remove("open");
+    showToast(t("unlockedToast"));
+    const cb = sharedState.pendingUnlockCallback;
+    sharedState.pendingUnlockCallback = null;
+    renderUserAll();
+    if (typeof cb === "function") cb();
+  } else {
+    showToast(t("wrongPasscodeToast"));
+  }
+});
+
+document.getElementById("closePasscodeModalBtn").addEventListener("click", () => {
+  sharedState.pendingUnlockCallback = null;
+  document.getElementById("passcodeModal").classList.remove("open");
+});
+
+document.getElementById("cancelPasscodeBtn").addEventListener("click", () => {
+  sharedState.pendingUnlockCallback = null;
+  document.getElementById("passcodeModal").classList.remove("open");
+});
+
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+  document.getElementById("slipModal").classList.remove("open");
+});
+
+document.getElementById("slipModal").addEventListener("click", (e) => {
+  if (e.target.id === "slipModal") e.currentTarget.classList.remove("open");
+});
+
+loadSharedState();
+document.getElementById("langSelect").value = sharedState.lang;
+document.getElementById("walletModeSelect").value = sharedState.walletMode;
+initFirestoreSync(renderUserAll);
+renderUserAll();
+</script>
+</body>
+</html>
+Chat
+
+New Chat
+Hi,
+👋
+How can I help you today?
+
+
+Explain a complex thing
+Explain Artificial Intelligence so that I can explain it to my six-year-old child.
+
+Get suggestions and create new ideas
+Please give me the best 10 travel ideas around the world
+
+Translate, summarize, fix grammar and more…
+Translate "I love you" French
+
+AITOPIA
+Searched for:
+ຂໍ້ມູນນີ້ຖືກສົ່ງຊ້ຳ 2 ຄັ້ງ. ສຳລັບເດືອນ 2026-11: ສົ່ງແລ້ວ 4 ຄັ້ງ, ຄະແນນລວມ 5, ສະເລ່ຍ 1.3 (5 ÷ 4 = 1.25, ປັດເປັນ 1 ຕຳແໜ່ງ).
+
+
+
+Ask original AITOPIA
+
+AITOPIA
+
+
+
+
+
+
+
+
+
+
+
+vongtrade-admin
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VongTrade Admin Portal 2027 — ເຊື່ອມຕໍ່ຫ້ອງຜ່ານມາ (Admin ↔ User Sync)</title>
+<style>
+  :root {
+    --bg: #090d14;
+    --panel: #121824;
+    --panel-2: #182132;
+    --border: #26334a;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --green: #00c087;
+    --red: #ff3b5c;
+    --accent: #3b82f6;
+    --warn: #f59e0b;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Sans Lao", system-ui, -apple-system, sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(180deg, #141c2b 0%, #101622 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .admin-pill {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .status-pill {
+    background: rgba(0, 192, 135, 0.14);
+    border: 1px solid rgba(0, 192, 135, 0.4);
+    color: #6ee7b7;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+  .status-pill.warn {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #fcd34d;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .container {
+    padding: 16px 20px;
+    max-width: 1480px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .kpi-card span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi-card strong {
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 1024px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(139, 155, 180, 0.15);
+  }
+  .card-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .form-group {
+    margin-bottom: 10px;
+  }
+  .form-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 8px 9px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    background: rgba(24, 33, 50, 0.6);
+  }
+  tr:hover td { background: rgba(59, 130, 246, 0.06); }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .badge-green { background: rgba(0, 192, 135, 0.18); color: var(--green); }
+  .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
+  .badge-red { background: rgba(255, 59, 92, 0.18); color: var(--red); }
+  .badge-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .warn { color: var(--warn); }
+  .hidden { display: none !important; }
+  .msg {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    min-height: 18px;
+  }
+  .info-box {
+    background: #0e1420;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .info-row:last-child { margin-bottom: 0; }
+
+  /* Admin Gate Overlay */
+  .gate-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 15, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+  }
+  .gate-card {
+    background: var(--panel);
+    border: 1px solid #2b3a55;
+    border-radius: 14px;
+    padding: 22px;
+    width: 100%;
+    max-width: 410px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Admin Login Gate -->
+  <div class="gate-backdrop" id="admin-gate">
+    <div class="gate-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="font-size:1.1rem;">🛡️ VongTrade Admin Login</h2>
+        <span class="admin-pill">ADMIN ONLY</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+        ລະບົບຈັດການຫຼັງບ້ານທີ່ເຊື່ອມຕໍ່ຂໍ້ມູນແບບ Real-Time ກັບຫ້ອງເທຣດຂອງຢູສເຊີ (LocalStorage + Firebase Firestore)
+      </p>
+      <div class="form-group">
+        <label><span>ອີເມວແອັດມິ້ນ (Admin Email)</span></label>
+        <input type="email" id="gate-email" value="admin@vongtrade.app" />
+      </div>
+      <div class="form-group">
+        <label><span>ລະຫັດຜ່ານແອັດມິ້ນ (Admin PIN / Password)</span></label>
+        <input type="password" id="gate-pass" placeholder="ປ້ອນລະຫັດຜ່ານ (ຄ່າເລີ່ມຕົ້ນ: admin2027)" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="btn-admin-login">ເຂົ້າສູ່ລະບົບແອັດມິ້ນ</button>
+      <div class="msg" id="gate-msg"></div>
+      <div style="margin-top:10px; font-size:0.74rem; color:var(--muted);">
+        ຄ່າເລີ່ມຕົ້ນ: <strong>admin@vongtrade.app</strong> / <strong>admin2027</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo">⚡ VongTrade Admin Control</div>
+      <span class="admin-pill">ADMIN PORTAL</span>
+      <span class="status-pill" id="sync-status-pill">🔄 ກຳລັງເຊື່ອມຕໍ່ຫ້ອງຢູສເຊີ...</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btn-sync-now">🔄 ຊິ້ງຂໍ້ມູນດຽວນີ້</button>
+      <button class="btn btn-primary" id="btn-open-user-room">🌐 ເປີດຫ້ອງເທຣດ User</button>
+      <button class="btn" id="btn-admin-logout">ລັອກເອົາແອັດມິ້ນ</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- KPI Summary -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span>ຈຳນວນບັນຊີຢູສເຊີທັງໝົດ (Users)</span>
+        <strong id="kpi-total-users">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>ຍອດ DEMO USD ລວມທຸກບັນຊີ</span>
+        <strong id="kpi-demo-usd" class="up">$0.00</strong>
+      </div>
+      <div class="kpi-card">
+        <span>ຍອດ REAL USD (ເງິນຈິງ) ລວມ</span>
+        <strong id="kpi-real-usd" style="color:#6ee7b7;">$0.00</strong>
+      </div>
+      <div class="kpi-card">
+        <span>ບັນຊີທີ່ຢືນຢັນ KYC / ເປີດ 2FA</span>
+        <strong id="kpi-kyc-2fa">0 KYC / 0 2FA</strong>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="main-grid">
+      <!-- Left: Users Directory + Transaction Feed -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="card-header">
+            <h2>👥 ລາຍຊື່ຢູສເຊີທີ່ເຊື່ອມຕໍ່ຈາກຫ້ອງເທຣດ (Users Live Sync)</h2>
+            <input type="text" id="user-search" placeholder="ຄົ້ນຫາ Email, ຊື່ ຫຼື UID..." style="width:220px;" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>UID / ຊື່</th>
+                  <th>Email</th>
+                  <th>DEMO USD</th>
+                  <th>REAL USD</th>
+                  <th>KYC / 2FA</th>
+                  <th>ຈັດການ</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>📜 ບັນທຶກທຸລະກຳ & ປະກາດຈາກແອັດມິ້ນ</h2>
+            <div class="tabs" style="margin-bottom:0;" id="log-filter-tabs">
+              <button class="tab-btn active" data-filter="all">ທັງໝົດ</button>
+              <button class="tab-btn" data-filter="user-tx">ທຸລະກຳ User</button>
+              <button class="tab-btn" data-filter="admin-act">ຄຳສັ່ງ Admin</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto; max-height:330px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ເວລາ</th>
+                  <th>ບັນຊີ</th>
+                  <th>ປະເພດ</th>
+                  <th>ຊັບສິນ</th>
+                  <th>ຈຳນວນ</th>
+                  <th>ລາຍລະອຽດ</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Admin Actions Panel -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="card-header">
+            <h2>🛠️ ຈັດການບັນຊີຢູສເຊີ & ອະນຸມັດຍອດເງິນ</h2>
+          </div>
+
+          <div class="form-group">
+            <label><span>ເລືອກຢູສເຊີປາຍທາງ (Target User)</span></label>
+            <select id="admin-target-user"></select>
+          </div>
+
+          <div class="info-box" id="selected-user-summary">
+            <div class="info-row"><span>UID:</span><strong id="sel-uid">-</strong></div>
+            <div class="info-row"><span>ສະຖານະ KYC:</span><strong id="sel-kyc">-</strong></div>
+            <div class="info-row"><span>DEMO Balances:</span><strong id="sel-demo-bals">-</strong></div>
+            <div class="info-row"><span>REAL Balances:</span><strong id="sel-real-bals">-</strong></div>
+          </div>
+
+          <div class="tabs" id="admin-action-tabs">
+            <button class="tab-btn active" data-act="adjust">💰 ເຕີມ / ຕັດຍອດເງິນ</button>
+            <button class="tab-btn" data-act="kyc">✅ ອະນຸມັດ KYC / 2FA</button>
+            <button class="tab-btn" data-act="announce">📢 ສົ່ງແຈ້ງເຕືອນຫາ User</button>
+          </div>
+
+          <!-- Action 1: Adjust Balance -->
+          <div id="panel-adjust">
+            <div class="form-group">
+              <label><span>ປະເພດກະເປົາ (Wallet Mode)</span></label>
+              <select id="adj-wallet-type">
+                <option value="demo">💼 ບັນຊີທົດລອງ (DEMO)</option>
+                <option value="real">💵 ບັນຊີເງິນຈິງ (REAL)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><span>ຊັບສິນ (Asset)</span></label>
+              <select id="adj-asset">
+                <option value="USD">USD</option>
+                <option value="BTC">BTC</option>
+                <option value="ETH">ETH</option>
+                <option value="SOL">SOL</option>
+                <option value="USDT">USDT</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><span>ຈຳນວນ (ใส่ + ເພື່ອເພີ່ມ, ໃສ່ - ເພື່ອຕັດຍອດ)</span></label>
+              <input type="number" id="adj-amount" step="0.0001" placeholder="ຕົວຢ່າງ: 500 ຫຼື -100" />
+            </div>
+            <div class="form-group">
+              <label><span>ເຫດຜົນ / ໝາຍເຫດ (Reason)</span></label>
+              <input type="text" id="adj-reason" placeholder="ຕົວຢ່າງ: ອະນຸມັດຍອດຝາກ Bank Transfer #102" />
+            </div>
+            <button class="btn btn-green" style="width:100%;" id="btn-apply-adjust">ຢືນຢັນປັບຍອດ & ຊິ້ງໄປຫ້ອງ User</button>
+          </div>
+
+          <!-- Action 2: KYC & Security -->
+          <div id="panel-kyc" class="hidden">
+            <div class="form-group">
+              <label><span>ຊື່-ນາມສະກຸນ KYC ຂອງຢູສເຊີ</span></label>
+              <input type="text" id="admin-kyc-name" placeholder="ຊື່-ນາມສະກຸນ ທີ່ຢືນຢັນ" />
+            </div>
+            <div class="form-group">
+              <label><span>ເລກເອກະສານ / ID</span></label>
+              <input type="text" id="admin-kyc-doc" placeholder="ເລກບັດ / Passport" />
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <button class="btn btn-green" style="flex:1;" id="btn-approve-kyc">✅ ອະນຸມັດ KYC</button>
+              <button class="btn btn-red" style="flex:1;" id="btn-revoke-kyc">❌ ຍົກເລີກ KYC</button>
+            </div>
+            <button class="btn" style="width:100%;" id="btn-reset-user-2fa">🔓 ປິດ 2FA ໃຫ້ຢູສເຊີ (ກໍລະນີເສຍມືຖື)</button>
+          </div>
+
+          <!-- Action 3: Broadcast Announcement -->
+          <div id="panel-announce" class="hidden">
+            <div class="form-group">
+              <label><span>ຫົວຂໍ້ປະກາດ (Title)</span></label>
+              <input type="text" id="ann-title" placeholder="ຕົວຢ່າງ: ແຈ້ງປິດປັບປຸງລະບົບຝາກ-ຖອນຊົ່ວຄາວ" />
+            </div>
+            <div class="form-group">
+              <label><span>ຂໍ້ຄວາມເຖິງຢູສເຊີ (Message)</span></label>
+              <textarea id="ann-body" rows="3" placeholder="ພິມຂໍ້ຄວາມທີ່ຕ້ອງການສົ່ງເຂົ້າປະຫວັດ ແລະ ຫ້ອງເທຣດຂອງຢູສເຊີ..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" id="btn-send-announce">📢 ສົ່ງປະກາດເຂົ້າຫ້ອງ User ທັນທີ</button>
+          </div>
+
+          <div class="msg" id="admin-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Shared Storage Keys with User Room (vongtrade-intl-v2.html)
+  const STORAGE_KEY = 'tradesim_exchange_2fa_2027_v13';
+  const ADMIN_SESSION_KEY = 'vongtrade_admin_logged_in_v1';
+  const ADMIN_LOGS_KEY = 'vongtrade_admin_audit_logs_v1';
+
+  const ADMIN_CREDENTIALS = {
+    email: 'admin@vongtrade.app',
+    password: 'admin2027'
+  };
+
+  let store = loadStore();
+  let adminLogs = loadAdminLogs();
+  let currentLogFilter = 'all';
+
+  function loadStore() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try { return JSON.parse(raw); } catch (_) {}
+    }
+    return { currentUserEmail: null, users: {} };
+  }
+
+  function saveStore() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function loadAdminLogs() {
+    const raw = localStorage.getItem(ADMIN_LOGS_KEY);
+    if (raw) {
+      try { return JSON.parse(raw); } catch (_) {}
+    }
+    return [];
+  }
+
+  function saveAdminLogs() {
+    localStorage.setItem(ADMIN_LOGS_KEY, JSON.stringify(adminLogs.slice(0, 120)));
+  }
+
+  function formatUSD(n) {
+    return '$' + Number(n || 0).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function ensureUserSchema(u) {
+    if (!u.balances) u.balances = { USD: 10000, BTC: 0.05, ETH: 0.5, SOL: 10 };
+    if (!u.realBalances) u.realBalances = { USD: 0, BTC: 0, ETH: 0, SOL: 0 };
+    if (!Array.isArray(u.history)) u.history = [];
+    if (!Array.isArray(u.realHistory)) u.realHistory = [];
+    if (!u.kyc) u.kyc = { verified: false, fullName: '', docId: '', verifiedAt: null };
+    return u;
+  }
+
+  function logAdminAction(targetEmail, type, asset, amount, detail) {
+    const entry = {
+      time: new Date().toLocaleTimeString('lo-LA'),
+      source: 'admin-act',
+      user: targetEmail || 'ALL USERS',
+      type,
+      asset,
+      amount,
+      detail
+    };
+    adminLogs.unshift(entry);
+    saveAdminLogs();
+    if (window.vongAdminCloud) {
+      window.vongAdminCloud.pushAdminLogToCloud(entry);
+    }
+  }
+
+  // --- Admin Login Gate ---
+  function checkAdminSession() {
+    const isOk = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+    document.getElementById('admin-gate').classList.toggle('hidden', isOk);
+  }
+
+  document.getElementById('btn-admin-login').addEventListener('click', () => {
+    const em = document.getElementById('gate-email').value.trim().toLowerCase();
+    const pw = document.getElementById('gate-pass').value;
+    const msg = document.getElementById('gate-msg');
+    if (em === ADMIN_CREDENTIALS.email && pw === ADMIN_CREDENTIALS.password) {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+      msg.textContent = '';
+      checkAdminSession();
+      renderAdminDashboard();
+    } else {
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'ອີເມວ ຫຼື ລະຫັດຜ່ານແອັດມິ້ນບໍ່ຖືກຕ້ອງ';
+    }
+  });
+
+  document.getElementById('gate-pass').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btn-admin-login').click();
+  });
+
+  document.getElementById('btn-admin-logout').addEventListener('click', () => {
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    checkAdminSession();
+  });
+
+  // --- Cross-Tab Real-Time Sync with User Room (storage event) ---
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      try {
+        store = JSON.parse(e.newValue);
+        renderAdminDashboard();
+      } catch (_) {}
+    }
+  });
+
+  // --- Render Dashboard ---
+  function renderAdminDashboard() {
+    const usersList = Object.values(store.users || {}).map(ensureUserSchema);
+    const searchQ = (document.getElementById('user-search')?.value || '').trim().toLowerCase();
+
+    let totalDemoUsd = 0;
+    let totalRealUsd = 0;
+    let kycCount = 0;
+    let twoFaCount = 0;
+
+    usersList.forEach(u => {
+      totalDemoUsd += Number(u.balances?.USD || 0);
+      totalRealUsd += Number(u.realBalances?.USD || 0);
+      if (u.kyc?.verified) kycCount++;
+      if (u.twoFactorEnabled) twoFaCount++;
+    });
+
+    document.getElementById('kpi-total-users').textContent = usersList.length;
+    document.getElementById('kpi-demo-usd').textContent = formatUSD(totalDemoUsd);
+    document.getElementById('kpi-real-usd').textContent = formatUSD(totalRealUsd);
+    document.getElementById('kpi-kyc-2fa').textContent = `${kycCount} KYC / ${twoFaCount} 2FA`;
+
+    // Populate Target User Select (preserve selection)
+    const selEl = document.getElementById('admin-target-user');
+    const prevVal = selEl.value;
+    selEl.innerHTML = usersList.length
+      ? usersList.map(u => `<option value="${u.email}">${u.uid} — ${u.name} (${u.email})</option>`).join('')
+      : '<option value="">ຍັງບໍ່ມີຢູສເຊີໃນລະບົບ</option>';
+    if (prevVal && store.users[prevVal]) {
+      selEl.value = prevVal;
+    }
+
+    updateSelectedUserSummary();
+
+    // Render Users Table
+    const filteredUsers = usersList.filter(u =>
+      !searchQ ||
+      (u.email || '').toLowerCase().includes(searchQ) ||
+      (u.name || '').toLowerCase().includes(searchQ) ||
+      (u.uid || '').toLowerCase().includes(searchQ)
+    );
+
+    const tbody = document.getElementById('users-table-body');
+    if (!filteredUsers.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">ບໍ່ພົບຂໍ້ມູນຢູສເຊີ — ເປີດຫ້ອງ User ເພື່ອສ້າງບັນຊີ ຫຼື ກົດຊິ້ງຂໍ້ມູນ</td></tr>';
+    } else {
+      tbody.innerHTML = filteredUsers.map(u => `
+        <tr>
+          <td><strong>${u.uid}</strong><br><small style="color:var(--muted);">${u.name}</small></td>
+          <td>${u.email}</td>
+          <td>${formatUSD(u.balances.USD)}</td>
+          <td class="up"><strong>${formatUSD(u.realBalances.USD)}</strong></td>
+          <td>
+            <span class="badge ${u.kyc?.verified ? 'badge-green' : 'badge-warn'}">${u.kyc?.verified ? 'KYC OK' : 'NO KYC'}</span>
+            <span class="badge ${u.twoFactorEnabled ? 'badge-blue' : 'badge-warn'}">${u.twoFactorEnabled ? '2FA ON' : '2FA OFF'}</span>
+          </td>
+          <td>
+            <button class="btn" style="padding:4px 8px;font-size:0.74rem;" onclick="selectTargetUser('${u.email}')">ເລືອກຈັດການ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Merge User Transactions + Admin Logs
+    const combinedLogs = [...adminLogs];
+    usersList.forEach(u => {
+      (u.history || []).slice(0, 15).forEach(h => {
+        combinedLogs.push({
+          time: h.time,
+          source: 'user-tx',
+          user: `${u.uid} (DEMO)`,
+          type: h.type,
+          asset: h.asset,
+          amount: h.amount,
+          detail: h.detail
+        });
+      });
+      (u.realHistory || []).slice(0, 15).forEach(h => {
+        combinedLogs.push({
+          time: h.time,
+          source: 'user-tx',
+          user: `${u.uid} (REAL)`,
+          type: h.type,
+          asset: h.asset,
+          amount: h.amount,
+          detail: h.detail
+        });
+      });
+    });
+
+    const visibleLogs = combinedLogs.filter(item =>
+      currentLogFilter === 'all' || item.source === currentLogFilter
+    ).slice(0, 60);
+
+    const logsBody = document.getElementById('admin-logs-body');
+    logsBody.innerHTML = visibleLogs.length
+      ? visibleLogs.map(l => `
+        <tr>
+          <td>${l.time || '-'}</td>
+          <td><strong>${l.user}</strong></td>
+          <td><span class="badge ${l.source === 'admin-act' ? 'badge-warn' : 'badge-blue'}">${l.type}</span></td>
+          <td>${l.asset}</td>
+          <td>${l.amount}</td>
+          <td>${l.detail}</td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">ຍັງບໍ່ມີບັນທຶກທຸລະກຳ</td></tr>';
+  }
+
+  window.selectTargetUser = function(email) {
+    const selEl = document.getElementById('admin-target-user');
+    if (selEl) {
+      selEl.value = email;
+      updateSelectedUserSummary();
+    }
+  };
+
+  function updateSelectedUserSummary() {
+    const email = document.getElementById('admin-target-user')?.value;
+    const u = email ? store.users[email] : null;
+    if (!u) {
+      document.getElementById('sel-uid').textContent = '-';
+      document.getElementById('sel-kyc').textContent = '-';
+      document.getElementById('sel-demo-bals').textContent = '-';
+      document.getElementById('sel-real-bals').textContent = '-';
+      return;
+    }
+    ensureUserSchema(u);
+    document.getElementById('sel-uid').textContent = `${u.uid} (${u.name})`;
+    document.getElementById('sel-kyc').textContent = u.kyc?.verified
+      ? `✅ ຢືນຢັນແລ້ວ (${u.kyc.fullName})`
+      : '⚠️ ຍັງບໍ່ໄດ້ຢືນຢັນ KYC';
+    document.getElementById('sel-demo-bals').textContent =
+      `USD: ${formatUSD(u.balances.USD)} | BTC: ${Number(u.balances.BTC || 0).toFixed(4)} | ETH: ${Number(u.balances.ETH || 0).toFixed(4)}`;
+    document.getElementById('sel-real-bals').textContent =
+      `USD: ${formatUSD(u.realBalances.USD)} | BTC: ${Number(u.realBalances.BTC || 0).toFixed(4)} | ETH: ${Number(u.realBalances.ETH || 0).toFixed(4)}`;
+    if (u.kyc?.fullName) document.getElementById('admin-kyc-name').value = u.kyc.fullName;
+    if (u.kyc?.docId) document.getElementById('admin-kyc-doc').value = u.kyc.docId;
+  }
+
+  // --- Admin Actions ---
+  document.getElementById('btn-apply-adjust').addEventListener('click', async () => {
+    const msg = document.getElementById('admin-msg');
+    const email = document.getElementById('admin-target-user').value;
+    const u = email ? store.users[email] : null;
+    if (!u) return;
+    ensureUserSchema(u);
+
+    const wType = document.getElementById('adj-wallet-type').value; // 'demo' | 'real'
+    const asset = document.getElementById('adj-asset').value;
+    const amt = parseFloat(document.getElementById('adj-amount').value);
+    const reason = document.getElementById('adj-reason').value.trim() || 'Admin Balance Adjustment';
+
+    if (!amt || isNaN(amt)) {
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ';
+      return;
+    }
+
+    const targetBals = wType === 'real' ? u.realBalances : u.balances;
+    const targetHist = wType === 'real' ? u.realHistory : u.history;
+    const nextVal = Number(targetBals[asset] || 0) + amt;
+    if (nextVal < -1e-8) {
+      msg.style.color = 'var(--red)';
+      msg.textContent = `ຍອດ ${asset} ໃນກະເປົາ ${wType.toUpperCase()} ບໍ່ພຽງພໍໃຫ້ຕັດ`;
+      return;
+    }
+
+    targetBals[asset] = Math.max(0, nextVal);
+    const signStr = amt >= 0 ? `+${amt}` : `${amt}`;
+    targetHist.unshift({
+      time: new Date().toLocaleTimeString('lo-LA'),
+      type: amt >= 0 ? 'ADMIN CREDIT' : 'ADMIN DEBIT',
+      asset,
+      amount: `${signStr} ${asset}`,
+      detail: `[${wType.toUpperCase()}] ${reason}`,
+      statusOrPnl: 'Admin Approved'
+    });
+    if (targetHist.length > 60) targetHist.pop();
+
+    saveStore();
+    logAdminAction(email, amt >= 0 ? 'ADMIN CREDIT' : 'ADMIN DEBIT', asset, `${signStr} ${asset}`, `[${wType.toUpperCase()}] ${reason}`);
+    if (window.vongAdminCloud) {
+      await window.vongAdminCloud.syncUserToCloud(u);
+    }
+    document.getElementById('adj-amount').value = '';
+    renderAdminDashboard();
+    msg.style.color = 'var(--green)';
+    msg.textContent = `ປັບຍອດ ${signStr} ${asset} (${wType.toUpperCase()}) ໃຫ້ ${u.name} ແລະ ຊິ້ງໄປຫ້ອງ User ແລ້ວ!`;
+  });
+
+  document.getElementById('btn-approve-kyc').addEventListener('click', async () => {
+    const msg = document.getElementById('admin-msg');
+    const email = document.getElementById('admin-target-user').value;
+    const u = email ? store.users[email] : null;
+    if (!u) return;
+    ensureUserSchema(u);
+
+    const fullName = document.getElementById('admin-kyc-name').value.trim() || u.name;
+    const docId = document.getElementById('admin-kyc-doc').value.trim() || 'ADMIN-VERIFIED';
+    u.kyc = {
+      verified: true,
+      fullName,
+      docId,
+      verifiedAt: new Date().toLocaleString('lo-LA')
+    };
+    u.realHistory.unshift({
+      time: new Date().toLocaleTimeString('lo-LA'),
+      type: 'KYC APPROVED',
+      asset: 'REAL',
+      amount: '-',
+      detail: `ອະນຸມັດໂດຍ Admin (${fullName})`,
+      statusOrPnl: 'Verified'
+    });
+    saveStore();
+    logAdminAction(email, 'KYC APPROVED', 'REAL', '-', `${fullName} (${docId})`);
+    if (window.vongAdminCloud) await window.vongAdminCloud.syncUserToCloud(u);
+    renderAdminDashboard();
+    msg.style.color = 'var(--green)';
+    msg.textContent = `ອະນຸມັດ KYC ໃຫ້ ${u.name} ສຳເລັດ!`;
+  });
+
+  document.getElementById('btn-revoke-kyc').addEventListener('click', async () => {
+    const msg = document.getElementById('admin-msg');
+    const email = document.getElementById('admin-target-user').value;
+    const u = email ? store.users[email] : null;
+    if (!u) return;
+    ensureUserSchema(u);
+    u.kyc.verified = false;
+    saveStore();
+    logAdminAction(email, 'KYC REVOKED', 'REAL', '-', 'ຍົກເລີກສະຖານະ KYC');
+    if (window.vongAdminCloud) await window.vongAdminCloud.syncUserToCloud(u);
+    renderAdminDashboard();
+    msg.style.color = 'var(--warn)';
+    msg.textContent = `ຍົກເລີກ KYC ຂອງ ${u.name} ແລ້ວ`;
+  });
+
+  document.getElementById('btn-reset-user-2fa').addEventListener('click', async () => {
+    const msg = document.getElementById('admin-msg');
+    const email = document.getElementById('admin-target-user').value;
+    const u = email ? store.users[email] : null;
+    if (!u) return;
+    u.twoFactorEnabled = false;
+    u.history.unshift({
+      time: new Date().toLocaleTimeString('lo-LA'),
+      type: 'ADMIN 2FA RESET',
+      asset: 'SECURITY',
+      amount: '-',
+      detail: 'ແອັດມິ້ນປິດ 2FA ໃຫ້ຕາມຄຳຮ້ອງຂໍ',
+      statusOrPnl: 'Updated'
+    });
+    saveStore();
+    logAdminAction(email, '2FA RESET', 'SECURITY', '-', 'Admin disabled 2FA');
+    if (window.vongAdminCloud) await window.vongAdminCloud.syncUserToCloud(u);
+    renderAdminDashboard();
+    msg.style.color = 'var(--green)';
+    msg.textContent = `ປິດ 2FA ໃຫ້ບັນຊີ ${u.email} ສຳເລັດ`;
+  });
+
+  document.getElementById('btn-send-announce').addEventListener('click', async () => {
+    const msg = document.getElementById('admin-msg');
+    const title = document.getElementById('ann-title').value.trim();
+    const body = document.getElementById('ann-body').value.trim();
+    if (!title || !body) {
+      msg.style.color = 'var(--red)';
+      msg.textContent = 'ກະລຸນາປ້ອນຫົວຂໍ້ ແລະ ຂໍ້ຄວາມປະກາດ';
+      return;
+    }
+    const usersList = Object.values(store.users || {});
+    usersList.forEach(u => {
+      ensureUserSchema(u);
+      u.history.unshift({
+        time: new Date().toLocaleTimeString('lo-LA'),
+        type: 'ADMIN NOTICE',
+        asset: 'SYSTEM',
+        amount: '-',
+        detail: `📢 ${title}: ${body}`,
+        statusOrPnl: 'Broadcast'
+      });
+      if (u.history.length > 60) u.history.pop();
+    });
+    saveStore();
+    logAdminAction('ALL USERS', 'BROADCAST', 'SYSTEM', `${usersList.length} users`, `${title}: ${body}`);
+    if (window.vongAdminCloud) {
+      for (const u of usersList) {
+        await window.vongAdminCloud.syncUserToCloud(u);
+      }
+    }
+    document.getElementById('ann-title').value = '';
+    document.getElementById('ann-body').value = '';
+    renderAdminDashboard();
+    msg.style.color = 'var(--green)';
+    msg.textContent = `ສົ່ງປະກາດໄປຫາ ${usersList.length} ບັນຊີໃນຫ້ອງ User ສຳເລັດ!`;
+  });
+
+  // UI Tabs & Controls
+  document.getElementById('admin-action-tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    document.querySelectorAll('#admin-action-tabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('panel-adjust').classList.toggle('hidden', act !== 'adjust');
+    document.getElementById('panel-kyc').classList.toggle('hidden', act !== 'kyc');
+    document.getElementById('panel-announce').classList.toggle('hidden', act !== 'announce');
+    document.getElementById('admin-msg').textContent = '';
+  });
+
+  document.getElementById('log-filter-tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    currentLogFilter = btn.dataset.filter;
+    document.querySelectorAll('#log-filter-tabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderAdminDashboard();
+  });
+
+  document.getElementById('admin-target-user').addEventListener('change', updateSelectedUserSummary);
+  document.getElementById('user-search').addEventListener('input', renderAdminDashboard);
+
+  document.getElementById('btn-sync-now').addEventListener('click', async () => {
+    store = loadStore();
+    if (window.vongAdminCloud) {
+      await window.vongAdminCloud.pullAllFromCloud();
+    }
+    renderAdminDashboard();
+  });
+
+  document.getElementById('btn-open-user-room').addEventListener('click', () => {
+    window.open('./vongtrade-intl-v2.html', '_blank', 'noopener');
+  });
+
+  checkAdminSession();
+  renderAdminDashboard();
+</script>
+
+<!-- Firebase Firestore Real-Time Bridge (Same Project as User Room: vongtrade-app) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    getDocs,
+    setDoc,
+    onSnapshot
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCZXmqa-gfyUJzQz9WCLP3u_cZbetX5rMo",
+    authDomain: "vongtrade-app.firebaseapp.com",
+    projectId: "vongtrade-app",
+    storageBucket: "vongtrade-app.firebasestorage.app",
+    messagingSenderId: "869414169215",
+    appId: "1:869414169215:web:f84e6f8bd8f29f4d106d4a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const pill = document.getElementById('sync-status-pill');
+
+  function docIdForEmail(email) {
+    return encodeURIComponent(String(email || '').trim().toLowerCase());
+  }
+
+  window.vongAdminCloud = {
+    async pullAllFromCloud() {
+      try {
+        const snap = await getDocs(collection(db, 'vongtrade_users'));
+        snap.forEach(d => {
+          const data = d.data();
+          if (data && data.email) {
+            store.users[data.email.toLowerCase()] = ensureUserSchema(data);
+          }
+        });
+        saveStore();
+        if (pill) {
+          pill.textContent = '🟢 ເຊື່ອມຕໍ່ຫ້ອງ User ແລ້ວ (Firestore + Local Live)';
+          pill.classList.remove('warn');
+        }
+        renderAdminDashboard();
+      } catch (_) {
+        if (pill) {
+          pill.textContent = '🟡 ເຊື່ອມຕໍ່ຜ່ານ Local Browser Sync';
+          pill.classList.add('warn');
+        }
+      }
+    },
+
+    async syncUserToCloud(user) {
+      if (!user || !user.email) return;
+      try {
+        await setDoc(doc(db, 'vongtrade_users', docIdForEmail(user.email)), user, { merge: true });
+      } catch (_) {}
+    },
+
+    async pushAdminLogToCloud(entry) {
+      try {
+        const id = 'ADM-' + Date.now().toString(36).toUpperCase();
+        await setDoc(doc(db, 'vongtrade_admin_logs', id), {
+          ...entry,
+          createdAt: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+  };
+
+  // Real-time listener on vongtrade_users collection
+  try {
+    onSnapshot(collection(db, 'vongtrade_users'), (snap) => {
+      snap.forEach(d => {
+        const data = d.data();
+        if (data && data.email) {
+          store.users[data.email.toLowerCase()] = ensureUserSchema(data);
+        }
+      });
+      saveStore();
+      if (pill) {
+        pill.textContent = '🟢 Real-Time Sync ກັບຫ້ອງ User (Firestore Live)';
+        pill.classList.remove('warn');
+      }
+      renderAdminDashboard();
+    }, () => {
+      if (pill) {
+        pill.textContent = '🟡 Local Storage Sync Mode (Same Browser)';
+        pill.classList.add('warn');
+      }
+    });
+  } catch (_) {}
+</script>
+</body>
+</html>
