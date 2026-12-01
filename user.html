@@ -2098,8 +2098,8 @@ const auth = (typeof firebase !== "undefined" && firebase.apps && firebase.apps.
   : null;
 
 const SEED_TOP_100 = [
-  ["BTC", "Bitcoin", "bitcoin", 91450.0, 2.45, 1805000000000],
-  ["ETH", "Ethereum", "ethereum", 3420.5, 1.82, 411000000000],
+  ["BTC", "Bitcoin", "bitcoin", 61111.62, 2.69, 1210000000000],
+  ["ETH", "Ethereum", "ethereum", 1714.53, 3.10, 206000000000],
   ["USDT", "Tether", "tether", 1.0, 0.01, 138000000000],
   ["BNB", "BNB", "binancecoin", 645.2, 1.15, 93500000000],
   ["SOL", "Solana", "solana", 218.4, 4.12, 103000000000],
@@ -2927,11 +2927,27 @@ async function signInWithGoogle() {
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    const result = await auth.signInWithPopup(provider);
-    const gUser = result.user;
+    let gUser = null;
+    try {
+      const result = await auth.signInWithPopup(provider);
+      gUser = result && result.user ? result.user : null;
+    } catch (popupErr) {
+      const code = String((popupErr && popupErr.code) || "");
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/popup-closed-by-user" ||
+        code === "auth/operation-not-supported-in-this-environment" ||
+        code === "auth/cancelled-popup-request"
+      ) {
+        await auth.signInWithRedirect(provider);
+        return;
+      }
+      throw popupErr;
+    }
     if (gUser) {
       const uid = ensureGoogleUser("google_" + gUser.uid);
-      document.getElementById("userIdInput").value = uid;
+      const uidEl = document.getElementById("userIdInput");
+      if (uidEl) uidEl.value = uid;
       saveSharedState();
       await syncUserWalletToSheets(uid, sharedState.users[uid]);
       await syncFromGoogleSheets(renderUserAll);
@@ -2940,7 +2956,8 @@ async function signInWithGoogle() {
     }
   } catch (err) {
     console.warn("Google Sign-In failed:", err);
-    showToast(t("googleLoginFail"));
+    const errMsg = (err && err.message) ? ` (${err.message})` : "";
+    showToast(t("googleLoginFail") + errMsg);
   }
 }
 
@@ -2953,11 +2970,22 @@ async function signOutGoogle() {
 }
 
 if (auth) {
+  auth.getRedirectResult().then((res) => {
+    if (res && res.user) {
+      currentGoogleUser = res.user;
+      const uid = ensureGoogleUser("google_" + res.user.uid);
+      const uidEl = document.getElementById("userIdInput");
+      if (uidEl) uidEl.value = uid;
+      renderUserAll();
+    }
+  }).catch(() => {});
+
   auth.onAuthStateChanged((user) => {
     currentGoogleUser = user || null;
     if (user) {
       const uid = ensureGoogleUser("google_" + user.uid);
-      document.getElementById("userIdInput").value = uid;
+      const uidEl = document.getElementById("userIdInput");
+      if (uidEl) uidEl.value = uid;
       syncFromGoogleSheets(renderUserAll);
     }
     renderUserAll();
@@ -3982,45 +4010,93 @@ function rollNewCandleTick() {
 }
 
 async function fetchLiveGlobalMarketPrices() {
-  try {
-    const ids = TOP_100_COINS.slice(0, 50).map((c) => c.cgId).join(",");
-    const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&order=market_cap_desc&per_page=50&page=1&sparkline=false`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) throw new Error("Market API status " + res.status);
-    const data = await res.json();
-    if (!Array.isArray(data) || !data.length) throw new Error("Empty market data");
+  let updatedAny = false;
 
-    const byId = new Map(data.map((item) => [item.id, item]));
-    TOP_100_COINS.forEach((coin) => {
-      const remote = byId.get(coin.cgId);
-      if (remote && typeof remote.current_price === "number" && remote.current_price > 0) {
-        updateCoinLatestCandle(coin, remote.current_price);
-        if (typeof remote.price_change_percentage_24h === "number") {
-          coin.change24h = Number(remote.price_change_percentage_24h.toFixed(2));
-        }
-        if (typeof remote.market_cap === "number" && remote.market_cap > 0) {
-          coin.marketCap = remote.market_cap;
+  // 1) Primary fast live feed: Binance public ticker API (fast, real-time global crypto prices)
+  try {
+    const bnRes = await fetch("https://api.binance.com/api/v3/ticker/24hr", { cache: "no-store" });
+    if (bnRes.ok) {
+      const bnList = await bnRes.json();
+      if (Array.isArray(bnList) && bnList.length) {
+        const bySymbol = new Map();
+        bnList.forEach((row) => {
+          if (row && typeof row.symbol === "string" && row.symbol.endsWith("USDT")) {
+            const baseSym = row.symbol.slice(0, -4);
+            bySymbol.set(baseSym, row);
+          }
+        });
+
+        TOP_100_COINS.forEach((coin) => {
+          if (coin.sym === "USDT" || coin.sym === "USDC") {
+            updateCoinLatestCandle(coin, 1.0);
+            coin.change24h = 0.0;
+            updatedAny = true;
+            return;
+          }
+          const match = bySymbol.get(coin.sym);
+          if (match) {
+            const lastPrice = parseFloat(match.lastPrice);
+            const pctChange = parseFloat(match.priceChangePercent);
+            const quoteVol = parseFloat(match.quoteVolume);
+            if (Number.isFinite(lastPrice) && lastPrice > 0) {
+              updateCoinLatestCandle(coin, lastPrice);
+              updatedAny = true;
+            }
+            if (Number.isFinite(pctChange)) {
+              coin.change24h = Number(pctChange.toFixed(2));
+            }
+            if (Number.isFinite(quoteVol) && quoteVol > 0) {
+              coin.marketCap = Math.max(coin.marketCap || 0, Math.round(quoteVol * 45));
+            }
+          }
+        });
+      }
+    }
+  } catch (_) {}
+
+  // 2) Secondary / fallback feed: CoinGecko markets API
+  if (!updatedAny) {
+    try {
+      const ids = TOP_100_COINS.slice(0, 50).map((c) => c.cgId).join(",");
+      const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&order=market_cap_desc&per_page=50&page=1&sparkline=false`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          const byId = new Map(data.map((item) => [item.id, item]));
+          TOP_100_COINS.forEach((coin) => {
+            const remote = byId.get(coin.cgId);
+            if (remote && typeof remote.current_price === "number" && remote.current_price > 0) {
+              updateCoinLatestCandle(coin, remote.current_price);
+              if (typeof remote.price_change_percentage_24h === "number") {
+                coin.change24h = Number(remote.price_change_percentage_24h.toFixed(2));
+              }
+              if (typeof remote.market_cap === "number" && remote.market_cap > 0) {
+                coin.marketCap = remote.market_cap;
+              }
+              updatedAny = true;
+            }
+          });
         }
       }
-    });
-
-    checkAndFillPendingLimitOrders();
-    isLiveGlobalFeed = true;
-    renderMarketFeedBadge();
-    renderCandlestickChart();
-    renderOrderBook();
-    renderGlobalPositions();
-    renderTop100Table();
-    updateFeeAndBudgetPreview();
-  } catch (_) {
-    isLiveGlobalFeed = false;
-    renderMarketFeedBadge();
+    } catch (_) {}
   }
+
+  checkAndFillPendingLimitOrders();
+  isLiveGlobalFeed = updatedAny;
+  renderMarketFeedBadge();
+  renderCandlestickChart();
+  renderOrderBook();
+  renderGlobalPositions();
+  renderTop100Table();
+  updateFeeAndBudgetPreview();
 }
 
 setInterval(() => {
   TOP_100_COINS.forEach((c) => {
-    const jitter = (Math.random() - 0.495) * 0.0025;
+    const jitter = isLiveGlobalFeed
+      ? (Math.random() - 0.5) * 0.0004
+      : (Math.random() - 0.495) * 0.0025;
     updateCoinLatestCandle(c, c.price * (1 + jitter));
   });
   checkAndFillPendingLimitOrders();
@@ -4037,55 +4113,7 @@ setInterval(() => {
 }, 15000);
 
 fetchLiveGlobalMarketPrices();
-setInterval(fetchLiveGlobalMarketPrices, 30000);
-
-const chartCanvasEl = document.getElementById("globalPriceCanvas");
-if (chartCanvasEl) {
-  chartCanvasEl.addEventListener("mousemove", (e) => {
-    const coin = getSelectedCoinObj();
-    const candles = coin.candles || [];
-    if (!candles.length) return;
-    const rect = chartCanvasEl.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const padLeft = 14;
-    const rightAxisW = 84;
-    const plotW = Math.max(80, rect.width - padLeft - rightAxisW);
-    const slotW = plotW / candles.length;
-    const idx = Math.floor((x - padLeft) / slotW);
-    hoverCandleIndex = (idx >= 0 && idx < candles.length) ? idx : -1;
-    renderCandlestickChart();
-  });
-  chartCanvasEl.addEventListener("mouseleave", () => {
-    hoverCandleIndex = -1;
-    renderCandlestickChart();
-  });
-}
-window.addEventListener("resize", renderCandlestickChart);
-
-function renderUserAll() {
-  const curUid = getAuthenticatedUid();
-  if (curUid && !isGuestMode() && Array.isArray(sharedState.requests)) {
-    sharedState.requests.forEach((r) => {
-      if (r && r.uid === curUid && r.type === "withdraw" && String(r.accountInfo || "").trim()) {
-        if (!getRememberedWithdrawAccount(curUid, r.method)) {
-          rememberWithdrawAccount(curUid, r.method, r.accountInfo);
-        }
-      }
-    });
-  }
-  renderI18n();
-  renderGoogleAuthUI();
-  syncWithdrawAccountInputForCurrentUser(false);
-  syncUserRoomSelect();
-  renderBalances();
-  renderUserTable();
-  updateDepositRatePreview();
-  populateGlobalCoinSelect();
-  syncGlobalModeControls();
-  renderCandlestickChart();
-  renderOrderBook();
-  renderGlobalPositions();
-  renderTop100Table();
+setInterval(fetchLiveGlobalMarketPrices, 10000);
   if (typeof renderGregorianTradeCalendar === "function") {
     renderGregorianTradeCalendar();
   }
