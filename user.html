@@ -3700,7 +3700,110 @@ renderUserAll();
 
   rebuildMethodOptions();
 })();
-        
+       (function syncUserWithAdminPaymentMethods() {
+  const PM_KEY = "vongtrade_payment_methods_v1";
+  const CH_NAME = "vongtrade_realtime_channel_v1";
+
+  function getAdminActiveMethods() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+      if (Array.isArray(raw)) {
+        return raw.filter((x) => x && x.active && String(x.name || "").trim());
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function applyAdminPaymentToForm() {
+    const list = getAdminActiveMethods();
+    if (!list.length) return;
+
+    const methodSel = document.getElementById("txMethod");
+    const typeEl = document.getElementById("txType");
+    const boxEl = document.getElementById("paymentReceivingBox");
+    const nameEl = document.getElementById("recvAccountName");
+    const numEl = document.getElementById("recvAccountNumber");
+    const noteEl = document.getElementById("recvNetworkNote");
+    const qrWrap = document.getElementById("recvQrWrap");
+    const qrImg = document.getElementById("recvQrImg");
+    const rateInput = document.getElementById("txRateInput");
+    const badgeEl = document.getElementById("depositHeaderRateBadge");
+    const formulaEl = document.getElementById("txRateFormulaText");
+    const calcEl = document.getElementById("txConvertedAmountText");
+    const amountEl = document.getElementById("txAmount");
+
+    if (methodSel) {
+      const prev = methodSel.value;
+      methodSel.innerHTML = list
+        .map((x) => `<option value="${String(x.name).replace(/"/g, "&quot;")}">${x.name}</option>`)
+        .join("");
+      methodSel.value = list.some((x) => x.name === prev) ? prev : list[0].name;
+    }
+
+    const chosenName = methodSel ? methodSel.value : list[0].name;
+    const chosen = list.find((x) => x.name === chosenName) || list[0];
+    if (!chosen) return;
+
+    const isWithdraw = typeEl && typeEl.value === "withdraw";
+    if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
+    if (nameEl) nameEl.textContent = chosen.name;
+    if (numEl) numEl.textContent = chosen.account || "-";
+    if (noteEl) noteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
+
+    if (qrWrap && qrImg) {
+      if (chosen.qr && !isWithdraw) {
+        qrImg.src = chosen.qr;
+        qrWrap.style.display = "block";
+      } else {
+        qrImg.removeAttribute("src");
+        qrWrap.style.display = "none";
+      }
+    }
+
+    if (rateInput) {
+      const isCrypto = chosen.type === "crypto" || /usdt|crypto|trc20|bep20/i.test(chosen.name || "");
+      let rateVal = 21900;
+      let curr = "LAK";
+
+      if (isCrypto) {
+        rateVal = 1;
+        curr = "USDT";
+      } else if (typeof getRateMetaForMethod === "function") {
+        const meta = getRateMetaForMethod(chosen.name, typeEl ? typeEl.value : "deposit");
+        rateVal = Number(meta.rate || 21900);
+        curr = meta.currency || "LAK";
+      }
+
+      rateInput.value = String(rateVal);
+      const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
+      const conv = usdAmt * rateVal;
+      const fmtRate = (curr === "LAK" || curr === "VND") ? Math.round(rateVal).toLocaleString() : rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
+      const fmtConv = (curr === "LAK" || curr === "VND") ? Math.round(conv).toLocaleString() : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (badgeEl) badgeEl.textContent = `1 USD = ${fmtRate} ${curr}`;
+      if (formulaEl) formulaEl.textContent = `ເລດຈາກ Admin: 1 USD = ${fmtRate} ${curr}`;
+      if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${fmtConv} ${curr}`;
+    }
+  }
+
+  document.getElementById("txMethod")?.addEventListener("change", applyAdminPaymentToForm);
+  document.getElementById("txType")?.addEventListener("change", applyAdminPaymentToForm);
+  document.getElementById("txAmount")?.addEventListener("input", applyAdminPaymentToForm);
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === PM_KEY) applyAdminPaymentToForm();
+  });
+
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel(CH_NAME);
+    ch.addEventListener("message", (ev) => {
+      if (ev.data?.type === "PAYMENT_METHODS_SYNC") applyAdminPaymentToForm();
+    });
+  }
+
+  applyAdminPaymentToForm();
+  setInterval(applyAdminPaymentToForm, 1500);
+})(); 
 </script>
 </body>
 </html>
