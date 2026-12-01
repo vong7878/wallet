@@ -4038,8 +4038,16 @@ renderUserAll();
       ? getSelectedCoinObj()
       : { sym: "BTC", name: "Bitcoin", price: 91450, change24h: 2.45 };
 
-    const curPrice = Math.max(0.0000001, Number(coin.price) || 0);
+    const latestCandleClose = Array.isArray(coin.candles) && coin.candles.length
+      ? Number(coin.candles[coin.candles.length - 1].close)
+      : 0;
+    const rawPrice = Number(coin.price) || latestCandleClose || 0;
+    const curPrice = Math.max(0.0000001, rawPrice);
     priceEl.textContent = `${formatCoinPrice(curPrice)} (${coin.sym})`;
+    const headerPriceEl = document.getElementById("gmSelectedCoinPrice");
+    if (headerPriceEl) {
+      headerPriceEl.textContent = formatCoinPrice(curPrice);
+    }
 
     const base = KNOWN_RANGES[coin.sym] || buildDynamicRanges(coin);
     const rows = [
@@ -4309,3 +4317,4 @@ renderUserAll();
 </script>
 </body>
 </html>
+ก
