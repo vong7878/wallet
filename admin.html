@@ -354,6 +354,30 @@
       </div>
     </section>
 
+    <section class="card">
+      <h2 class="card-title">
+        <span>ຕັ້ງຄ່າເລດຊ່ອງທາງຝາກ-ຖອນ (Deposit / Withdraw Channel Rates)</span>
+        <span class="hint" id="rateSyncBadge">ຊິ້ງໄປຫາ User & Google Sheets</span>
+      </h2>
+      <div class="grid-2" style="gap:12px;">
+        <label>
+          <span>BCEL / Bank Transfer (LAK per 1 USD)</span>
+          <input id="rateLakInput" type="number" min="0.0001" step="1" value="21800" />
+        </label>
+        <label>
+          <span>QR PromptPay / VietQR (THB per 1 USD)</span>
+          <input id="rateThbInput" type="number" min="0.0001" step="0.01" value="34.5" />
+        </label>
+        <label>
+          <span>USDT (TRC20 / BEP20) (USD per 1 USD)</span>
+          <input id="rateUsdtInput" type="number" min="0.0001" step="0.0001" value="1" />
+        </label>
+      </div>
+      <div class="actions" style="margin-top:12px;">
+        <button id="saveRatesBtn" class="btn-primary" type="button">ບັນທຶກ & ຊິ້ງເລດໄປ User</button>
+      </div>
+    </section>
+
     <section class="grid-2">
       <div class="card">
         <h2 class="card-title" data-i18n="manualWalletTitle">Manual User Wallet Adjustment</h2>
@@ -418,6 +442,7 @@
               <th data-i18n="colType">Type</th>
               <th data-i18n="colWallet">Wallet</th>
               <th data-i18n="colAmount">Amount</th>
+              <th data-i18n="colRate">Rate</th>
               <th data-i18n="colMethod">Method & Ref</th>
               <th data-i18n="colSlip">Slip</th>
               <th data-i18n="colStatus">Status</th>
@@ -472,6 +497,12 @@ const ADMIN_SESSION_KEY = "vongtrade_admin_unlocked_session_v1";
 // SHA-256 digest of the configured admin passcode
 const ADMIN_PASS_SHA256 = "46545bc681049901359e5cf1088f95757e097d0dd5c52022a091846ec5670e1d";
 
+const DEFAULT_CHANNEL_RATES = {
+  "BCEL / Bank Transfer": { rate: 21800, currency: "LAK" },
+  "QR PromptPay / VietQR": { rate: 34.5, currency: "THB" },
+  "USDT (TRC20 / BEP20)": { rate: 1, currency: "USD" }
+};
+
 const I18N = {
   lo: {
     lockTitle: "ເຂົ້າສູ່ລະບົບ Admin",
@@ -503,6 +534,7 @@ const I18N = {
     colType: "ປະເພດ",
     colWallet: "ກະເປົາ",
     colAmount: "ຈຳນວນ",
+    colRate: "ເລດ & ຍອດແປງ",
     colMethod: "ຊ່ອງທາງ & ຂໍ້ມູນ",
     colSlip: "ບິນ",
     colStatus: "ສະຖານະ",
@@ -524,7 +556,8 @@ const I18N = {
     approvedToast: "ອະນຸມັດລາຍການແລະອັບເດດຍອດເງິນແລ້ວ",
     rejectedToast: "ປະຕິເສດລາຍການແລ້ວ",
     insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ",
-    adjSuccessToast: "ປັບຍອດເງິນສຳເລັດແລ້ວ"
+    adjSuccessToast: "ປັບຍອດເງິນສຳເລັດແລ້ວ",
+    ratesSavedToast: "ບັນທຶກແລະຊິ້ງເລດໄປຫາຝັ່ງ User ແລ້ວ"
   },
   th: {
     lockTitle: "เข้าสู่ระบบ Admin",
@@ -556,6 +589,7 @@ const I18N = {
     colType: "ประเภท",
     colWallet: "กระเป๋า",
     colAmount: "จำนวน",
+    colRate: "เรท & ยอดแปลง",
     colMethod: "ช่องทาง & รายละเอียด",
     colSlip: "สลิป",
     colStatus: "สถานะ",
@@ -577,60 +611,8 @@ const I18N = {
     approvedToast: "อนุมัติรายการและอัปเดตยอดเงินแล้ว",
     rejectedToast: "ปฏิเสธรายการแล้ว",
     insufficientToast: "ยอดเงินไม่เพียงพอ",
-    adjSuccessToast: "ปรับยอดเงินเรียบร้อยแล้ว"
-  },
-  vi: {
-    lockTitle: "Đăng nhập Admin",
-    lockSubtitle: "Nhập mật khẩu quản trị để mở khóa khu vực Admin.",
-    passwordLabel: "Mật khẩu",
-    unlockBtn: "Mở khóa Admin",
-    invalidPassMsg: "Mật khẩu không chính xác",
-    lockNowBtn: "Khóa màn hình",
-    roleAdmin: "Quản trị viên (Admin)",
-    adminOverviewTitle: "Tổng quan & Hàng đợi duyệt Real-Time",
-    pendingCountLabel: "Yêu cầu chờ duyệt",
-    approvedVolumeLabel: "Khối lượng đã duyệt (USD)",
-    trackedUsersLabel: "Người dùng đang theo dõi",
-    activeGlobalPosLabel: "Vị thế / Copy / Bot đang mở",
-    manualWalletTitle: "Điều chỉnh số dư thủ công",
-    targetUserLabel: "Mã người dùng mục tiêu (User ID)",
-    adjWalletLabel: "Ví",
-    adjDeltaLabel: "Mức điều chỉnh (+/- USD)",
-    applyAdjBtn: "Áp dụng điều chỉnh",
-    userBalancesListTitle: "Danh sách Ví người dùng (Real-Time)",
-    queueTitle: "Hàng đợi duyệt Nạp/Rút & Biên lai",
-    globalPositionsMonitorTitle: "Giám sát Spot / Futures / Options / Copy / Bot trực tiếp",
-    filterAll: "Tất cả",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "Thời gian",
-    colUser: "Người dùng",
-    colType: "Loại",
-    colWallet: "Ví",
-    colAmount: "Số tiền",
-    colMethod: "Kênh & Chi tiết",
-    colSlip: "Biên lai",
-    colStatus: "Trạng thái",
-    colActions: "Thao tác",
-    colMode: "Chế độ",
-    colCoin: "Coin",
-    colSide: "Hướng",
-    colSize: "Quy mô",
-    colEntry: "Giá vào",
-    colExtra: "Chi tiết",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "Duyệt",
-    rejectBtn: "Từ chối",
-    rejectPrompt: "Nhập lý do từ chối (nếu có):",
-    slipModalTitle: "Ảnh biên lai giao dịch",
-    noSlip: "Không có ảnh",
-    emptyText: "Chưa có giao dịch nào",
-    approvedToast: "Đã duyệt yêu cầu và cập nhật số dư",
-    rejectedToast: "Đã từ chối yêu cầu",
-    insufficientToast: "Số dư không đủ",
-    adjSuccessToast: "Đã điều chỉnh số dư"
+    adjSuccessToast: "ปรับยอดเงินเรียบร้อยแล้ว",
+    ratesSavedToast: "บันทึกและซิงก์เรทไปฝั่ง User แล้ว"
   },
   en: {
     lockTitle: "Admin Password Login",
@@ -662,6 +644,7 @@ const I18N = {
     colType: "Type",
     colWallet: "Wallet",
     colAmount: "Amount",
+    colRate: "Rate & Converted",
     colMethod: "Method & Ref",
     colSlip: "Slip",
     colStatus: "Status",
@@ -683,115 +666,13 @@ const I18N = {
     approvedToast: "Request approved and balance updated",
     rejectedToast: "Request rejected",
     insufficientToast: "Insufficient balance",
-    adjSuccessToast: "Balance adjusted"
-  },
-  zh: {
-    lockTitle: "管理员密码登录",
-    lockSubtitle: "请输入管理员密码以解锁管理控制台。",
-    passwordLabel: "密码",
-    unlockBtn: "解锁管理端",
-    invalidPassMsg: "密码错误",
-    lockNowBtn: "锁定",
-    roleAdmin: "管理端 (Admin)",
-    adminOverviewTitle: "管理总览与实时审核队列",
-    pendingCountLabel: "待审核申请",
-    approvedVolumeLabel: "已批准总额 (USD)",
-    trackedUsersLabel: "用户总数",
-    activeGlobalPosLabel: "活跃仓位 / 跟单 / 机器人",
-    manualWalletTitle: "手动调整用户余额",
-    targetUserLabel: "目标用户 ID",
-    adjWalletLabel: "钱包",
-    adjDeltaLabel: "调整金额 (+/- USD)",
-    applyAdjBtn: "应用余额调整",
-    userBalancesListTitle: "用户钱包列表 (Real-Time)",
-    queueTitle: "充提审核与凭证队列",
-    globalPositionsMonitorTitle: "实时 Spot / Futures / Options / Copy / Bot 列表",
-    filterAll: "全部",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "时间",
-    colUser: "用户",
-    colType: "类型",
-    colWallet: "钱包",
-    colAmount: "金额",
-    colMethod: "渠道与详情",
-    colSlip: "凭证",
-    colStatus: "状态",
-    colActions: "操作",
-    colMode: "模式",
-    colCoin: "币种",
-    colSide: "方向",
-    colSize: "规模",
-    colEntry: "入场价",
-    colExtra: "详情",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "批准",
-    rejectBtn: "拒绝",
-    rejectPrompt: "输入拒绝原因（可选）：",
-    slipModalTitle: "转账凭证预览",
-    noSlip: "无凭证",
-    emptyText: "暂无记录",
-    approvedToast: "已批准申请并更新余额",
-    rejectedToast: "已拒绝申请",
-    insufficientToast: "余额不足",
-    adjSuccessToast: "余额已调整"
-  },
-  ko: {
-    lockTitle: "관리자 비밀번호 로그인",
-    lockSubtitle: "관리자 화면을 열려면 비밀번호를 입력하세요.",
-    passwordLabel: "비밀번호",
-    unlockBtn: "잠금 해제",
-    invalidPassMsg: "비밀번호가 올바르지 않습니다",
-    lockNowBtn: "화면 잠금",
-    roleAdmin: "관리자 화면 (Admin)",
-    adminOverviewTitle: "관리자 개요 및 실시간 승인 대기열",
-    pendingCountLabel: "대기 중 요청",
-    approvedVolumeLabel: "승인 총액 (USD)",
-    trackedUsersLabel: "등록 사용자 수",
-    activeGlobalPosLabel: "활성 포지션 / 카피 / 봇",
-    manualWalletTitle: "사용자 지갑 수동 조정",
-    targetUserLabel: "대상 사용자 ID",
-    adjWalletLabel: "지갑",
-    adjDeltaLabel: "조정 금액 (+/- USD)",
-    applyAdjBtn: "잔액 조정 적용",
-    userBalancesListTitle: "사용자 지갑 목록 (Real-Time)",
-    queueTitle: "입출금 승인 및 증빙 대기열",
-    globalPositionsMonitorTitle: "실시간 Spot / Futures / Options / Copy / Bot 목록",
-    filterAll: "전체",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "시간",
-    colUser: "사용자",
-    colType: "유형",
-    colWallet: "지갑",
-    colAmount: "금액",
-    colMethod: "수단 및 상세",
-    colSlip: "증빙",
-    colStatus: "상태",
-    colActions: "관리",
-    colMode: "모드",
-    colCoin: "코인",
-    colSide: "포지션",
-    colSize: "규모",
-    colEntry: "진입가",
-    colExtra: "세부정보",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "승인",
-    rejectBtn: "거절",
-    rejectPrompt: "거절 사유 입력(선택):",
-    slipModalTitle: "이체 증빙 미리보기",
-    noSlip: "증빙 없음",
-    emptyText: "내역이 없습니다",
-    approvedToast: "요청이 승인되고 잔액이 업데이트되었습니다",
-    rejectedToast: "요청이 거절되었습니다",
-    insufficientToast: "잔액이 부족합니다",
-    adjSuccessToast: "잔액이 조정되었습니다"
+    adjSuccessToast: "Balance adjusted",
+    ratesSavedToast: "Exchange rates saved & synced to User"
   }
 };
+I18N.vi = { ...I18N.en, colRate: "Tỷ giá & Quy đổi" };
+I18N.zh = { ...I18N.en, colRate: "汇率与折算" };
+I18N.ko = { ...I18N.en, colRate: "환율 및 환산" };
 
 const sharedState = {
   lang: "lo",
@@ -800,7 +681,8 @@ const sharedState = {
     user_saisathone: { real: 250.0, demo: 10000.0 }
   },
   requests: [],
-  globalPositions: []
+  globalPositions: [],
+  channelRates: { ...DEFAULT_CHANNEL_RATES }
 };
 
 let realtimeChannel = null;
@@ -890,7 +772,8 @@ function broadcastLocalStateSync() {
           walletMode: sharedState.walletMode,
           users: sharedState.users,
           requests: sharedState.requests,
-          globalPositions: sharedState.globalPositions
+          globalPositions: sharedState.globalPositions,
+          channelRates: sharedState.channelRates
         },
         sentAt: Date.now()
       });
@@ -905,7 +788,8 @@ function saveSharedState() {
       walletMode: sharedState.walletMode,
       users: sharedState.users,
       requests: sharedState.requests,
-      globalPositions: sharedState.globalPositions
+      globalPositions: sharedState.globalPositions,
+      channelRates: sharedState.channelRates
     }));
   } catch (_) {}
   broadcastLocalStateSync();
@@ -921,7 +805,20 @@ function loadSharedState() {
     if (parsed.users) sharedState.users = parsed.users;
     if (Array.isArray(parsed.requests)) sharedState.requests = parsed.requests;
     if (Array.isArray(parsed.globalPositions)) sharedState.globalPositions = parsed.globalPositions;
+    if (parsed.channelRates && typeof parsed.channelRates === "object") {
+      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
+    }
   } catch (_) {}
+}
+
+function renderRateInputs() {
+  const rates = sharedState.channelRates || DEFAULT_CHANNEL_RATES;
+  const lakEl = document.getElementById("rateLakInput");
+  const thbEl = document.getElementById("rateThbInput");
+  const usdtEl = document.getElementById("rateUsdtInput");
+  if (lakEl) lakEl.value = String(rates["BCEL / Bank Transfer"]?.rate ?? 21800);
+  if (thbEl) thbEl.value = String(rates["QR PromptPay / VietQR"]?.rate ?? 34.5);
+  if (usdtEl) usdtEl.value = String(rates["USDT (TRC20 / BEP20)"]?.rate ?? 1);
 }
 
 function setSyncBadge(text, isLive = false) {
@@ -944,6 +841,9 @@ function initBroadcastRealtimeSync(onUpdate) {
       if (msg.payload.users) sharedState.users = msg.payload.users;
       if (Array.isArray(msg.payload.requests)) sharedState.requests = msg.payload.requests;
       if (Array.isArray(msg.payload.globalPositions)) sharedState.globalPositions = msg.payload.globalPositions;
+      if (msg.payload.channelRates && typeof msg.payload.channelRates === "object") {
+        sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
+      }
       saveSharedState();
       if (typeof onUpdate === "function") onUpdate();
       isApplyingRemoteSync = false;
@@ -985,17 +885,21 @@ async function syncFromGoogleSheets(onUpdate) {
     return;
   }
   try {
-    const res = await fetch(`${SHEETS_WEB_APP_URL}?action=syncAll&t=${Date.now()}`);
+    const res = await fetch(`${SHEETS_WEB_APP_URL}?action=syncAll&t=${Date.now()}`, { cache: "no-store" });
     const data = await res.json();
     if (!data || !data.ok) return;
 
     isApplyingRemoteSync = true;
+    if (data.channelRates && typeof data.channelRates === "object") {
+      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...data.channelRates };
+    }
     if (Array.isArray(data.requests)) {
       sharedState.requests = data.requests
         .filter((r) => r && r.id)
         .map((r) => ({
           ...r,
           amount: Number(r.amount || 0),
+          rate: Number(r.rate || 0),
           createdAt: Number(r.createdAt || Date.now()),
           updatedAt: Number(r.updatedAt || Date.now()),
           status: String(r.status || "pending")
@@ -1041,7 +945,7 @@ function initSheetsSync(onUpdate) {
   if (sheetsPollTimer) clearInterval(sheetsPollTimer);
   sheetsPollTimer = setInterval(() => {
     syncFromGoogleSheets(onUpdate);
-  }, 8000);
+  }, 5000);
 }
 
 window.addEventListener("storage", (e) => {
@@ -1115,6 +1019,17 @@ function renderSlipCell(slipBase64) {
   return `<img class="thumb" src="${slipBase64}" alt="slip" onclick="openSlipModal('${slipBase64.replace(/'/g, "")}')" />`;
 }
 
+function getRequestRateSummary(r) {
+  const fallback = sharedState.channelRates?.[r.method] || DEFAULT_CHANNEL_RATES["BCEL / Bank Transfer"];
+  const rateVal = Number(r.rate || fallback.rate || 1);
+  const curr = r.currency || fallback.currency || "LAK";
+  const conv = Number(r.amount || 0) * rateVal;
+  const convText = curr === "LAK"
+    ? Math.round(conv).toLocaleString()
+    : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<div>${rateVal.toLocaleString()} ${curr}</div><div class="hint">≈ ${convText} ${curr}</div>`;
+}
+
 async function setRequestStatus(reqId, nextStatus, rejectReason = "") {
   const req = sharedState.requests.find((r) => r.id === reqId);
   if (!req || req.status !== "pending") return;
@@ -1167,7 +1082,7 @@ function renderAdminRequestsTable() {
   });
 
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="hint">${t("emptyText")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="hint">${t("emptyText")}</td></tr>`;
     return;
   }
 
@@ -1178,6 +1093,7 @@ function renderAdminRequestsTable() {
       <td>${r.type}</td>
       <td>${String(r.walletMode || "real").toUpperCase()}</td>
       <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
+      <td>${getRequestRateSummary(r)}</td>
       <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
       <td>${renderSlipCell(r.slipBase64)}</td>
       <td>
@@ -1224,6 +1140,7 @@ function renderAdminGlobalPositions() {
 
 function renderAdminAll() {
   renderI18n();
+  renderRateInputs();
   renderKpis();
   renderWalletsTable();
   renderAdminRequestsTable();
@@ -1243,6 +1160,32 @@ function bindLangSelector(elId) {
 
 bindLangSelector("langSelect");
 bindLangSelector("lockLangSelect");
+
+document.getElementById("saveRatesBtn").addEventListener("click", async () => {
+  const lak = Math.max(0.0001, Number(document.getElementById("rateLakInput").value) || 21800);
+  const thb = Math.max(0.0001, Number(document.getElementById("rateThbInput").value) || 34.5);
+  const usdt = Math.max(0.0001, Number(document.getElementById("rateUsdtInput").value) || 1);
+
+  sharedState.channelRates = {
+    "BCEL / Bank Transfer": { rate: lak, currency: "LAK" },
+    "QR PromptPay / VietQR": { rate: thb, currency: "THB" },
+    "USDT (TRC20 / BEP20)": { rate: usdt, currency: "USD" }
+  };
+
+  saveSharedState();
+  await sheetsPost({
+    action: "updateRates",
+    channelRates: sharedState.channelRates,
+    updatedAt: Date.now()
+  });
+
+  const badge = document.getElementById("rateSyncBadge");
+  if (badge) {
+    badge.textContent = "ຊິ້ງເລດແລ້ວ: " + new Date().toLocaleTimeString();
+    badge.style.color = "#86efac";
+  }
+  showToast(t("ratesSavedToast"));
+});
 
 document.getElementById("applyAdjBtn").addEventListener("click", async () => {
   const uid = ensureUser(document.getElementById("adjUserId").value);
@@ -1273,1276 +1216,6 @@ document.getElementById("langSelect").value = sharedState.lang;
 document.getElementById("lockLangSelect").value = sharedState.lang;
 renderI18n();
 initSheetsSync(renderAdminAll);
-setAdminUnlocked(sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="lo">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VongTrade Global — Admin Access</title>
-<style>
-  :root {
-    --bg: #0b101b;
-    --panel: #121a2b;
-    --panel-2: #182338;
-    --border: rgba(148, 163, 184, 0.18);
-    --text: #eef2ff;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --bad: #ef4444;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Lao", "Noto Sans Thai", sans-serif;
-    background: radial-gradient(circle at top left, rgba(129, 140, 248, 0.14), transparent 45%), var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-  }
-  .lock-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .lock-card {
-    width: 100%;
-    max-width: 390px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    display: grid;
-    gap: 14px;
-  }
-  .lock-title {
-    margin: 0;
-    font-size: 1.15rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .pass-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .pass-wrap input {
-    width: 100%;
-    padding-right: 44px;
-  }
-  .eye-btn {
-    position: absolute;
-    right: 6px;
-    background: transparent;
-    border: none;
-    color: var(--muted);
-    padding: 6px 8px;
-    font-size: 0.9rem;
-  }
-  .eye-btn:hover { color: var(--text); }
-  #adminAppShell { display: none; }
-
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    background: rgba(11, 16, 27, 0.9);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-    font-size: 1.05rem;
-  }
-  .brand-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent-2), var(--warn));
-    box-shadow: 0 0 12px var(--accent-2);
-  }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-  select, input, textarea, button {
-    font-family: inherit;
-    color: var(--text);
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 0.92rem;
-  }
-  select:focus, input:focus, textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  button {
-    cursor: pointer;
-    font-weight: 600;
-    transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
-  }
-  button:active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border: none;
-    color: #061021;
-  }
-  .btn-ok {
-    background: rgba(34, 197, 94, 0.16);
-    border-color: rgba(34, 197, 94, 0.45);
-    color: #86efac;
-  }
-  .btn-bad {
-    background: rgba(239, 68, 68, 0.16);
-    border-color: rgba(239, 68, 68, 0.45);
-    color: #fca5a5;
-  }
-  .btn-ghost {
-    background: transparent;
-  }
-  .container {
-    max-width: 1240px;
-    margin: 22px auto;
-    padding: 0 18px 48px;
-    display: grid;
-    gap: 20px;
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 20px;
-  }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  }
-  .card-title {
-    margin: 0 0 14px;
-    font-size: 1.05rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .kpi-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-  }
-  .stat {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .stat-label { font-size: 0.8rem; color: var(--muted); }
-  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
-  .form-grid {
-    display: grid;
-    gap: 12px;
-  }
-  label {
-    display: grid;
-    gap: 6px;
-    font-size: 0.86rem;
-    color: var(--muted);
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-  }
-  th, td {
-    text-align: left;
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  th { color: var(--muted); font-weight: 600; }
-  .status-pill {
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .st-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-  .st-approved { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-  .st-rejected { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-  .thumb {
-    width: 46px;
-    height: 46px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-  }
-  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .toast-wrap {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 50;
-    display: grid;
-    gap: 8px;
-    max-width: 360px;
-  }
-  .toast {
-    background: var(--panel-2);
-    border: 1px solid var(--accent);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 0.88rem;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  }
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(3, 7, 18, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 60;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    max-width: 680px;
-    width: 100%;
-    padding: 18px;
-  }
-  .modal-card img {
-    max-height: 70vh;
-    width: 100%;
-    object-fit: contain;
-    border-radius: 10px;
-  }
-  .hint { font-size: 0.8rem; color: var(--muted); }
-  .err-msg { font-size: 0.84rem; color: #fca5a5; min-height: 18px; }
-</style>
-</head>
-<body>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script>
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCZXmqa-gfyUJzQz9WCLP3u_cZbetX5rMo",
-  authDomain: "vongtrade-app.firebaseapp.com",
-  projectId: "vongtrade-app",
-  storageBucket: "vongtrade-app.firebasestorage.app",
-  messagingSenderId: "869414169215",
-  appId: "1:869414169215:web:f84e6f8bd8f29f4d106d4a",
-  measurementId: "G-FCXR8GXMYE"
-};
-if (typeof firebase !== "undefined" && !firebase.apps.length && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
-  firebase.initializeApp(FIREBASE_CONFIG);
-}
-</script>
-
-<div id="adminLockScreen" class="lock-screen">
-  <form id="adminPinForm" class="lock-card" autocomplete="off">
-    <h1 class="lock-title">
-      <span data-i18n="lockTitle">Admin Password Login</span>
-      <select id="lockLangSelect" aria-label="Language">
-        <option value="lo">🇱🇦 ລາວ</option>
-        <option value="th">🇹🇭 ไทย</option>
-        <option value="vi">🇻🇳 Tiếng Việt</option>
-        <option value="en">🇺🇸 English</option>
-        <option value="zh">🇨🇳 中文</option>
-        <option value="ko">🇰🇷 한국어</option>
-      </select>
-    </h1>
-    <p class="hint" data-i18n="lockSubtitle">Enter admin password to unlock management tools.</p>
-    <label>
-      <span data-i18n="passwordLabel">Password</span>
-      <div class="pass-wrap">
-        <input
-          id="adminPassInput"
-          type="password"
-          inputmode="numeric"
-          autocomplete="new-password"
-          placeholder="••••••••"
-          required
-        />
-        <button id="togglePassVisBtn" class="eye-btn" type="button" aria-label="Show/Hide Password">👁</button>
-      </div>
-    </label>
-    <div id="lockErrorMsg" class="err-msg"></div>
-    <button class="btn-primary" type="submit" data-i18n="unlockBtn">Unlock Admin</button>
-    <a href="user.html" style="text-align:center;"><button class="btn-ghost" type="button" style="width:100%;">← User Web</button></a>
-  </form>
-</div>
-
-<div id="adminAppShell">
-  <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>VongTrade Global — <span data-i18n="roleAdmin">Admin View</span></span>
-    </div>
-    <div class="controls">
-      <select id="langSelect" aria-label="Language">
-        <option value="lo">🇱🇦 ລາວ</option>
-        <option value="th">🇹🇭 ไทย</option>
-        <option value="vi">🇻🇳 Tiếng Việt</option>
-        <option value="en">🇺🇸 English</option>
-        <option value="zh">🇨🇳 中文</option>
-        <option value="ko">🇰🇷 한국어</option>
-      </select>
-      <button id="lockAdminBtn" class="btn-ghost" type="button" data-i18n="lockNowBtn">Lock</button>
-      <a href="user.html"><button class="btn-primary" type="button">User Web ↗</button></a>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="card">
-      <h2 class="card-title">
-        <span data-i18n="adminOverviewTitle">Admin Overview & Real-Time Queue</span>
-        <span class="hint" id="syncStatusText">Real-Time Sync</span>
-      </h2>
-      <div class="kpi-row">
-        <div class="stat">
-          <div class="stat-label" data-i18n="pendingCountLabel">Pending Requests</div>
-          <div class="stat-val" id="kpiPending">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="approvedVolumeLabel">Approved Volume (USD)</div>
-          <div class="stat-val" id="kpiApprovedVol">$0.00</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="trackedUsersLabel">Tracked Users</div>
-          <div class="stat-val" id="kpiUsers">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="activeGlobalPosLabel">Active Global Positions / Bots</div>
-          <div class="stat-val" id="kpiPositions">0</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <div class="card">
-        <h2 class="card-title" data-i18n="manualWalletTitle">Manual User Wallet Adjustment</h2>
-        <div class="form-grid">
-          <label>
-            <span data-i18n="targetUserLabel">Target User ID</span>
-            <input id="adjUserId" type="text" value="user_saisathone" />
-          </label>
-          <div class="grid-2" style="gap:10px;">
-            <label>
-              <span data-i18n="adjWalletLabel">Wallet</span>
-              <select id="adjWalletMode">
-                <option value="real">REAL</option>
-                <option value="demo">DEMO</option>
-              </select>
-            </label>
-            <label>
-              <span data-i18n="adjDeltaLabel">Delta Amount (+/- USD)</span>
-              <input id="adjDelta" type="number" step="0.01" placeholder="50 or -20" />
-            </label>
-          </div>
-          <button id="applyAdjBtn" class="btn-primary" type="button" data-i18n="applyAdjBtn">Apply Balance Adjustment</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title" data-i18n="userBalancesListTitle">User Wallets (Real-Time)</h2>
-        <div style="overflow-x:auto;max-height:240px;overflow-y:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="colUser">User</th>
-                <th data-i18n="realBalanceLabel">REAL</th>
-                <th data-i18n="demoBalanceLabel">DEMO</th>
-              </tr>
-            </thead>
-            <tbody id="adminWalletsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">
-        <span data-i18n="queueTitle">Deposit / Withdraw Approval Queue</span>
-        <div class="actions">
-          <select id="filterStatus" aria-label="Filter Status">
-            <option value="all" data-i18n="filterAll">All</option>
-            <option value="pending" data-i18n="filterPending">Pending</option>
-            <option value="approved" data-i18n="filterApproved">Approved</option>
-            <option value="rejected" data-i18n="filterRejected">Rejected</option>
-          </select>
-          <input id="searchUser" type="search" placeholder="Search User ID..." />
-        </div>
-      </h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colTime">Time</th>
-              <th data-i18n="colUser">User</th>
-              <th data-i18n="colType">Type</th>
-              <th data-i18n="colWallet">Wallet</th>
-              <th data-i18n="colAmount">Amount</th>
-              <th data-i18n="colMethod">Method & Ref</th>
-              <th data-i18n="colSlip">Slip</th>
-              <th data-i18n="colStatus">Status</th>
-              <th data-i18n="colActions">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="adminRequestsBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title" data-i18n="globalPositionsMonitorTitle">Live Global Positions, Copy & Bots</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colTime">Time</th>
-              <th data-i18n="colUser">User</th>
-              <th data-i18n="colMode">Mode</th>
-              <th data-i18n="colCoin">Coin</th>
-              <th data-i18n="colSide">Side</th>
-              <th data-i18n="colSize">Size</th>
-              <th data-i18n="colEntry">Entry</th>
-              <th data-i18n="colExtra">Details</th>
-            </tr>
-          </thead>
-          <tbody id="adminGlobalPosBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong data-i18n="slipModalTitle">Transfer Slip Preview</strong>
-      <button id="closeModalBtn" class="btn-ghost" type="button">✕</button>
-    </div>
-    <img id="modalSlipImg" src="" alt="Full Slip" />
-  </div>
-</div>
-
-<div id="toastWrap" class="toast-wrap"></div>
-
-<script>
-  const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyN-r6ATlw0hGRAA8rpVptvurfNJ7O5KILpVQTt5zwQpc7d8fbz3w7rgcJ6R9vRkJk/exec";
-const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
-const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
-const ADMIN_SESSION_KEY = "vongtrade_admin_unlocked_session_v1";
-// SHA-256 digest of the configured admin passcode
-const ADMIN_PASS_SHA256 = "46545bc681049901359e5cf1088f95757e097d0dd5c52022a091846ec5670e1d";
-const I18N = {
-  lo: {
-    lockTitle: "ເຂົ້າສູ່ລະບົບ Admin",
-    lockSubtitle: "ກະລຸນາປ້ອນລະຫັດຜ່ານເພື່ອເຂົ້າໃຊ້ງານໜ້າ Admin.",
-    passwordLabel: "ລະຫັດຜ່ານ",
-    unlockBtn: "ເຂົ້າສູ່ລະບົບ",
-    invalidPassMsg: "ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ",
-    lockNowBtn: "ລັອກໜ້າຈໍ",
-    roleAdmin: "ໜ້າຜູ້ດູແລລະບົບ (Admin)",
-    adminOverviewTitle: "ພາບລວມ & ຄິວກວດສອບແບບ Real-Time",
-    pendingCountLabel: "ລາຍການລໍຖ້າກວດສອບ",
-    approvedVolumeLabel: "ຍອດອະນຸມັດແລ້ວ (USD)",
-    trackedUsersLabel: "ຈຳນວນຜູ້ໃຊ້ໃນລະບົບ",
-    activeGlobalPosLabel: "ອໍເດີ / Copy / Bot ທີ່ເປີດຢູ່",
-    manualWalletTitle: "ປັບຍອດເງິນຜູ້ໃຊ້ດ້ວຍຕົນເອງ",
-    targetUserLabel: "ລະຫັດຜູ້ໃຊ້ເປົ້າໝາຍ (User ID)",
-    adjWalletLabel: "ກະເປົາ",
-    adjDeltaLabel: "ຍອດເພີ່ມ / ຫຼຸດ (+/- USD)",
-    applyAdjBtn: "ບັນທຶກການປັບຍອດເງິນ",
-    userBalancesListTitle: "ລາຍຊື່ກະເປົາຜູ້ໃຊ້ (Real-Time)",
-    queueTitle: "ຄິວອະນຸມັດຝາກ-ຖອນ & ກວດສອບບິນ",
-    globalPositionsMonitorTitle: "ລາຍການ Spot / Futures / Options / Copy / Bot ແບບສົດ",
-    filterAll: "ທັງໝົດ",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "ເວລາ",
-    colUser: "ຜູ້ໃຊ້",
-    colType: "ປະເພດ",
-    colWallet: "ກະເປົາ",
-    colAmount: "ຈຳນວນ",
-    colMethod: "ຊ່ອງທາງ & ຂໍ້ມູນ",
-    colSlip: "ບິນ",
-    colStatus: "ສະຖານະ",
-    colActions: "ຈັດການ",
-    colMode: "ຮູບແບບ",
-    colCoin: "ຫຼຽນ",
-    colSide: "ຝັ່ງ",
-    colSize: "ຂະໜາດ",
-    colEntry: "ລາຄາເຂົ້າ",
-    colExtra: "ລາຍລະອຽດ",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "ອະນຸມັດ",
-    rejectBtn: "ປະຕິເສດ",
-    rejectPrompt: "ລະບຸເຫດຜົນທີ່ປະຕິເສດ (ຖ້າມີ):",
-    slipModalTitle: "ຮູບບິນຫຼັກຖານການໂອນ",
-    noSlip: "ບໍ່ມີບິນ",
-    emptyText: "ຍັງບໍ່ມີລາຍການ",
-    approvedToast: "ອະນຸມັດລາຍການແລະອັບເດດຍອດເງິນແລ້ວ",
-    rejectedToast: "ປະຕິເສດລາຍການແລ້ວ",
-    insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ",
-    adjSuccessToast: "ປັບຍອດເງິນສຳເລັດແລ້ວ"
-  },
-  th: {
-    lockTitle: "เข้าสู่ระบบ Admin",
-    lockSubtitle: "กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานหน้าผู้ดูแลระบบ",
-    passwordLabel: "รหัสผ่าน",
-    unlockBtn: "เข้าสู่ระบบ",
-    invalidPassMsg: "รหัสผ่านไม่ถูกต้อง",
-    lockNowBtn: "ล็อกหน้าจอ",
-    roleAdmin: "ฝั่งผู้ดูแลระบบ (Admin)",
-    adminOverviewTitle: "ภาพรวมและคิวตรวจสอบแบบ Real-Time",
-    pendingCountLabel: "รายการรออนุมัติ",
-    approvedVolumeLabel: "ยอดอนุมัติแล้ว (USD)",
-    trackedUsersLabel: "จำนวนผู้ใช้ในระบบ",
-    activeGlobalPosLabel: "สถานะ / Copy / Bot ที่เปิดอยู่",
-    manualWalletTitle: "ปรับยอดเงินผู้ใช้ด้วยตนเอง",
-    targetUserLabel: "รหัสผู้ใช้เป้าหมาย (User ID)",
-    adjWalletLabel: "กระเป๋า",
-    adjDeltaLabel: "ยอดเพิ่ม / ลด (+/- USD)",
-    applyAdjBtn: "บันทึกการปรับยอดเงิน",
-    userBalancesListTitle: "รายชื่อกระเป๋าผู้ใช้ (Real-Time)",
-    queueTitle: "คิวอนุมัติฝาก-ถอน & ตรวจสลิป",
-    globalPositionsMonitorTitle: "รายการ Spot / Futures / Options / Copy / Bot แบบสด",
-    filterAll: "ทั้งหมด",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "เวลา",
-    colUser: "ผู้ใช้",
-    colType: "ประเภท",
-    colWallet: "กระเป๋า",
-    colAmount: "จำนวน",
-    colMethod: "ช่องทาง & รายละเอียด",
-    colSlip: "สลิป",
-    colStatus: "สถานะ",
-    colActions: "จัดการ",
-    colMode: "โหมด",
-    colCoin: "เหรียญ",
-    colSide: "ฝั่ง",
-    colSize: "ขนาด",
-    colEntry: "ราคาเข้า",
-    colExtra: "รายละเอียด",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "อนุมัติ",
-    rejectBtn: "ปฏิเสธ",
-    rejectPrompt: "ระบุเหตุผลที่ปฏิเสธ (ถ้ามี):",
-    slipModalTitle: "รูปสลิปหลักฐานการโอน",
-    noSlip: "ไม่มีสลิป",
-    emptyText: "ยังไม่มีรายการ",
-    approvedToast: "อนุมัติรายการและอัปเดตยอดเงินแล้ว",
-    rejectedToast: "ปฏิเสธรายการแล้ว",
-    insufficientToast: "ยอดเงินไม่เพียงพอ",
-    adjSuccessToast: "ปรับยอดเงินเรียบร้อยแล้ว"
-  },
-  vi: {
-    lockTitle: "Đăng nhập Admin",
-    lockSubtitle: "Nhập mật khẩu quản trị để mở khóa khu vực Admin.",
-    passwordLabel: "Mật khẩu",
-    unlockBtn: "Mở khóa Admin",
-    invalidPassMsg: "Mật khẩu không chính xác",
-    lockNowBtn: "Khóa màn hình",
-    roleAdmin: "Quản trị viên (Admin)",
-    adminOverviewTitle: "Tổng quan & Hàng đợi duyệt Real-Time",
-    pendingCountLabel: "Yêu cầu chờ duyệt",
-    approvedVolumeLabel: "Khối lượng đã duyệt (USD)",
-    trackedUsersLabel: "Người dùng đang theo dõi",
-    activeGlobalPosLabel: "Vị thế / Copy / Bot đang mở",
-    manualWalletTitle: "Điều chỉnh số dư thủ công",
-    targetUserLabel: "Mã người dùng mục tiêu (User ID)",
-    adjWalletLabel: "Ví",
-    adjDeltaLabel: "Mức điều chỉnh (+/- USD)",
-    applyAdjBtn: "Áp dụng điều chỉnh",
-    userBalancesListTitle: "Danh sách Ví người dùng (Real-Time)",
-    queueTitle: "Hàng đợi duyệt Nạp/Rút & Biên lai",
-    globalPositionsMonitorTitle: "Giám sát Spot / Futures / Options / Copy / Bot trực tiếp",
-    filterAll: "Tất cả",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "Thời gian",
-    colUser: "Người dùng",
-    colType: "Loại",
-    colWallet: "Ví",
-    colAmount: "Số tiền",
-    colMethod: "Kênh & Chi tiết",
-    colSlip: "Biên lai",
-    colStatus: "Trạng thái",
-    colActions: "Thao tác",
-    colMode: "Chế độ",
-    colCoin: "Coin",
-    colSide: "Hướng",
-    colSize: "Quy mô",
-    colEntry: "Giá vào",
-    colExtra: "Chi tiết",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "Duyệt",
-    rejectBtn: "Từ chối",
-    rejectPrompt: "Nhập lý do từ chối (nếu có):",
-    slipModalTitle: "Ảnh biên lai giao dịch",
-    noSlip: "Không có ảnh",
-    emptyText: "Chưa có giao dịch nào",
-    approvedToast: "Đã duyệt yêu cầu và cập nhật số dư",
-    rejectedToast: "Đã từ chối yêu cầu",
-    insufficientToast: "Số dư không đủ",
-    adjSuccessToast: "Đã điều chỉnh số dư"
-  },
-  en: {
-    lockTitle: "Admin Password Login",
-    lockSubtitle: "Enter admin password to unlock management tools.",
-    passwordLabel: "Password",
-    unlockBtn: "Unlock Admin",
-    invalidPassMsg: "Invalid password",
-    lockNowBtn: "Lock",
-    roleAdmin: "Admin View",
-    adminOverviewTitle: "Admin Overview & Real-Time Queue",
-    pendingCountLabel: "Pending Requests",
-    approvedVolumeLabel: "Approved Volume (USD)",
-    trackedUsersLabel: "Tracked Users",
-    activeGlobalPosLabel: "Active Global Positions / Bots",
-    manualWalletTitle: "Manual User Wallet Adjustment",
-    targetUserLabel: "Target User ID",
-    adjWalletLabel: "Wallet",
-    adjDeltaLabel: "Delta Amount (+/- USD)",
-    applyAdjBtn: "Apply Balance Adjustment",
-    userBalancesListTitle: "User Wallets (Real-Time)",
-    queueTitle: "Deposit / Withdraw Approval Queue",
-    globalPositionsMonitorTitle: "Live Spot / Futures / Options / Copy / Bot Positions",
-    filterAll: "All",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "Time",
-    colUser: "User",
-    colType: "Type",
-    colWallet: "Wallet",
-    colAmount: "Amount",
-    colMethod: "Method & Ref",
-    colSlip: "Slip",
-    colStatus: "Status",
-    colActions: "Actions",
-    colMode: "Mode",
-    colCoin: "Coin",
-    colSide: "Side",
-    colSize: "Size",
-    colEntry: "Entry",
-    colExtra: "Details",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "Approve",
-    rejectBtn: "Reject",
-    rejectPrompt: "Optional rejection reason:",
-    slipModalTitle: "Transfer Slip Preview",
-    noSlip: "No slip",
-    emptyText: "No requests yet",
-    approvedToast: "Request approved and balance updated",
-    rejectedToast: "Request rejected",
-    insufficientToast: "Insufficient balance",
-    adjSuccessToast: "Balance adjusted"
-  },
-  zh: {
-    lockTitle: "管理员密码登录",
-    lockSubtitle: "请输入管理员密码以解锁管理控制台。",
-    passwordLabel: "密码",
-    unlockBtn: "解锁管理端",
-    invalidPassMsg: "密码错误",
-    lockNowBtn: "锁定",
-    roleAdmin: "管理端 (Admin)",
-    adminOverviewTitle: "管理总览与实时审核队列",
-    pendingCountLabel: "待审核申请",
-    approvedVolumeLabel: "已批准总额 (USD)",
-    trackedUsersLabel: "用户总数",
-    activeGlobalPosLabel: "活跃仓位 / 跟单 / 机器人",
-    manualWalletTitle: "手动调整用户余额",
-    targetUserLabel: "目标用户 ID",
-    adjWalletLabel: "钱包",
-    adjDeltaLabel: "调整金额 (+/- USD)",
-    applyAdjBtn: "应用余额调整",
-    userBalancesListTitle: "用户钱包列表 (Real-Time)",
-    queueTitle: "充提审核与凭证队列",
-    globalPositionsMonitorTitle: "实时 Spot / Futures / Options / Copy / Bot 列表",
-    filterAll: "全部",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "时间",
-    colUser: "用户",
-    colType: "类型",
-    colWallet: "钱包",
-    colAmount: "金额",
-    colMethod: "渠道与详情",
-    colSlip: "凭证",
-    colStatus: "状态",
-    colActions: "操作",
-    colMode: "模式",
-    colCoin: "币种",
-    colSide: "方向",
-    colSize: "规模",
-    colEntry: "入场价",
-    colExtra: "详情",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "批准",
-    rejectBtn: "拒绝",
-    rejectPrompt: "输入拒绝原因（可选）：",
-    slipModalTitle: "转账凭证预览",
-    noSlip: "无凭证",
-    emptyText: "暂无记录",
-    approvedToast: "已批准申请并更新余额",
-    rejectedToast: "已拒绝申请",
-    insufficientToast: "余额不足",
-    adjSuccessToast: "余额已调整"
-  },
-  ko: {
-    lockTitle: "관리자 비밀번호 로그인",
-    lockSubtitle: "관리자 화면을 열려면 비밀번호를 입력하세요.",
-    passwordLabel: "비밀번호",
-    unlockBtn: "잠금 해제",
-    invalidPassMsg: "비밀번호가 올바르지 않습니다",
-    lockNowBtn: "화면 잠금",
-    roleAdmin: "관리자 화면 (Admin)",
-    adminOverviewTitle: "관리자 개요 및 실시간 승인 대기열",
-    pendingCountLabel: "대기 중 요청",
-    approvedVolumeLabel: "승인 총액 (USD)",
-    trackedUsersLabel: "등록 사용자 수",
-    activeGlobalPosLabel: "활성 포지션 / 카피 / 봇",
-    manualWalletTitle: "사용자 지갑 수동 조정",
-    targetUserLabel: "대상 사용자 ID",
-    adjWalletLabel: "지갑",
-    adjDeltaLabel: "조정 금액 (+/- USD)",
-    applyAdjBtn: "잔액 조정 적용",
-    userBalancesListTitle: "사용자 지갑 목록 (Real-Time)",
-    queueTitle: "입출금 승인 및 증빙 대기열",
-    globalPositionsMonitorTitle: "실시간 Spot / Futures / Options / Copy / Bot 목록",
-    filterAll: "전체",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "시간",
-    colUser: "사용자",
-    colType: "유형",
-    colWallet: "지갑",
-    colAmount: "금액",
-    colMethod: "수단 및 상세",
-    colSlip: "증빙",
-    colStatus: "상태",
-    colActions: "관리",
-    colMode: "모드",
-    colCoin: "코인",
-    colSide: "포지션",
-    colSize: "규모",
-    colEntry: "진입가",
-    colExtra: "세부정보",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "승인",
-    rejectBtn: "거절",
-    rejectPrompt: "거절 사유 입력(선택):",
-    slipModalTitle: "이체 증빙 미리보기",
-    noSlip: "증빙 없음",
-    emptyText: "내역이 없습니다",
-    approvedToast: "요청이 승인되고 잔액이 업데이트되었습니다",
-    rejectedToast: "요청이 거절되었습니다",
-    insufficientToast: "잔액이 부족합니다",
-    adjSuccessToast: "잔액이 조정되었습니다"
-  }
-};
-
-const sharedState = {
-  lang: "lo",
-  walletMode: "real",
-  users: {
-    user_saisathone: { real: 250.0, demo: 10000.0 }
-  },
-  requests: [],
-  globalPositions: []
-};
-
-let db = null;
-let realtimeChannel = null;
-let firestoreUnsubscribers = [];
-let isApplyingRemoteSync = false;
-
-async function sha256Hex(plainText) {
-  const enc = new TextEncoder().encode(String(plainText || ""));
-  const buf = await crypto.subtle.digest("SHA-256", enc);
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function setAdminUnlocked(unlocked) {
-  const lockEl = document.getElementById("adminLockScreen");
-  const appEl = document.getElementById("adminAppShell");
-  if (unlocked) {
-    sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-    lockEl.style.display = "none";
-    appEl.style.display = "block";
-    renderAdminAll();
-  } else {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    lockEl.style.display = "flex";
-    appEl.style.display = "none";
-    const passInput = document.getElementById("adminPassInput");
-    if (passInput) {
-      passInput.value = "";
-      passInput.type = "password";
-    }
-  }
-}
-
-document.getElementById("togglePassVisBtn").addEventListener("click", () => {
-  const inp = document.getElementById("adminPassInput");
-  inp.type = inp.type === "password" ? "text" : "password";
-});
-
-document.getElementById("adminPinForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const inp = document.getElementById("adminPassInput");
-  const errEl = document.getElementById("lockErrorMsg");
-  const digest = await sha256Hex(inp.value.trim());
-  inp.value = "";
-  if (digest === ADMIN_PASS_SHA256) {
-    errEl.textContent = "";
-    setAdminUnlocked(true);
-  } else {
-    errEl.textContent = t("invalidPassMsg");
-  }
-});
-
-document.getElementById("lockAdminBtn").addEventListener("click", () => {
-  setAdminUnlocked(false);
-});
-
-function t(key) {
-  return (I18N[sharedState.lang] && I18N[sharedState.lang][key]) || I18N.en[key] || key;
-}
-
-function showToast(msg) {
-  const wrap = document.getElementById("toastWrap");
-  if (!wrap) return;
-  const el = document.createElement("div");
-  el.className = "toast";
-  el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
-}
-
-function ensureUser(uid) {
-  const clean = (uid || "guest_user").trim();
-  if (!sharedState.users[clean]) {
-    sharedState.users[clean] = { real: 0, demo: 10000 };
-  }
-  return clean;
-}
-
-function broadcastLocalStateSync() {
-  if (isApplyingRemoteSync) return;
-  try {
-    if (realtimeChannel && typeof realtimeChannel.postMessage === "function") {
-      realtimeChannel.postMessage({
-        type: "STATE_SYNC",
-        payload: {
-          lang: sharedState.lang,
-          walletMode: sharedState.walletMode,
-          users: sharedState.users,
-          requests: sharedState.requests,
-          globalPositions: sharedState.globalPositions
-        },
-        sentAt: Date.now()
-      });
-    }
-  } catch (_) {}
-}
-
-function saveSharedState() {
-  try {
-    localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify({
-      lang: sharedState.lang,
-      walletMode: sharedState.walletMode,
-      users: sharedState.users,
-      requests: sharedState.requests,
-      globalPositions: sharedState.globalPositions
-    }));
-  } catch (_) {}
-  broadcastLocalStateSync();
-}
-
-function loadSharedState() {
-  try {
-    const raw = localStorage.getItem(SHARED_STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
-    if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
-    if (parsed.users) sharedState.users = parsed.users;
-    if (Array.isArray(parsed.requests)) sharedState.requests = parsed.requests;
-    if (Array.isArray(parsed.globalPositions)) sharedState.globalPositions = parsed.globalPositions;
-  } catch (_) {}
-}
-
-function setSyncBadge(text, isLive = false) {
-  const el = document.getElementById("syncStatusText");
-  if (!el) return;
-  el.textContent = text;
-  el.style.color = isLive ? "#86efac" : "#94a3b8";
-}
-
-function initBroadcastRealtimeSync(onUpdate) {
-  if (typeof BroadcastChannel !== "undefined") {
-    if (realtimeChannel) realtimeChannel.close();
-    realtimeChannel = new BroadcastChannel(REALTIME_CHANNEL_NAME);
-    realtimeChannel.onmessage = (event) => {
-      const msg = event.data;
-      if (!msg || msg.type !== "STATE_SYNC" || !msg.payload) return;
-      isApplyingRemoteSync = true;
-      if (msg.payload.lang && I18N[msg.payload.lang]) sharedState.lang = msg.payload.lang;
-      if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
-      if (msg.payload.users) sharedState.users = msg.payload.users;
-      if (Array.isArray(msg.payload.requests)) sharedState.requests = msg.payload.requests;
-      if (Array.isArray(msg.payload.globalPositions)) sharedState.globalPositions = msg.payload.globalPositions;
-      saveSharedState();
-      if (typeof onUpdate === "function") onUpdate();
-      isApplyingRemoteSync = false;
-    };
-  }
-}
-
-async function syncUserWalletToFirestore(uid, walletObj) {
-  if (!db || !uid) return;
-  try {
-    await db.collection("vongtrade_wallets").doc(uid).set({
-      uid,
-      real: Number(walletObj.real || 0),
-      demo: Number(walletObj.demo || 0),
-      updatedAt: Date.now()
-    }, { merge: true });
-  } catch (err) {
-    console.warn("Wallet sync error:", err);
-  }
-}
-
-function initFirestoreSync(onUpdate) {
-  initBroadcastRealtimeSync(onUpdate);
-  setSyncBadge("Local Real-Time Sync", false);
-
-  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length > 0) {
-    db = firebase.firestore();
-    setSyncBadge("● Firestore Real-Time Live", true);
-
-    firestoreUnsubscribers.forEach((unsub) => {
-      if (typeof unsub === "function") unsub();
-    });
-    firestoreUnsubscribers = [];
-
-    const unsubReq = db.collection("payment_requests")
-      .orderBy("createdAt", "desc")
-      .onSnapshot((snap) => {
-        isApplyingRemoteSync = true;
-        sharedState.requests = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        saveSharedState();
-        if (typeof onUpdate === "function") onUpdate();
-        isApplyingRemoteSync = false;
-      });
-
-    const unsubWallets = db.collection("vongtrade_wallets")
-      .onSnapshot((snap) => {
-        isApplyingRemoteSync = true;
-        snap.docs.forEach((doc) => {
-          const data = doc.data() || {};
-          const uid = data.uid || doc.id;
-          sharedState.users[uid] = {
-            real: Number(data.real ?? 0),
-            demo: Number(data.demo ?? 10000)
-          };
-        });
-        saveSharedState();
-        if (typeof onUpdate === "function") onUpdate();
-        isApplyingRemoteSync = false;
-      });
-
-    const unsubPos = db.collection("global_positions")
-      .orderBy("createdAt", "desc")
-      .onSnapshot((snap) => {
-        isApplyingRemoteSync = true;
-        sharedState.globalPositions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        saveSharedState();
-        if (typeof onUpdate === "function") onUpdate();
-        isApplyingRemoteSync = false;
-      });
-
-    firestoreUnsubscribers.push(unsubReq, unsubWallets, unsubPos);
-  }
-}
-
-window.addEventListener("storage", (e) => {
-  if (e.key === SHARED_STORAGE_KEY && e.newValue) {
-    isApplyingRemoteSync = true;
-    loadSharedState();
-    renderAdminAll();
-    isApplyingRemoteSync = false;
-  }
-});
-
-function formatTime(ts) {
-  try {
-    return new Date(ts).toLocaleString();
-  } catch (_) {
-    return String(ts);
-  }
-}
-
-function formatCoinPrice(p) {
-  if (p < 0.001) return "$" + Number(p).toFixed(7);
-  if (p < 1) return "$" + Number(p).toFixed(5);
-  return "$" + Number(p).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function openSlipModal(src) {
-  document.getElementById("modalSlipImg").src = src;
-  document.getElementById("slipModal").classList.add("open");
-}
-
-function renderI18n() {
-  document.documentElement.lang = sharedState.lang;
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    el.textContent = t(key);
-  });
-}
-
-function renderKpis() {
-  const pending = sharedState.requests.filter((r) => r.status === "pending").length;
-  const approvedVol = sharedState.requests
-    .filter((r) => r.status === "approved")
-    .reduce((acc, r) => acc + Number(r.amount || 0), 0);
-  document.getElementById("kpiPending").textContent = String(pending);
-  document.getElementById("kpiApprovedVol").textContent = "$" + approvedVol.toFixed(2);
-  document.getElementById("kpiUsers").textContent = String(Object.keys(sharedState.users).length);
-  document.getElementById("kpiPositions").textContent = String((sharedState.globalPositions || []).length);
-}
-
-function renderWalletsTable() {
-  const tbody = document.getElementById("adminWalletsBody");
-  const uids = Object.keys(sharedState.users);
-  if (!uids.length) {
-    tbody.innerHTML = `<tr><td colspan="3" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = uids.map((uid) => {
-    const u = sharedState.users[uid] || { real: 0, demo: 0 };
-    return `
-      <tr>
-        <td><strong>${uid}</strong></td>
-        <td>$${Number(u.real || 0).toFixed(2)}</td>
-        <td>$${Number(u.demo || 0).toFixed(2)}</td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function renderSlipCell(slipBase64) {
-  if (!slipBase64) return `<span class="hint">${t("noSlip")}</span>`;
-  return `<img class="thumb" src="${slipBase64}" alt="slip" onclick="openSlipModal('${slipBase64.replace(/'/g, "")}')" />`;
-}
-
-async function setRequestStatus(reqId, nextStatus, rejectReason = "") {
-  const req = sharedState.requests.find((r) => r.id === reqId);
-  if (!req || req.status !== "pending") return;
-
-  const uid = ensureUser(req.uid);
-  const walletKey = req.walletMode === "demo" ? "demo" : "real";
-  const amt = Number(req.amount || 0);
-
-  if (nextStatus === "approved") {
-    const currentBal = Number(sharedState.users[uid][walletKey] || 0);
-    if (req.type === "deposit") {
-      sharedState.users[uid][walletKey] = Number((currentBal + amt).toFixed(2));
-    } else if (req.type === "withdraw") {
-      if (currentBal < amt) {
-        showToast(t("insufficientToast"));
-        return;
-      }
-      sharedState.users[uid][walletKey] = Number((currentBal - amt).toFixed(2));
-    }
-    await syncUserWalletToFirestore(uid, sharedState.users[uid]);
-  }
-
-  req.status = nextStatus;
-  req.rejectReason = rejectReason;
-  req.updatedAt = Date.now();
-
-  if (db) {
-    await db.collection("payment_requests").doc(reqId).set({
-      status: nextStatus,
-      rejectReason,
-      updatedAt: req.updatedAt
-    }, { merge: true });
-  } else {
-    saveSharedState();
-  }
-
-  broadcastLocalStateSync();
-  showToast(nextStatus === "approved" ? t("approvedToast") : t("rejectedToast"));
-  renderAdminAll();
-}
-
-function renderAdminRequestsTable() {
-  const statusFilter = document.getElementById("filterStatus").value;
-  const searchQuery = (document.getElementById("searchUser").value || "").trim().toLowerCase();
-  const tbody = document.getElementById("adminRequestsBody");
-
-  const rows = sharedState.requests.filter((r) => {
-    const matchesStatus = statusFilter === "all" || r.status === statusFilter;
-    const matchesUser = !searchQuery || String(r.uid || "").toLowerCase().includes(searchQuery);
-    return matchesStatus && matchesUser;
-  });
-
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = rows.map((r) => `
-    <tr>
-      <td>${formatTime(r.createdAt)}</td>
-      <td><strong>${r.uid}</strong></td>
-      <td>${r.type}</td>
-      <td>${String(r.walletMode || "real").toUpperCase()}</td>
-      <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-      <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
-      <td>${renderSlipCell(r.slipBase64)}</td>
-      <td>
-        <span class="status-pill st-${r.status}">${r.status}</span>
-        ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-      </td>
-      <td>
-        <div class="actions">
-          ${r.status === "pending" ? `
-            <button class="btn-ok" type="button" onclick="setRequestStatus('${r.id}', 'approved')">${t("approveBtn")}</button>
-            <button class="btn-bad" type="button" onclick="onRejectClick('${r.id}')">${t("rejectBtn")}</button>
-          ` : `<span class="hint">—</span>`}
-        </div>
-      </td>
-    </tr>
-  `).join("");
-}
-
-function onRejectClick(reqId) {
-  const reason = window.prompt(t("rejectPrompt"), "") || "";
-  setRequestStatus(reqId, "rejected", reason.trim());
-}
-
-function renderAdminGlobalPositions() {
-  const tbody = document.getElementById("adminGlobalPosBody");
-  const list = sharedState.globalPositions || [];
-  if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = list.map((p) => `
-    <tr>
-      <td>${formatTime(p.createdAt)}</td>
-      <td><strong>${p.uid}</strong></td>
-      <td><strong>${String(p.mode || "").toUpperCase()}</strong></td>
-      <td><strong>${p.coin}</strong></td>
-      <td><span class="status-pill st-approved">${p.side}</span></td>
-      <td>$${Number(p.size || 0).toFixed(2)}</td>
-      <td>${formatCoinPrice(p.entryPrice)}</td>
-      <td class="hint">${p.extra || ""}</td>
-    </tr>
-  `).join("");
-}
-
-function renderAdminAll() {
-  renderI18n();
-  renderKpis();
-  renderWalletsTable();
-  renderAdminRequestsTable();
-  renderAdminGlobalPositions();
-}
-
-function bindLangSelector(elId) {
-  document.getElementById(elId).addEventListener("change", (e) => {
-    sharedState.lang = e.target.value;
-    document.getElementById("langSelect").value = sharedState.lang;
-    document.getElementById("lockLangSelect").value = sharedState.lang;
-    saveSharedState();
-    renderI18n();
-    renderAdminAll();
-  });
-}
-
-bindLangSelector("langSelect");
-bindLangSelector("lockLangSelect");
-
-document.getElementById("applyAdjBtn").addEventListener("click", async () => {
-  const uid = ensureUser(document.getElementById("adjUserId").value);
-  const walletKey = document.getElementById("adjWalletMode").value === "demo" ? "demo" : "real";
-  const delta = Number(document.getElementById("adjDelta").value);
-  if (isNaN(delta) || delta === 0) return;
-  const nextVal = Math.max(0, Number((sharedState.users[uid][walletKey] + delta).toFixed(2)));
-  sharedState.users[uid][walletKey] = nextVal;
-  saveSharedState();
-  await syncUserWalletToFirestore(uid, sharedState.users[uid]);
-  showToast(t("adjSuccessToast"));
-  renderAdminAll();
-});
-
-document.getElementById("filterStatus").addEventListener("change", renderAdminRequestsTable);
-document.getElementById("searchUser").addEventListener("input", renderAdminRequestsTable);
-
-document.getElementById("closeModalBtn").addEventListener("click", () => {
-  document.getElementById("slipModal").classList.remove("open");
-});
-
-document.getElementById("slipModal").addEventListener("click", (e) => {
-  if (e.target.id === "slipModal") e.currentTarget.classList.remove("open");
-});
-
-loadSharedState();
-document.getElementById("langSelect").value = sharedState.lang;
-document.getElementById("lockLangSelect").value = sharedState.lang;
-renderI18n();
-initFirestoreSync(renderAdminAll);
 setAdminUnlocked(sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
 </script>
 </body>
