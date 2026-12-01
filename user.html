@@ -694,6 +694,84 @@
       font-size: 0.66rem;
     }
   }
+
+  /* Dedicated Navigation Menu Bar & On-Demand Section Visibility */
+  .vt-nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .vt-menu-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vt-menu-btn.is-active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.24));
+    border-color: rgba(56, 189, 248, 0.6);
+    color: var(--text);
+  }
+  .vt-menu-hidden {
+    display: none !important;
+  }
+
+  /* Quick 5-Mode Selector Strip inside Trade Menu */
+  .vt-trade-modes-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(9, 14, 24, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .vt-mode-pill-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vt-mode-pill-btn:hover {
+    border-color: rgba(56, 189, 248, 0.5);
+    color: var(--text);
+  }
+  .vt-mode-pill-btn.is-selected {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.25));
+    border-color: #38bdf8;
+    color: #eef2ff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  }
+  .vt-mode-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(18, 26, 43, 0.92);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: #bae6fd;
+    margin-bottom: 10px;
+  }
 </style>
 </head>
 <body>
@@ -741,7 +819,22 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 </header>
 
 <main class="container">
-  <section class="grid-2">
+  <nav class="vt-nav-bar" id="vtMenuBar" aria-label="Main Navigation Menus">
+    <button type="button" class="vt-menu-btn is-active" data-menu-target="overview" onclick="switchVongTradeMenu('overview')">
+      🏠 ພາບລວມ &amp; ບັນຊີ (Overview)
+    </button>
+    <button type="button" class="vt-menu-btn" data-menu-target="trade" onclick="switchVongTradeMenu('trade')">
+      📈 ເທຣດ &amp; ກາຟສົດ (Trade &amp; Chart)
+    </button>
+    <button type="button" class="vt-menu-btn" data-menu-target="wallet" onclick="switchVongTradeMenu('wallet')">
+      💳 ຝາກ - ຖອນ (Deposit &amp; Withdraw)
+    </button>
+    <button type="button" class="vt-menu-btn" data-menu-target="history" onclick="switchVongTradeMenu('history')">
+      📅 ປະຫວັດເທຣດ &amp; ປະຕິທິນສາກົນ (Trade History)
+    </button>
+  </nav>
+
+  <section class="grid-2" id="vtSectionOverview" data-menu-panel="overview">
     <div class="card">
       <h2 class="card-title">
         <span data-i18n="userWalletTitle">User Account & Balances</span>
@@ -777,6 +870,40 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     </div>
 
     <div class="card">
+      <h2 class="card-title">
+        <span>ສະຫຼຸບການໃຊ້ງານລະບົບ (Quick Status)</span>
+        <span class="hint">ເລືອກເມນູດ້ານເທິງເພື່ອເປີດໃຊ້ງານ</span>
+      </h2>
+      <p class="hint" style="margin-bottom:12px;">
+        ທ່ານສາມາດສະຫຼັບເປີດໃຊ້ງານໄດ້ຕາມຄວາມຕ້ອງການ: <strong>ເທຣດ &amp; ກາຟສົດ</strong>, <strong>ຝາກ - ຖອນ</strong>, ແລະ <strong>ປະຫວັດເທຣດ &amp; ປະຕິທິນສາກົນ</strong>.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn-primary" onclick="switchVongTradeMenu('trade')">📈 ເປີດເມນູເທຣດ &amp; ກາຟ</button>
+        <button type="button" class="btn-ok" onclick="switchVongTradeMenu('wallet')">💳 ເປີດເມນູຝາກ - ຖອນ</button>
+        <button type="button" class="btn-ghost" onclick="switchVongTradeMenu('history')">📅 ເປີດປະຕິທິນປະຫວັດເທຣດ</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-2 vt-menu-hidden" id="vtSectionWallet" data-menu-panel="wallet">
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2 class="card-title">
+        <span>ຍອດເງິນປັດຈຸບັນກ່ອນຝາກ-ຖອນ (Live Wallet Balance)</span>
+        <span class="hint" id="walletMenuActiveHint">ກະເປົາທີ່ເລືອກ: REAL</span>
+      </h2>
+      <div class="balance-box" style="margin-bottom:0;">
+        <div class="stat">
+          <div class="stat-label" data-i18n="realBalanceLabel">REAL Balance (USD)</div>
+          <div class="stat-val" id="walletTabRealBal">$0.00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" data-i18n="demoBalanceLabel">DEMO Balance (USD)</div>
+          <div class="stat-val" id="walletTabDemoBal">$10,000.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
       <h2 class="card-title">
         <span data-i18n="submitRequestTitle">ສົ່ງຄຳຂໍຝາກ-ຖອນ ພ້ອມແນບບິນ</span>
         <span class="rate-badge" id="depositHeaderRateBadge">1 USD = 21,900 LAK</span>
@@ -858,484 +985,76 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
       </form>
     </div>
 
-    <div class="card" id="globalMarketSuite" style="grid-column: 1 / -1;">
-      <h2 class="card-title">
-        <span data-i18n="globalSuiteTitle">Candlestick Chart, Global Live Prices, Top 100 &amp; Multi-Mode Trading</span>
-        <span class="hint" id="marketFeedStatus">Global Market Feed</span>
-      </h2>
-
-      <div class="grid-2" style="gap:16px;margin-bottom:18px;">
-        <div class="stat" id="gmChartCard" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <strong data-i18n="globalChartTitle">Global Candlestick Chart (OHLC)</strong>
-            <div class="actions">
-              <select id="gmCoinSelect" aria-label="Global Coin"></select>
-              <select id="gmTimeframeSelect" aria-label="Timeframe">
-                <option value="15s">15s</option>
-                <option value="30s">30s</option>
-                <option value="1m">1m</option>
-                <option value="30m">30m</option>
-                <option value="1h">1h</option>
-                <option value="4h">4h</option>
-                <option value="8h">8h</option>
-                <option value="1d" selected>1d</option>
-                <option value="3d">3d</option>
-                <option value="7d">7d</option>
-                <option value="1M">1M</option>
-                <option value="6M">6M</option>
-                <option value="1Y">1Y</option>
-                <option value="5Y">5Y</option>
-                <option value="ALL">ALL (ທັງໝົດ)</option>
-              </select>
-              <button id="gmFullscreenBtn" type="button" aria-pressed="false">⛶ ເຕັມຈໍ</button>
-              <a href="chart-room.html" target="_blank" rel="noopener"><button class="btn-primary" type="button">ຫ້ອງກາຟ ↗</button></a>
-            </div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;">
-            <div>
-              <span id="gmSelectedCoinName" style="font-weight:700;font-size:1.05rem;">Bitcoin (BTC)</span>
-              <span class="hint" id="gmSelectedCoinSymbol">BTC/USD</span>
-            </div>
-            <div style="text-align:right;">
-              <strong id="gmSelectedCoinPrice" style="font-size:1.25rem;">$91,450.00</strong>
-              <span id="gmSelectedCoinChange" class="status-pill st-approved" style="margin-left:6px;">+2.45%</span>
-            </div>
-          </div>
-          <div class="hl-summary-box" id="gmMarketHlBox">
-            <div class="hl-summary-top">
-              <div>
-                <span class="hint" data-i18n="liveMarketPriceLabel">ລາຄາຕະຫຼາດປະຈຸບັນ:</span>
-                <strong id="gmLiveMarketPriceVal" style="font-size:1.05rem;color:#38bdf8;margin-left:6px;">$91,450.00</strong>
-              </div>
-              <span class="hint" data-i18n="hlAllRangesTitle">ຈຸດຕ່ຳສຸດ - ສູງສຸດ (ຊົ່ວໂມງ / ວັນ / ອາທິດ / ເດືອນ / ປີ / 5 ປີ)</span>
-            </div>
-            <div class="hl-summary-grid" id="gmMarketHlGrid"></div>
-          </div>
-          <div class="mountain-card" id="gmMountainChartBox">
-            <div class="mountain-header">
-              <div>
-                <strong id="gmMountainTitle">⛰️ ກາຟສະແດງຮູບພູ (Mountain / Area Chart)</strong>
-                <span class="hint" id="gmMountainSubtitle" style="margin-left:6px;">BTC/USD • ພື້ນທີ່ລາຄາ ແລະ ແນວໂນ້ມ</span>
-              </div>
-              <span class="hint" id="gmMountainHoverInfo">ວາງເມົ້າເທິງກາຟພູເພື່ອເບິ່ງລາຄາ ແລະ ເວລາ</span>
-            </div>
-            <div class="mountain-wrap">
-              <canvas id="globalMountainCanvas" width="820" height="195"></canvas>
-            </div>
-          </div>
-
-          <div class="chart-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span> Bullish</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span> Bearish</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> EMA(9)</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span> EMA(21)</span>
-            <span class="hint" id="chartHoverReadout" style="margin-left:auto;">Hover chart for Time &amp; OHLC</span>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="globalPriceCanvas" width="820" height="310"></canvas>
-          </div>
-        </div>
-
-        <div class="stat" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <strong data-i18n="marketModeTitle">Execution Mode</strong>
-            <select id="gmModeSelect" aria-label="Trading Mode">
-              <option value="spot" data-i18n="modeSpot">Spot</option>
-              <option value="futures" data-i18n="modeFutures">Futures (Perp)</option>
-              <option value="options" data-i18n="modeOptions">Options (Call/Put)</option>
-              <option value="copy" data-i18n="modeCopy">Copy Trading</option>
-              <option value="bot" data-i18n="modeBot">Trading Bot (Grid/DCA)</option>
-            </select>
-          </div>
-
-          <div id="gmOrderTypeWrap" style="display:grid;gap:6px;">
-            <span class="hint" data-i18n="orderTypeLabel">ປະເພດອໍເດີ (Order Type — Limit / Market):</span>
-            <div class="order-type-tabs" role="tablist">
-              <button type="button" id="orderTypeMarketBtn" class="order-type-btn active" onclick="setOrderExecutionType('market')">Market Order (ຕາມຕະຫຼາດ)</button>
-              <button type="button" id="orderTypeLimitBtn" class="order-type-btn" onclick="setOrderExecutionType('limit')">Limit Order (ກຳນົດລາຄາ)</button>
-            </div>
-          </div>
-
-          <div id="gmModeParams" class="form-grid" style="gap:10px;">
-            <div class="grid-2" style="gap:10px;">
-              <label>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <span data-i18n="gmOrderSizeLabel">Order / Margin Size (USD)</span>
-                  <span id="gmMinOrderBadge" style="color:#38bdf8;font-weight:700;font-size:0.78rem;">Min: $1.00</span>
-                </div>
-                <input id="gmOrderSizeInput" type="number" min="1" step="0.01" value="100.00" />
-              </label>
-              <label id="gmLimitPriceWrap" style="display:none;">
-                <span data-i18n="limitPriceLabel">ລາຄາ Limit (USD)</span>
-                <div style="display:flex;gap:6px;">
-                  <input id="gmLimitPriceInput" type="number" min="0.0000001" step="any" placeholder="0.00" style="flex:1;" />
-                  <button type="button" class="btn-copy" onclick="fillLimitPriceWithMarket()">Last</button>
-                </div>
-              </label>
-              <label id="gmLeverageWrap">
-                <span data-i18n="gmLeverageLabel">Leverage (Futures)</span>
-                <select id="gmLeverageSelect">
-                  <option value="1">1x</option>
-                  <option value="5">5x</option>
-                  <option value="10" selected>10x</option>
-                  <option value="20">20x</option>
-                  <option value="50">50x</option>
-                </select>
-              </label>
-            </div>
-
-            <div id="gmBudgetSplitWrap" style="display:grid;gap:6px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="hint" data-i18n="budgetSplitLabel">ແບ່ງງົບການຊື້ (Budget Allocation):</span>
-                <span class="hint" id="gmAvailBudgetHint">$0.00</span>
-              </div>
-              <div class="actions">
-                <button type="button" class="btn-pct" onclick="applyBudgetPercentage(0.25)">25% (ໄມ້ທີ 1)</button>
-                <button type="button" class="btn-pct" onclick="applyBudgetPercentage(0.50)">50% (ເຄິ່ງງົບ)</button>
-                <button type="button" class="btn-pct" onclick="applyBudgetPercentage(0.75)">75%</button>
-                <button type="button" class="btn-pct" onclick="applyBudgetPercentage(1.00)">100% (ເຕັມງົບ)</button>
-              </div>
-            </div>
-
-            <div id="gmFeeSummaryBox" class="fee-summary-box">
-              <div class="fee-row">
-                <span class="hint" data-i18n="minOrderRuleLabel">ຍອດຂັ້ນຕ່ຳຂອງໂໝດນີ້:</span>
-                <strong id="gmMinOrderDisplay" style="color:#86efac;">$1.00 (Spot)</strong>
-              </div>
-              <div class="fee-row">
-                <span class="hint" data-i18n="feeRateLabel">ອັດຕາຄ່າທຳນຽມ (Fee Rate):</span>
-                <strong id="gmFeeRateDisplay">0.10%</strong>
-              </div>
-              <div class="fee-row">
-                <span class="hint" data-i18n="estFeeLabel">ຄ່າທຳນຽມໂດຍປະມານ (Est. Fee):</span>
-                <strong id="gmEstFeeDisplay" style="color:#fcd34d;">$0.10</strong>
-              </div>
-              <div class="fee-row" id="gmEstCoinsRow">
-                <span class="hint" data-i18n="estCoinQtyLabel">ຈຳນວນຫຼຽນທີ່ຈະໄດ້ຮັບ:</span>
-                <strong id="gmEstCoinQtyDisplay">0.000000 BTC</strong>
-              </div>
-              <div class="fee-row" style="border-top:1px dashed var(--border);padding-top:4px;margin-top:2px;">
-                <span class="hint" data-i18n="totalDeductionLabel">ຍອດຫັກລວມທັງໝົດ (Total + Fee):</span>
-                <strong id="gmTotalCostDisplay" style="color:#38bdf8;">$100.10</strong>
-              </div>
-            </div>
-
-            <div id="gmOptionsWrap" style="display:none;" class="grid-2">
-              <label>
-                <span data-i18n="gmOptionDirLabel">Option Contract</span>
-                <select id="gmOptionDirSelect">
-                  <option value="CALL">CALL (Up)</option>
-                  <option value="PUT">PUT (Down)</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="gmExpiryLabel">Expiry Window</span>
-                <select id="gmExpirySelect">
-                  <option value="5m">5m</option>
-                  <option value="15m">15m</option>
-                  <option value="1h">1h</option>
-                </select>
-              </label>
-            </div>
-
-            <div id="gmCopyWrap" style="display:none;">
-              <label>
-                <span data-i18n="gmTraderLabel">Master Trader (Global)</span>
-                <select id="gmTraderSelect">
-                  <option value="AlexNova_Global (+68.4% ROI)">AlexNova_Global (+68.4% ROI • Win 74%)</option>
-                  <option value="SatoshiQuant_Pro (+52.1% ROI)">SatoshiQuant_Pro (+52.1% ROI • Win 69%)</option>
-                  <option value="MekongAlpha_FX (+41.8% ROI)">MekongAlpha_FX (+41.8% ROI • Win 71%)</option>
-                </select>
-              </label>
-            </div>
-
-            <div id="gmBotWrap" style="display:none;" class="grid-2">
-              <label>
-                <span data-i18n="gmBotTypeLabel">Bot Strategy</span>
-                <select id="gmBotTypeSelect">
-                  <option value="Spot Grid Bot">Spot Grid Bot</option>
-                  <option value="Smart DCA Bot">Smart DCA Bot</option>
-                  <option value="Futures Trend Bot">Futures Trend Bot</option>
-                </select>
-              </label>
-              <label>
-                <span data-i18n="gmGridStepLabel">Grid / Interval (%)</span>
-                <input id="gmGridStepInput" type="number" min="0.1" step="0.1" value="1.5" />
-              </label>
-            </div>
-          </div>
-
-          <div class="actions" style="margin-top:4px;">
-            <button id="gmPrimaryActionBtn" class="btn-ok" style="flex:1;" type="button" data-i18n="executeOrderBtn">Buy / Long</button>
-            <button id="gmSecondaryActionBtn" class="btn-bad" style="flex:1;" type="button" data-i18n="shortOrPutBtn">Sell / Short</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="margin-bottom:18px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <strong data-i18n="orderBookTitle">ກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask)</strong>
-          <span class="hint" id="obSpreadBadge">Spread: $0.00 (0.00%)</span>
-        </div>
-
-        <div class="ob-pressure-wrap">
-          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
-            <span style="color:#4ade80;" id="obBuyRatioText">B 50.0%</span>
-            <span class="hint" data-i18n="obClickHint">ຄລິກແຖວລາຄາເພື່ອໃສ່ລາຄາ Limit / ງົບ</span>
-            <span style="color:#f87171;" id="obSellRatioText">50.0% S</span>
-          </div>
-          <div class="ob-pressure-bar">
-            <div class="ob-pressure-buy" id="obPressureBuyFill" style="width:50%;"></div>
-          </div>
-        </div>
-
-        <div class="ob-grid">
-          <div class="ob-side-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="color:#4ade80;font-size:0.86rem;" data-i18n="obBuySideTitle">ຝັ່ງຜູ້ຊື້ (Bids / Buy Orders)</strong>
-              <span class="hint" id="obTotalBidVol">Total: $0</span>
-            </div>
-            <div class="ob-header-row">
-              <span data-i18n="obColBidPrice">ລາຄາຮັບຊື້ (Bid)</span>
-              <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນຫຼຽນ</span>
-              <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ (USD)</span>
-            </div>
-            <div id="obBidsList"></div>
-          </div>
-
-          <div class="ob-side-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="color:#f87171;font-size:0.86rem;" data-i18n="obSellSideTitle">ຝັ່ງຜູ້ຂາຍ (Asks / Sell Orders)</strong>
-              <span class="hint" id="obTotalAskVol">Total: $0</span>
-            </div>
-            <div class="ob-header-row">
-              <span data-i18n="obColAskPrice">ລາຄາສະເໜີຂາຍ (Ask)</span>
-              <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນຫຼຽນ</span>
-              <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ (USD)</span>
-            </div>
-            <div id="obAsksList"></div>
-          </div>
-        </div>
-      </div>
-
-      <div style="margin-bottom:18px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-          <strong data-i18n="activePositionsTitle">Active Positions, Limit Orders, Copy & Bots (Portfolio PnL)</strong>
-          <span class="hint" id="gmPositionsCount">0</span>
-        </div>
-
-        <div class="pnl-summary-grid">
-          <div class="pnl-card">
-            <div class="stat-label" data-i18n="portfolioInvestedLabel">ຕົ້ນທຶນພ໋ອດທີ່ເປີດ (Invested)</div>
-            <div class="stat-val" id="pfTotalInvestedVal" style="font-size:1.08rem;">$0.00</div>
-          </div>
-          <div class="pnl-card">
-            <div class="stat-label" data-i18n="portfolioValueLabel">ມູນຄ່າພ໋ອດປັດຈຸບັນ (Current Value)</div>
-            <div class="stat-val" id="pfCurrentValueVal" style="font-size:1.08rem;">$0.00</div>
-          </div>
-          <div class="pnl-card">
-            <div class="stat-label" data-i18n="portfolioPnlLabel">ກຳໄລ / ຂາດທຶນລວມ (Unrealized PnL)</div>
-            <div class="stat-val" id="pfTotalPnlVal" style="font-size:1.08rem;">+$0.00 (0.00%)</div>
-          </div>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="colTime">Time</th>
-                <th data-i18n="colMode">Mode</th>
-                <th data-i18n="colOrderType">Type</th>
-                <th data-i18n="colCoin">Coin</th>
-                <th data-i18n="colSide">Side</th>
-                <th data-i18n="colSize">Size</th>
-                <th data-i18n="colFee">Fee</th>
-                <th data-i18n="colEntry">Entry / Limit</th>
-                <th data-i18n="colMarkPrice">Mark Price</th>
-                <th data-i18n="colLivePnl">Live PnL (ROI %)</th>
-                <th data-i18n="colExtra">Details</th>
-                <th data-i18n="colActions">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="gmPositionsBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-          <strong data-i18n="top100Title">Top 100 Global Coins</strong>
-          <input id="top100SearchInput" type="search" placeholder="Search coin / symbol (BTC, ETH, SOL...)" style="max-width:280px;" />
-        </div>
-        <div style="overflow-x:auto;max-height:380px;overflow-y:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th data-i18n="colCoin">Coin</th>
-                <th data-i18n="colPrice">Price (USD)</th>
-                <th data-i18n="colChange24h">24h %</th>
-                <th data-i18n="colMarketCap">Market Cap</th>
-                <th data-i18n="colActions">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="top100Body"></tbody>
-          </table>
-        </div>
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2 class="card-title" data-i18n="myRequestsTitle">My Deposit / Withdraw Requests</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colTime">Time</th>
+              <th data-i18n="colType">Type</th>
+              <th data-i18n="colWallet">Wallet</th>
+              <th data-i18n="colAmount">Amount</th>
+              <th data-i18n="colRate">Rate</th>
+              <th data-i18n="colMethod">Method & Ref</th>
+              <th data-i18n="colSlip">Slip</th>
+              <th data-i18n="colStatus">Status</th>
+            </tr>
+          </thead>
+          <tbody id="userRequestsBody"></tbody>
+        </table>
       </div>
     </div>
+  </section>
 
+  <section class="grid-2 vt-menu-hidden" id="vtSectionTrade" data-menu-panel="trade">
+    <div class="card" id="globalMarketSuite" style="grid-column: 1 / -1;">
+      <h2 class="card-title">
+        <span data-i18n="globalSuiteTitle">ກາຟແທ່ງທຽນ, ລາຄາຕະຫຼາດໂລກປະຈຸບັນ, 100 ອັນດັບຫຼຽນ &amp; ເທຣດຫຼາຍຮູບແບບ</span>
+        <span class="hint" id="marketFeedStatus">● ລາຄາຕະຫຼາດໂລກປະຈຸບັນ (Live)</span>
+      </h2>
+
+      <!-- Dedicated 5 Trading Modes Switcher inside Trade Menu -->
+      <div class="vt-trade-modes-bar" id="vtTradeModeQuickBar" role="tablist" aria-label="5 Trading Modes">
+        <button type="button" class="vt-mode-pill-btn is-selected" data-trade-mode="spot" onclick="selectTradeModeQuick('spot')">
+          🪙 Spot (ສະປັອດ)
+        </button>
+        <button type="button" class="vt-mode-pill-btn" data-trade-mode="futures" onclick="selectTradeModeQuick('futures')">
+          ⚡ Futures (ຟິວເຈີ)
+        </button>
+        <button type="button" class="vt-mode-pill-btn" data-trade-mode="bot" onclick="selectTradeModeQuick('bot')">
+          🤖 Bot (ບ໋ອດເທຣດ)
+        </button>
+        <button type="button" class="vt-mode-pill-btn" data-trade-mode="copy" onclick="selectTradeModeQuick('copy')">
+          👥 Copy (ກັອບປີ້ເທຣດ)
+        </button>
+        <button type="button" class="vt-mode-pill-btn" data-trade-mode="options" onclick="selectTradeModeQuick('options')">
+          🎯 Options (ອັອບຊັນ)
+        </button>
+      </div>
+
+      <div class="vt-mode-banner" id="vtActiveModeBanner">
+        <div>
+          <strong id="vtActiveModeBadge">MODE: SPOT</strong>
+          <span class="hint" id="vtActiveModeDesc" style="margin-left:8px;">ຊື້-ຂາຍຫຼຽນໂດຍກົງຕາມລາຄາຕະຫຼາດ (Market) ຫຼື ຕັ້ງລາຄາ Limit (Min: $1.00, Fee: 0.10%)</span>
+        </div>
+        <div class="actions" style="gap:6px;">
+          <button type="button" class="btn-ok" style="padding:5px 10px;font-size:0.78rem;" onclick="quickExecuteTradeMode('primary')">⚡ ເທຣດດ່ວນ Long/Buy</button>
+          <button type="button" class="btn-bad" style="padding:5px 10px;font-size:0.78rem;" onclick="quickExecuteTradeMode('secondary')">📉 ເທຣດດ່ວນ Short/Sell</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+
+  <section class="grid-2 vt-menu-hidden" id="vtSectionHistory" data-menu-panel="history">
     <!-- Dedicated Trade History & International Gregorian Calendar Card -->
     <div class="card" id="gregorianTradeCalendarCard" style="grid-column: 1 / -1;">
       <h2 class="card-title">
-        <span data-i18n="gregorianCalendarTitle">ປະຫວັດການເທຣດແຍກຕາມປະຕິທິນສາກົນ (Trade History &amp; Gregorian Calendar)</span>
-        <div class="actions">
-          <button type="button" id="openLogTradeModalBtn" class="btn-ok" data-i18n="logTradeBtn">+ ບັນທຶກປະຫວັດເທຣດ</button>
-          <button type="button" id="exportTradeCsvBtn" class="btn-copy" data-i18n="exportCsvBtn">⬇ Export CSV</button>
-        </div>
-      </h2>
-
-      <div class="cal-toolbar">
-        <div class="actions">
-          <button type="button" id="calViewMonthBtn" class="order-type-btn active" onclick="setGregorianCalendarView('month')">Month (ເດືອນ)</button>
-          <button type="button" id="calViewYearBtn" class="order-type-btn" onclick="setGregorianCalendarView('year')">Year (ປີ)</button>
-          <button type="button" id="calViewDayBtn" class="order-type-btn" onclick="setGregorianCalendarView('day')">Day (ວັນ)</button>
-        </div>
-
-        <div class="actions">
-          <button type="button" class="btn-ghost" onclick="stepGregorianCalendar(-1)">◀ Prev</button>
-          <button type="button" class="btn-copy" onclick="jumpGregorianCalendarToday()">Today</button>
-          <button type="button" class="btn-ghost" onclick="stepGregorianCalendar(1)">Next ▶</button>
-          <select id="calYearSelect" aria-label="Gregorian Year"></select>
-          <select id="calMonthSelect" aria-label="Gregorian Month"></select>
-        </div>
-
-        <div>
-          <strong id="calCurrentPeriodLabel" style="color:#38bdf8;">December 2026</strong>
-        </div>
-      </div>
-
-      <div class="cal-filters-bar">
-        <label>
-          <span>Date / Period</span>
-          <select id="calPeriodFilterSelect">
-            <option value="all">All Dates</option>
-            <option value="selected_day">Selected Day (YYYY-MM-DD)</option>
-            <option value="selected_month" selected>Selected Month (YYYY-MM)</option>
-            <option value="selected_year">Selected Year (YYYY)</option>
-          </select>
-        </label>
-        <label>
-          <span>Wallet</span>
-          <select id="calWalletFilterSelect">
-            <option value="all">All Wallets</option>
-            <option value="real">REAL</option>
-            <option value="demo">DEMO</option>
-          </select>
-        </label>
-        <label>
-          <span>Trading Mode</span>
-          <select id="calModeFilterSelect">
-            <option value="all">All Modes</option>
-            <option value="spot">Spot</option>
-            <option value="futures">Futures</option>
-            <option value="options">Options</option>
-            <option value="copy">Copy</option>
-            <option value="bot">Bot</option>
-          </select>
-        </label>
-        <label>
-          <span>Side / Status</span>
-          <select id="calSideStatusFilterSelect">
-            <option value="all">All Sides / Status</option>
-            <option value="side:BUY">Side: BUY</option>
-            <option value="side:SELL">Side: SELL</option>
-            <option value="side:LONG">Side: LONG</option>
-            <option value="side:SHORT">Side: SHORT</option>
-            <option value="side:CALL">Side: CALL</option>
-            <option value="side:PUT">Side: PUT</option>
-            <option value="side:COPY">Side: COPY</option>
-            <option value="side:BOT">Side: BOT</option>
-            <option value="status:open">Status: OPEN</option>
-            <option value="status:pending_limit">Status: PENDING LIMIT</option>
-            <option value="status:closed">Status: CLOSED</option>
-            <option value="status:settled">Status: SETTLED</option>
-          </select>
-        </label>
-        <label>
-          <span>Search Coin / Note</span>
-          <input id="calSearchInput" type="search" placeholder="BTC, ETH, 10x, Manual..." />
-        </label>
-      </div>
-
-      <div class="pnl-summary-grid" id="calPeriodSummaryGrid">
-        <div class="pnl-card">
-          <div class="stat-label">Period Net PnL</div>
-          <div class="stat-val" id="calSummaryNetPnl" style="font-size:1.05rem;">+$0.00</div>
-        </div>
-        <div class="pnl-card">
-          <div class="stat-label">Trades / Win Rate</div>
-          <div class="stat-val" id="calSummaryTradesWin" style="font-size:1.05rem;">0 Trades (0.0%)</div>
-        </div>
-        <div class="pnl-card">
-          <div class="stat-label">Total Volume</div>
-          <div class="stat-val" id="calSummaryVolume" style="font-size:1.05rem;">$0.00</div>
-        </div>
-        <div class="pnl-card">
-          <div class="stat-label">Total Fees</div>
-          <div class="stat-val" id="calSummaryFees" style="font-size:1.05rem;color:#fcd34d;">$0.00</div>
-        </div>
-      </div>
-
-      <div id="calMonthContainer">
-        <div class="cal-weekdays">
-          <div>Mon</div>
-          <div>Tue</div>
-          <div>Wed</div>
-          <div>Thu</div>
-          <div>Fri</div>
-          <div>Sat</div>
-          <div>Sun</div>
-        </div>
-        <div class="cal-month-grid" id="calMonthGrid"></div>
-      </div>
-
-      <div id="calYearContainer" style="display:none;">
-        <div class="cal-year-grid" id="calYearGrid"></div>
-      </div>
-
-      <div class="cal-day-drilldown" id="calSelectedDayPanel">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-          <div>
-            <strong id="calSelectedDayHeading">Gregorian Day: 2026-12-01</strong>
-            <span class="hint" id="calSelectedDayStats" style="margin-left:8px;">0 trades • Net PnL: $0.00</span>
-          </div>
-          <button type="button" class="btn-copy" onclick="openLogTradeModal(gregorianCalState.selectedDate)">+ Log on Selected Day</button>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Gregorian Date / Time</th>
-                <th>Wallet</th>
-                <th>Coin</th>
-                <th>Mode / Type</th>
-                <th>Side</th>
-                <th>Size</th>
-                <th>Entry / Exit</th>
-                <th>Fee</th>
-                <th>PnL (ROI %)</th>
-                <th>Status</th>
-                <th>Details</th>
-              </tr>
-            </thead>
-            <tbody id="calTradeHistoryBody"></tbody>
-          </table>
-        </div>
-      </div>
+<!-- ... existing ... -->
     </div>
+  </section>
 
+  <section class="grid-2" id="vtSectionRequests" data-menu-panel="overview">
     <div class="card" style="grid-column: 1 / -1;">
       <h2 class="card-title" data-i18n="myRequestsTitle">My Deposit / Withdraw Requests</h2>
       <div style="overflow-x:auto;">
@@ -1360,72 +1079,6 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 </main>
 
 <div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong data-i18n="slipModalTitle">Transfer Slip Preview</strong>
-      <button id="closeModalBtn" class="btn-ghost" type="button">✕</button>
-    </div>
-    <img id="modalSlipImg" src="" alt="Full Slip" />
-  </div>
-</div>
-
-<!-- Manual Trade Log Modal (+ ບັນທຶກປະຫວັດເທຣດ) -->
-<div id="logTradeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logTradeModalTitle">
-  <div class="modal-card" style="max-width:560px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong id="logTradeModalTitle">+ ບັນທຶກປະຫວັດການເທຣດ (Gregorian Date Log)</strong>
-      <button id="closeLogTradeModalBtn" class="btn-ghost" type="button" onclick="closeLogTradeModal()">✕</button>
-    </div>
-    <form id="manualTradeLogForm" class="form-grid" onsubmit="submitManualTradeLog(event)">
-      <div class="grid-2" style="gap:10px;">
-        <label>
-          <span>Gregorian Date (YYYY-MM-DD)</span>
-          <input id="mTradeDate" type="date" required />
-        </label>
-        <label>
-          <span>Wallet</span>
-          <select id="mTradeWallet">
-            <option value="real">REAL</option>
-            <option value="demo">DEMO</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="grid-2" style="gap:10px;">
-        <label>
-          <span>Coin Symbol</span>
-          <input id="mTradeCoin" type="text" value="BTC" required />
-        </label>
-        <label>
-          <span>Trading Mode</span>
-          <select id="mTradeMode">
-            <option value="spot">Spot</option>
-            <option value="futures" selected>Futures</option>
-            <option value="options">Options</option>
-            <option value="copy">Copy</option>
-            <option value="bot">Bot</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="grid-2" style="gap:10px;">
-        <label>
-          <span>Side</span>
-          <select id="mTradeSide">
-            <option value="LONG" selected>LONG</option>
-            <option value="SHORT">SHORT</option>
-            <option value="BUY">BUY</option>
-            <option value="SELL">SELL</option>
-            <option value="CALL">CALL</option>
-            <option value="PUT">PUT</option>
-            <option value="COPY">COPY</option>
-            <option value="BOT">BOT</option>
-          </select>
-        </label>
-        <label>
-          <span>Size (USD)</span>
-          <input id="mTradeSize" type="number" min="0.01" step="0.01" value="100.00" required />
-        </label>
       </div>
 
       <div class="grid-2" style="gap:10px;">
@@ -2741,6 +2394,10 @@ function renderBalances() {
   if (!uid) {
     document.getElementById("realBalanceVal").textContent = "$0.00";
     document.getElementById("demoBalanceVal").textContent = "$0.00";
+    const wReal0 = document.getElementById("walletTabRealBal");
+    const wDemo0 = document.getElementById("walletTabDemoBal");
+    if (wReal0) wReal0.textContent = "$0.00";
+    if (wDemo0) wDemo0.textContent = "$0.00";
     updateFeeAndBudgetPreview();
     return;
   }
@@ -2749,6 +2406,12 @@ function renderBalances() {
   const demoNum = Number(u.demo || 0);
   document.getElementById("realBalanceVal").textContent = "$" + realNum.toFixed(2);
   document.getElementById("demoBalanceVal").textContent = "$" + demoNum.toFixed(2);
+  const wReal = document.getElementById("walletTabRealBal");
+  const wDemo = document.getElementById("walletTabDemoBal");
+  const wHint = document.getElementById("walletMenuActiveHint");
+  if (wReal) wReal.textContent = "$" + realNum.toFixed(2);
+  if (wDemo) wDemo.textContent = "$" + demoNum.toFixed(2);
+  if (wHint) wHint.textContent = `ກະເປົາທີ່ເລືອກ: ${String(sharedState.walletMode || "real").toUpperCase()}`;
   lastKnownBalances = { uid, real: realNum, demo: demoNum };
   updateFeeAndBudgetPreview();
 }
@@ -2812,15 +2475,22 @@ function renderCandlestickChart() {
   const sel = document.getElementById("gmCoinSelect");
   if (sel) sel.value = coin.sym;
 
-  document.getElementById("gmSelectedCoinName").textContent = `${coin.name} (${coin.sym})`;
-  document.getElementById("gmSelectedCoinSymbol").textContent = `${coin.sym}/USD`;
-  document.getElementById("gmSelectedCoinPrice").textContent = formatCoinPrice(coin.price);
+  const nameEl = document.getElementById("gmSelectedCoinName");
+  const symEl = document.getElementById("gmSelectedCoinSymbol");
+  const priceEl = document.getElementById("gmSelectedCoinPrice");
   const chgEl = document.getElementById("gmSelectedCoinChange");
-  const pos = coin.change24h >= 0;
-  chgEl.textContent = (pos ? "+" : "") + Number(coin.change24h).toFixed(2) + "%";
-  chgEl.className = "status-pill " + (pos ? "st-approved" : "st-rejected");
-
   const canvas = document.getElementById("globalPriceCanvas");
+
+  if (nameEl) nameEl.textContent = `${coin.name} (${coin.sym})`;
+  if (symEl) symEl.textContent = `${coin.sym}/USD`;
+  if (priceEl) priceEl.textContent = formatCoinPrice(coin.price);
+  const pos = coin.change24h >= 0;
+  if (chgEl) {
+    chgEl.textContent = (pos ? "+" : "") + Number(coin.change24h).toFixed(2) + "%";
+    chgEl.className = "status-pill " + (pos ? "st-approved" : "st-rejected");
+  }
+
+  if (!canvas) return;
   const wrap = canvas.parentElement;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cssW = Math.max(320, wrap ? wrap.clientWidth : canvas.clientWidth || 820);
@@ -3167,6 +2837,7 @@ function updateFeeAndBudgetPreview() {
 
 function syncGlobalModeControls() {
   const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
+  syncTradeModeQuickUI(mode);
   const minOrder = getMinOrderSize(mode);
   const sizeInputEl = document.getElementById("gmOrderSizeInput");
   if (sizeInputEl) {
@@ -3194,54 +2865,65 @@ function syncGlobalModeControls() {
   updateFeeAndBudgetPreview();
 }
 
-function computePositionPnL(pos) {
-  const coin = getCoinObjBySym(pos.coin);
-  const currentPrice = Number(coin ? coin.price : pos.entryPrice) || Number(pos.entryPrice) || 1;
-  if (pos.status === "pending_limit") {
-    return { currentPrice, pnlUsd: 0, roiPct: 0 };
+const TRADE_MODE_DESCRIPTIONS = {
+  spot: {
+    badge: "MODE: SPOT (ສະປັອດ)",
+    desc: "ຊື້-ຂາຍຫຼຽນຕາມລາຄາຕະຫຼາດ (Market) ຫຼື ຕັ້ງລາຄາ Limit (Min: $1.00, Fee: 0.10%)"
+  },
+  futures: {
+    badge: "MODE: FUTURES (ຟິວເຈີ)",
+    desc: "ເປີດສັນຍາ LONG / SHORT ໃຊ້ Leverage 1x–100x ຮອງຮັບ Market & Limit (Min: $3.00, Fee: 0.05%)"
+  },
+  bot: {
+    badge: "MODE: TRADING BOT (ບ໋ອດເທຣດ)",
+    desc: "ເປີດໃຊ້ງານ Grid / DCA Bot ອັດຕະໂນມັດຕາມໄລຍະ % ທີ່ກຳນົດ (Min: $5.00, Fee: 0.10%)"
+  },
+  copy: {
+    badge: "MODE: COPY TRADING (ກັອບປີ້ເທຣດ)",
+    desc: "ຕິດຕາມແລະກັອບປີ້ພ໋ອດຂອງ Master Trader ອັດຕະໂນມັດ (Min: $5.00, Fee: 0.10%)"
+  },
+  options: {
+    badge: "MODE: OPTIONS (ອັອບຊັນ CALL/PUT)",
+    desc: "ຄາດການທິດທາງລາຄາ CALL / PUT ພ້ອມຕົວນັບຖອຍຫຼັງໝົດອາຍຸອັດຕະໂນມັດ (Min: $1.00, Fee: 1.00%)"
   }
-  const entryPrice = Number(pos.entryPrice) || currentPrice;
-  const size = Number(pos.size) || 0;
-  const priceDiffRatio = (currentPrice - entryPrice) / entryPrice;
+};
 
-  let leverage = 1;
-  if (pos.mode === "futures" && pos.extra) {
-    const match = String(pos.extra).match(/(\d+)x/);
-    if (match) leverage = Math.max(1, Number(match[1]));
+function syncTradeModeQuickUI(mode) {
+  const cleanMode = String(mode || "spot").toLowerCase();
+  document.querySelectorAll(".vt-mode-pill-btn[data-trade-mode]").forEach((btn) => {
+    const match = btn.getAttribute("data-trade-mode") === cleanMode;
+    btn.classList.toggle("is-selected", match);
+    btn.setAttribute("aria-selected", String(match));
+  });
+
+  const meta = TRADE_MODE_DESCRIPTIONS[cleanMode] || TRADE_MODE_DESCRIPTIONS.spot;
+  const badgeEl = document.getElementById("vtActiveModeBadge");
+  const descEl = document.getElementById("vtActiveModeDesc");
+  if (badgeEl) badgeEl.textContent = meta.badge;
+  if (descEl) descEl.textContent = meta.desc;
+}
+
+function selectTradeModeQuick(nextMode) {
+  const cleanMode = ["spot", "futures", "bot", "copy", "options"].includes(String(nextMode || "").toLowerCase())
+    ? String(nextMode).toLowerCase()
+    : "spot";
+  const modeSel = document.getElementById("gmModeSelect");
+  if (modeSel) {
+    modeSel.value = cleanMode;
   }
+  syncGlobalModeControls();
+}
 
-  let pnlUsd = 0;
-  if (pos.side === "SHORT" || pos.side === "SELL" || pos.side === "PUT") {
-    pnlUsd = -priceDiffRatio * size * leverage;
+function quickExecuteTradeMode(slot = "primary") {
+  const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
+  if (slot === "secondary") {
+    if (mode === "futures") executeGlobalModeOrder("SHORT");
+    else if (mode === "options") executeGlobalModeOrder("PUT");
+    else executeGlobalModeOrder("SELL");
   } else {
-    pnlUsd = priceDiffRatio * size * leverage;
-  }
-
-  if (pnlUsd < -size) pnlUsd = -size;
-  const roiPct = size > 0 ? (pnlUsd / size) * 100 : 0;
-
-  return {
-    currentPrice,
-    pnlUsd: Number(pnlUsd.toFixed(4)),
-    roiPct: Number(roiPct.toFixed(2))
-  };
-}
-
-// ============================================================================
-// TRADE HISTORY AUTOMATIC LOGGING & GREGORIAN CALENDAR STATE
-// ============================================================================
-function getGregorianDateKey(tsOrDate = Date.now()) {
-  const d = tsOrDate instanceof Date ? tsOrDate : new Date(Number(tsOrDate) || Date.now());
-  if (Number.isNaN(d.getTime())) {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  }
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function ensureTradeHistoryArray() {
-  if (!Array.isArray(sharedState.tradeHistory)) {
-    sharedState.tradeHistory = [];
+    if (mode === "futures") executeGlobalModeOrder("LONG");
+    else if (mode === "options") executeGlobalModeOrder("CALL");
+    else executeGlobalModeOrder("BUY");
   }
 }
 
@@ -5765,6 +5447,81 @@ document.getElementById("calSearchInput")?.addEventListener("input", (e) => {
   renderGregorianTradeCalendar();
 });
 
+// ============================================================================
+// ON-DEMAND MENU / TAB CONTROLLER (PERSISTED IN LOCALSTORAGE & URL HASH)
+// ============================================================================
+const ACTIVE_MENU_STORAGE_KEY = "vongtrade_active_menu_v1";
+const VALID_MENUS = ["overview", "trade", "wallet", "history"];
+
+function resolveInitialMenu() {
+  try {
+    const hashMenu = String(window.location.hash || "").replace(/^#menu=/i, "").replace(/^#/, "").trim().toLowerCase();
+    if (VALID_MENUS.includes(hashMenu)) return hashMenu;
+  } catch (_) {}
+  try {
+    const savedMenu = String(localStorage.getItem(ACTIVE_MENU_STORAGE_KEY) || "").trim().toLowerCase();
+    if (VALID_MENUS.includes(savedMenu)) return savedMenu;
+  } catch (_) {}
+  return "overview";
+}
+
+function switchVongTradeMenu(menuKey, syncUrl = true) {
+  const target = VALID_MENUS.includes(String(menuKey || "").toLowerCase())
+    ? String(menuKey).toLowerCase()
+    : "overview";
+
+  document.querySelectorAll(".vt-menu-btn[data-menu-target]").forEach((btn) => {
+    const isMatch = btn.getAttribute("data-menu-target") === target;
+    btn.classList.toggle("is-active", isMatch);
+    btn.setAttribute("aria-pressed", String(isMatch));
+  });
+
+  document.querySelectorAll("[data-menu-panel]").forEach((panel) => {
+    const panelMenu = panel.getAttribute("data-menu-panel");
+    panel.classList.toggle("vt-menu-hidden", panelMenu !== target);
+  });
+
+  try {
+    localStorage.setItem(ACTIVE_MENU_STORAGE_KEY, target);
+  } catch (_) {}
+
+  if (syncUrl) {
+    try {
+      const nextHash = `#menu=${target}`;
+      if (window.location.hash !== nextHash) {
+        history.replaceState(null, "", nextHash);
+      }
+    } catch (_) {}
+  }
+
+  if (target === "wallet") {
+    requestAnimationFrame(() => {
+      if (typeof renderBalances === "function") renderBalances();
+      if (typeof renderUserTable === "function") renderUserTable();
+      if (typeof updateDepositRatePreview === "function") updateDepositRatePreview();
+    });
+  } else if (target === "trade") {
+    requestAnimationFrame(() => {
+      syncGlobalModeControls();
+      if (typeof renderCandlestickChart === "function") renderCandlestickChart();
+      if (typeof renderMountainChart === "function") renderMountainChart();
+      if (typeof renderMarketHighLow === "function") renderMarketHighLow();
+      if (typeof renderOrderBook === "function") renderOrderBook();
+      if (typeof renderGlobalPositions === "function") renderGlobalPositions();
+      if (typeof renderTop100Table === "function") renderTop100Table();
+    });
+  } else if (target === "history") {
+    requestAnimationFrame(() => {
+      if (typeof renderGregorianTradeCalendar === "function") renderGregorianTradeCalendar();
+    });
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  switchVongTradeMenu(resolveInitialMenu(), false);
+});
+
+switchVongTradeMenu(resolveInitialMenu(), true);
 renderGregorianTradeCalendar();
 </script>
 </body>
