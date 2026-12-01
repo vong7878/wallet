@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -495,6 +496,42 @@
   flex: 1;
 }
   
+
+  .hl-summary-box {
+    background: rgba(9, 14, 24, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .hl-summary-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .hl-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .hl-tf-card {
+    background: rgba(18, 26, 43, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: grid;
+    gap: 3px;
+    font-size: 0.78rem;
+  }
+  .hl-tf-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
 </style>
 </head>
 <body>
@@ -703,6 +740,17 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
           <span id="gmSelectedCoinChange" class="status-pill st-approved" style="margin-left:6px;">+2.45%</span>
         </div>
       </div>
+            <div class="hl-summary-box" id="gmMarketHlBox">
+        <div class="hl-summary-top">
+          <div>
+            <span class="hint" data-i18n="liveMarketPriceLabel">ລາຄາຕະຫຼາດປະຈຸບັນ:</span>
+            <strong id="gmLiveMarketPriceVal" style="font-size:1.05rem;color:#38bdf8;margin-left:6px;">$91,450.00</strong>
+          </div>
+          <span class="hint" data-i18n="hlAllRangesTitle">ຈຸດຕ່ຳສຸດ - ສູງສຸດ (ຊົ່ວໂມງ / ວັນ / ອາທິດ / ເດືອນ / ປີ / 5 ປີ)</span>
+        </div>
+        <div class="hl-summary-grid" id="gmMarketHlGrid"></div>
+      </div>
+
       <div class="chart-legend">
         <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span> Bullish</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span> Bearish</span>
@@ -3905,5 +3953,94 @@ renderUserAll();
   setInterval(pullFromGas, 3000);
 })();
 </script>
+<script>
+
+(function initMarketHighLowTracker() {
+  const KNOWN_RANGES = {
+    BTC: {
+      hour:  { low: 61020.86, high: 61304.40 },
+      day:   { low: 59221.60, high: 61304.40 },
+      week:  { low: 59134.05, high: 61338.04 },
+      month: { low: 56227.97, high: 80426.04 },
+      year:  { low: 56227.97, high: 97861.00 },
+      fiveY: { low: 15480.00, high: 126198.00 }
+    }
+  };
+
+  function buildDynamicRanges(coin) {
+    const p = Math.max(0.0000001, Number(coin && coin.price) || 1);
+    const chg24 = Math.abs(Number(coin && coin.change24h) || 2.5) / 100;
+    const hBand = Math.max(0.0025, chg24 * 0.25);
+    const dBand = Math.max(0.015, chg24 * 1.15);
+    const wBand = Math.max(0.045, chg24 * 2.4);
+    const mBand = Math.max(0.14, chg24 * 5.0);
+    const yBand = Math.max(0.35, chg24 * 9.0);
+    const fLowMult = p > 1000 ? 0.22 : 0.15;
+    const fHighMult = p > 1000 ? 1.65 : 2.25;
+
+    return {
+      hour:  { low: p * (1 - hBand), high: p * (1 + hBand * 1.1) },
+      day:   { low: p * (1 - dBand), high: p * (1 + dBand * 1.15) },
+      week:  { low: p * (1 - wBand), high: p * (1 + wBand * 1.2) },
+      month: { low: p * (1 - mBand), high: p * (1 + mBand * 1.25) },
+      year:  { low: p * (1 - yBand), high: p * (1 + yBand * 1.3) },
+      fiveY: { low: p * fLowMult,    high: p * fHighMult }
+    };
+  }
+
+  function renderMarketHighLow() {
+    const gridEl = document.getElementById("gmMarketHlGrid");
+    const priceEl = document.getElementById("gmLiveMarketPriceVal");
+    if (!gridEl || !priceEl) return;
+
+    const coin = typeof getSelectedCoinObj === "function"
+      ? getSelectedCoinObj()
+      : { sym: "BTC", name: "Bitcoin", price: 91450, change24h: 2.45 };
+
+    const curPrice = Math.max(0.0000001, Number(coin.price) || 0);
+    priceEl.textContent = `${formatCoinPrice(curPrice)} (${coin.sym})`;
+
+    const base = KNOWN_RANGES[coin.sym] || buildDynamicRanges(coin);
+    const rows = [
+      { key: "hour",  label: "1 ຊົ່ວໂມງ (Hour)",   low: Math.min(base.hour.low, curPrice), high: Math.max(base.hour.high, curPrice) },
+      { key: "day",   label: "1 ມື້ / ວັນ (Day)",    low: Math.min(base.day.low, curPrice),  high: Math.max(base.day.high, curPrice) },
+      { key: "week",  label: "1 ອາທິດ (Week)",     low: Math.min(base.week.low, curPrice), high: Math.max(base.week.high, curPrice) },
+      { key: "month", label: "1 ເດືອນ (Month)",    low: base.month.low, high: base.month.high },
+      { key: "year",  label: "1 ປີ (Year)",         low: base.year.low,  high: base.year.high },
+      { key: "fiveY", label: "5 ປີ (5 Years)",      low: base.fiveY.low, high: base.fiveY.high }
+    ];
+
+    gridEl.innerHTML = rows.map((r) => `
+      <div class="hl-tf-card">
+        <strong style="color:#e2e8f0;">${r.label}</strong>
+        <div class="hl-tf-line">
+          <span class="hint">ຕ່ຳສຸດ (Low):</span>
+          <strong style="color:#f87171;">${formatCoinPrice(r.low)}</strong>
+        </div>
+        <div class="hl-tf-line">
+          <span class="hint">ສູງສຸດ (High):</span>
+          <strong style="color:#4ade80;">${formatCoinPrice(r.high)}</strong>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.renderMarketHighLow = renderMarketHighLow;
+
+  const origRender = window.renderCandlestickChart;
+  if (typeof origRender === "function") {
+    window.renderCandlestickChart = function (...args) {
+      const res = origRender.apply(this, args);
+      renderMarketHighLow();
+      return res;
+    };
+  }
+
+  renderMarketHighLow();
+  setInterval(renderMarketHighLow, 2500);
+})();
+
+</script>
 </body>
 </html>
+ก
