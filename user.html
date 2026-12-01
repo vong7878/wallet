@@ -241,15 +241,18 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAZvZSKb9JQAWu6fbzbYxApudX3MwxRYss",
+  authDomain: "my-school-c1104.firebaseapp.com",
+  projectId: "my-school-c1104",
+  storageBucket: "my-school-c1104.firebasestorage.app",
+  messagingSenderId: "339930418459",
+  appId: "1:339930418459:web:3dd86db9d280c6cb0cd7be",
+  measurementId: "G-NPNFSW2C72"
 };
-if (typeof firebase !== "undefined" && !firebase.apps.length && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+const FIREBASE_CONFIG = firebaseConfig;
+if (typeof firebase !== "undefined" && !firebase.apps.length && FIREBASE_CONFIG.apiKey) {
   firebase.initializeApp(FIREBASE_CONFIG);
 }
 </script>
