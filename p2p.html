@@ -36,9 +36,13 @@
     </script>
     <style>
         body {
+            background-color: #ffffff;
+            color: #1e2329;
+            font-family: "Noto Sans Lao", Inter, sans-serif;
+        }
+        html.dark body {
             background-color: #0b0e11;
             color: #eaecef;
-            font-family: "Noto Sans Lao", Inter, sans-serif;
         }
         .num { font-variant-numeric: tabular-nums; }
         @keyframes fadeIn {
@@ -48,113 +52,153 @@
         .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-bgMain text-textPrimary">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-bgCard/95 backdrop-blur border-b border-borderMain">
-        <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <a href="index.html" class="w-8 h-8 rounded-xl bg-accent text-bgMain font-extrabold flex items-center justify-center shadow-sm">
-                    V
-                </a>
-                <div>
-                    <div class="font-extrabold text-sm sm:text-base flex items-center gap-1.5">
-                        <span>ວົງເທຣດໂກລໂວ</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-accent/15 text-accent font-bold">P2P</span>
-                    </div>
-                    <div class="text-[10px] text-textSecondary">ຊື້-ຂາຍໂດຍກົງລະຫວ່າງຜູ້ໃຊ້ (Peer-to-Peer)</div>
-                </div>
-            </div>
+<body class="min-h-screen flex flex-col bg-white dark:bg-bgMain text-[#1e2329] dark:text-textPrimary pb-20">
+    <!-- Top Header with Sub-Tabs (Express, P2P, Block Trade, Lifestyle) -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
+            <a href="index.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບຄືນໜ້າຫຼັກ">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
 
-            <div class="flex items-center gap-2">
-                <div class="px-3 py-1.5 rounded-xl bg-bgInput border border-borderMain text-xs font-bold num">
-                    Funding: <span id="funding-bal-display" class="text-accent">250.00</span> USDT
-                </div>
-                <button onclick="openTransferModal()" class="px-3 py-1.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-bold text-xs transition">
-                    ໂອນເງິນ
-                </button>
-            </div>
+            <nav class="flex items-center gap-4 overflow-x-auto text-sm">
+                <button onclick="setTopMode('express')" data-topmode="express" class="topmode-btn font-medium text-gray-500 dark:text-textSecondary whitespace-nowrap">Express</button>
+                <button onclick="setTopMode('p2p')" data-topmode="p2p" class="topmode-btn font-extrabold text-[#1e2329] dark:text-textPrimary whitespace-nowrap">P2P</button>
+                <button onclick="setTopMode('block')" data-topmode="block" class="topmode-btn font-medium text-gray-500 dark:text-textSecondary whitespace-nowrap">ບລັອກການຊື້ຂາຍ</button>
+                <button onclick="setTopMode('lifestyle')" data-topmode="lifestyle" class="topmode-btn font-medium text-gray-500 dark:text-textSecondary whitespace-nowrap">ໄລຟ໌ສະໄຕລ໌</button>
+            </nav>
+
+            <button onclick="openTransferModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-600 dark:text-accent whitespace-nowrap num">
+                Funding: <span id="funding-bal-display">250.00</span>
+            </button>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-4">
-        <!-- Buy / Sell & Coin / Fiat Controls -->
-        <div class="bg-bgCard border border-borderMain rounded-2xl p-4 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borderMain pb-3">
-                <div class="flex items-center gap-2 bg-bgMain p-1 rounded-xl border border-borderMain">
-                    <button id="btn-side-buy" onclick="setSide('buy')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-bull text-white transition">
-                        ຊື້ (Buy)
-                    </button>
-                    <button id="btn-side-sell" onclick="setSide('sell')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-textSecondary hover:text-textPrimary transition">
-                        ຂາຍ (Sell)
-                    </button>
-                </div>
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 space-y-3">
+        <!-- Buy / Sell Pill & Currency Selector (VND default like screenshot) -->
+        <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center bg-gray-100 dark:bg-bgInput rounded-full p-0.5">
+                <button id="btn-side-buy" onclick="setSide('buy')" class="px-4 py-1 rounded-full text-xs font-extrabold bg-[#1e2329] dark:bg-accent text-white dark:text-bgMain transition">
+                    ຊື້
+                </button>
+                <button id="btn-side-sell" onclick="setSide('sell')" class="px-4 py-1 rounded-full text-xs font-bold text-gray-500 dark:text-textSecondary transition">
+                    ຂາຍ
+                </button>
+            </div>
 
-                <div class="flex items-center gap-2">
-                    <select id="asset-select" onchange="setAsset(this.value)" class="bg-bgInput border border-borderMain rounded-xl px-3 py-1.5 text-xs font-bold outline-none cursor-pointer">
-                        <option value="USDT">USDT</option>
+            <div class="flex items-center gap-2">
+                <select id="fiat-select" onchange="setFiat(this.value)" class="bg-transparent font-extrabold text-xs px-2 py-1 rounded-lg outline-none cursor-pointer">
+                    <option value="VND" selected>VND</option>
+                    <option value="LAK">LAK</option>
+                    <option value="USD">USD</option>
+                    <option value="THB">THB</option>
+                </select>
+                <button onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500 dark:text-textSecondary" title="ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ">
+                    <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Row: Coin, Amount, Payment, Pro, Filter Icon -->
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-gray-600 dark:text-textSecondary border-b border-gray-100 dark:border-borderMain/60 pb-2.5 overflow-x-auto">
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="flex items-center gap-1 text-[#1e2329] dark:text-textPrimary font-extrabold">
+                    <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center">₮</span>
+                    <select id="asset-select" onchange="setAsset(this.value)" class="bg-transparent font-extrabold text-xs outline-none cursor-pointer">
+                        <option value="USDT" selected>USDT</option>
                         <option value="BTC">BTC</option>
                         <option value="ETH">ETH</option>
                         <option value="BNB">BNB</option>
                     </select>
-
-                    <select id="fiat-select" onchange="setFiat(this.value)" class="bg-bgInput border border-borderMain rounded-xl px-3 py-1.5 text-xs font-bold outline-none cursor-pointer">
-                        <option value="LAK">LAK (ກີບ)</option>
-                        <option value="USD">USD ($)</option>
-                        <option value="THB">THB (ບາດ)</option>
-                    </select>
                 </div>
-            </div>
 
-            <!-- Filter Inputs -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                <div class="sm:col-span-6 relative">
-                    <input id="amount-filter" type="number" oninput="renderMerchants()" placeholder="ປ້ອນຈຳນວນເງິນທີ່ຕ້ອງການ (ເຊັ່ນ 1,000,000)" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-xl px-3.5 py-2 text-xs font-bold num outline-none">
-                </div>
-                <div class="sm:col-span-4">
-                    <select id="payment-filter" onchange="renderMerchants()" class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer">
-                        <option value="all">ວິທີການຊຳລະ: ທັງໝົດ</option>
+                <button onclick="toggleAmountFilterBar()" class="flex items-center gap-1 hover:text-[#1e2329] dark:hover:text-textPrimary whitespace-nowrap">
+                    <span id="amount-filter-label">ຈຳນວນ</span> <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <div class="flex items-center gap-1">
+                    <select id="payment-filter" onchange="renderMerchants()" class="bg-transparent text-xs font-semibold outline-none cursor-pointer">
+                        <option value="all">ການຈ່າຍຊຳລະ</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
                         <option value="BCEL One">BCEL One</option>
                         <option value="LDB Trust">LDB Trust</option>
                         <option value="JDB Yes">JDB Yes</option>
-                        <option value="Bank Transfer">Bank Transfer</option>
                     </select>
                 </div>
-                <div class="sm:col-span-2">
-                    <button onclick="renderMerchants()" class="w-full py-2 px-3 rounded-xl bg-bgInput hover:bg-bgHover border border-borderMain text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-accent"></i> ຣີເຟຣຊ
-                    </button>
-                </div>
+
+                <label class="flex items-center gap-1 cursor-pointer select-none whitespace-nowrap">
+                    <input id="pro-only-check" type="checkbox" onchange="renderMerchants()" class="w-3.5 h-3.5 rounded border-gray-300 accent-amber-500">
+                    <span>Pro</span>
+                </label>
             </div>
+
+            <button onclick="toggleAmountFilterBar()" class="p-1 text-gray-500 dark:text-textSecondary hover:text-[#1e2329] shrink-0" title="ກອງຈຳນວນ">
+                <i data-lucide="filter" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Expandable Amount Filter Box -->
+        <div id="amount-filter-box" class="hidden bg-gray-50 dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-xl p-2.5 flex items-center gap-2">
+            <input id="amount-filter" type="number" oninput="updateAmountFilterLabel(); renderMerchants();" placeholder="ປ້ອນຈຳນວນເງິນ (ເຊັ່ນ 5000000)" class="w-full bg-white dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-lg px-3 py-1.5 text-xs font-bold num outline-none">
+            <button onclick="clearAmountFilter()" class="px-2.5 py-1.5 rounded-lg bg-gray-200 dark:bg-bgHover text-xs font-bold whitespace-nowrap">ລ້າງ</button>
         </div>
 
         <!-- Merchants Ads List -->
-        <div id="merchants-container" class="space-y-3"></div>
+        <div id="merchants-container" class="divide-y divide-gray-100 dark:divide-borderMain/60"></div>
 
-        <!-- P2P Orders History -->
-        <div class="bg-bgCard border border-borderMain rounded-2xl p-4 space-y-2.5">
+        <!-- Orders History Section (Shown when switching to 'ຄຳສັ່ງ' bottom tab or below) -->
+        <div id="p2p-orders-section" class="hidden bg-gray-50 dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl p-4 space-y-2.5">
             <div class="flex items-center justify-between">
                 <h2 class="text-sm font-extrabold">ປະຫວັດຄຳສັ່ງ P2P ຫຼ້າສຸດ</h2>
-                <span id="order-history-count" class="text-xs text-textSecondary num">0 ລາຍການ</span>
+                <span id="order-history-count" class="text-xs text-gray-500 dark:text-textSecondary num">0 ລາຍການ</span>
             </div>
             <div id="order-history-list" class="space-y-2 text-xs">
-                <div class="text-textSecondary text-center py-4">ຍັງບໍ່ມີປະຫວັດການຊື້-ຂາຍ P2P</div>
+                <div class="text-gray-500 dark:text-textSecondary text-center py-4">ຍັງບໍ່ມີປະຫວັດການຊື້-ຂາຍ P2P</div>
             </div>
         </div>
     </main>
 
+    <!-- Bottom Navigation Bar (P2P, Orders, Ads, Chat, Profile) -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
+            <button onclick="setBottomNav('p2p')" data-bnav="p2p" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>P2P</span>
+            </button>
+            <button onclick="setBottomNav('orders')" data-bnav="orders" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <i data-lucide="file-clock" class="w-4 h-4"></i>
+                <span>ຄຳສັ່ງ</span>
+            </button>
+            <button onclick="setBottomNav('ads')" data-bnav="ads" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>ໂຄສະນາ</span>
+            </button>
+            <button onclick="setBottomNav('chat')" data-bnav="chat" class="bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <div class="relative">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
+                </div>
+                <span>ສົນທະນາ</span>
+            </button>
+            <button onclick="setBottomNav('profile')" data-bnav="profile" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <span>ໂປຣໄຟລ໌</span>
+            </button>
+        </div>
+    </footer>
+
     <!-- Transfer Modal -->
     <div id="transfer-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-bgCard border border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-4 animate-fade-in">
+        <div class="bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-4 animate-fade-in">
             <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-sm">ໂອນເງິນເຂົ້າກະເປົາ Funding</h3>
-                <button onclick="closeTransferModal()" class="p-1 rounded-lg hover:bg-bgHover text-textSecondary">
+                <button onclick="closeTransferModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
             <div class="space-y-1">
-                <label class="text-[11px] text-textSecondary">ຈຳນວນ (USDT)</label>
-                <input id="transfer-usdt-input" type="number" min="1" value="100" class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 text-sm font-bold num outline-none focus:border-accent">
+                <label class="text-[11px] text-gray-500 dark:text-textSecondary">ຈຳນວນ (USDT)</label>
+                <input id="transfer-usdt-input" type="number" min="1" value="100" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 text-sm font-bold num outline-none focus:border-accent">
             </div>
             <button onclick="addFundingBalance()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
                 ຢືນຢັນການໂອນເຂົ້າ Funding
@@ -163,35 +207,91 @@
     </div>
 
     <!-- Toast Container -->
-    <div id="toast-box" class="fixed top-16 right-4 z-50 space-y-2 pointer-events-none"></div>
+    <div id="toast-box" class="fixed top-14 right-4 z-50 space-y-2 pointer-events-none"></div>
 
     <script>
         const p2pState = {
             side: 'buy',
             asset: 'USDT',
-            fiat: 'LAK',
+            fiat: 'VND',
             fundingUSDT: 250.00,
             selectedMerchantId: null,
             orders: [],
             baseRates: {
-                USDT: { LAK: 21850, USD: 1.00, THB: 34.60 },
-                BTC:  { LAK: 1328000000, USD: 60820.00, THB: 2104000 },
-                ETH:  { LAK: 58650000, USD: 2685.00, THB: 92900 },
-                BNB:  { LAK: 12260000, USD: 561.20, THB: 19415 }
+                USDT: { VND: 26252, LAK: 21850, USD: 1.00, THB: 34.60 },
+                BTC:  { VND: 1595000000, LAK: 1328000000, USD: 60820.00, THB: 2104000 },
+                ETH:  { VND: 70400000, LAK: 58650000, USD: 2685.00, THB: 92900 },
+                BNB:  { VND: 14720000, LAK: 12260000, USD: 561.20, THB: 19415 }
             },
             merchants: [
-                { id: 'm1', name: 'Vong Lao Crypto', orders: 1482, rate: '99.4%', offsetPct: -0.15, minLAK: 100000, maxLAK: 50000000, avail: 1850.00, payments: ['BCEL One', 'LDB Trust'], verified: true },
-                { id: 'm2', name: 'Global Pay Laos', orders: 964, rate: '98.8%', offsetPct: 0.20, minLAK: 200000, maxLAK: 80000000, avail: 4200.00, payments: ['BCEL One', 'JDB Yes', 'Bank Transfer'], verified: true },
-                { id: 'm3', name: 'Mekong Digital', orders: 615, rate: '97.9%', offsetPct: 0.45, minLAK: 50000, maxLAK: 25000000, avail: 950.00, payments: ['LDB Trust', 'Bank Transfer'], verified: false },
-                { id: 'm4', name: 'Sabaidee P2P', orders: 2190, rate: '99.7%', offsetPct: 0.70, minLAK: 500000, maxLAK: 120000000, avail: 6500.00, payments: ['BCEL One', 'LDB Trust', 'JDB Yes'], verified: true }
+                { id: 'm1', name: 'maxfast-p2p', orders: 12979, rate: '99.10%', thumb: '99.43%', badgeType: 'gold', isPro: true, offsetVND: 0, minVND: 20000000, maxVND: 43291910, avail: 1649.09, payments: ['Bank Transfer'], payTime: '15 ນາທີ', online: true },
+                { id: 'm2', name: 'GiaoNhanh_TuDong_247', orders: 8767, rate: '99.90%', thumb: '98.36%', badgeType: 'diamond', isPro: true, offsetVND: 1, minVND: 1000000, maxVND: 49000000, avail: 8174.44, payments: ['Bank Transfer', 'Bank Transfer (...'], payTime: '15 ນາທີ', online: true },
+                { id: 'm3', name: 'NHANH_SIEU_TOC_247', orders: 8954, rate: '99.40%', thumb: '82.37%', badgeType: 'gold', isPro: true, offsetVND: 2, minVND: 5000000, maxVND: 30000000, avail: 1649.90, payments: ['Bank Transfer', 'Bank Transfer (...'], payTime: '15 ນາທີ', online: true },
+                { id: 'm4', name: 'ThuyTrang-P2P', orders: 6420, rate: '99.60%', thumb: '97.80%', badgeType: 'diamond', isPro: false, offsetVND: 4, minVND: 2000000, maxVND: 60000000, avail: 3420.50, payments: ['Bank Transfer', 'BCEL One'], payTime: '15 ນາທີ', online: true }
             ]
         };
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function setTopMode(mode) {
+            document.querySelectorAll('.topmode-btn').forEach(btn => {
+                const active = btn.dataset.topmode === mode;
+                btn.className = active
+                    ? 'topmode-btn font-extrabold text-[#1e2329] dark:text-textPrimary whitespace-nowrap'
+                    : 'topmode-btn font-medium text-gray-500 dark:text-textSecondary whitespace-nowrap';
+            });
+            if (mode !== 'p2p') {
+                const names = { express: 'Express', block: 'ບລັອກການຊື້ຂາຍ', lifestyle: 'ໄລຟ໌ສະໄຕລ໌' };
+                showToast(`ສະຫຼັບໄປໂໝດ ${names[mode] || mode}`, 'success');
+            }
+        }
+
+        function toggleAmountFilterBar() {
+            document.getElementById('amount-filter-box')?.classList.toggle('hidden');
+        }
+
+        function updateAmountFilterLabel() {
+            const val = Number(document.getElementById('amount-filter')?.value) || 0;
+            const lbl = document.getElementById('amount-filter-label');
+            if (lbl) lbl.textContent = val > 0 ? `${val.toLocaleString('en-US')}` : 'ຈຳນວນ';
+        }
+
+        function clearAmountFilter() {
+            const inp = document.getElementById('amount-filter');
+            if (inp) inp.value = '';
+            updateAmountFilterLabel();
+            renderMerchants();
+        }
+
+        function setBottomNav(nav) {
+            document.querySelectorAll('.bnav-btn').forEach(btn => {
+                const active = btn.dataset.bnav === nav;
+                btn.className = active
+                    ? 'bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary'
+                    : 'bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary';
+            });
+            const ordersSec = document.getElementById('p2p-orders-section');
+            const merchantsBox = document.getElementById('merchants-container');
+            if (nav === 'orders') {
+                ordersSec?.classList.remove('hidden');
+                merchantsBox?.classList.add('hidden');
+            } else {
+                ordersSec?.classList.add('hidden');
+                merchantsBox?.classList.remove('hidden');
+                if (nav !== 'p2p') {
+                    const labels = { ads: 'ໂຄສະນາຂອງຂ້ອຍ', chat: 'ກ່ອງຂໍ້ຄວາມສົນທະນາ (5)', profile: 'ໂປຣໄຟລ໌ P2P' };
+                    showToast(`ເປີດໜ້າ ${labels[nav] || nav}`, 'success');
+                }
+            }
+        }
 
         function showToast(msg, type = 'success') {
             const box = document.getElementById('toast-box');
             if (!box) return;
             const el = document.createElement('div');
-            el.className = `${type === 'error' ? 'bg-bear text-white' : 'bg-bgCard border border-accent/50 text-textPrimary'} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold animate-fade-in`;
+            el.className = `${type === 'error' ? 'bg-[#f6465d] text-white' : 'bg-white dark:bg-bgCard border border-amber-400/50 text-[#1e2329] dark:text-textPrimary'} px-4 py-2 rounded-xl shadow-lg text-xs font-bold animate-fade-in`;
             el.textContent = msg;
             box.appendChild(el);
             setTimeout(() => el.remove(), 2600);
@@ -203,11 +303,11 @@
             const buyBtn = document.getElementById('btn-side-buy');
             const sellBtn = document.getElementById('btn-side-sell');
             buyBtn.className = side === 'buy'
-                ? 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-bull text-white transition'
-                : 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-textSecondary hover:text-textPrimary transition';
+                ? 'px-4 py-1 rounded-full text-xs font-extrabold bg-[#1e2329] dark:bg-accent text-white dark:text-bgMain transition'
+                : 'px-4 py-1 rounded-full text-xs font-bold text-gray-500 dark:text-textSecondary transition';
             sellBtn.className = side === 'sell'
-                ? 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-bear text-white transition'
-                : 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-textSecondary hover:text-textPrimary transition';
+                ? 'px-4 py-1 rounded-full text-xs font-extrabold bg-[#1e2329] dark:bg-accent text-white dark:text-bgMain transition'
+                : 'px-4 py-1 rounded-full text-xs font-bold text-gray-500 dark:text-textSecondary transition';
             renderMerchants();
         }
 
@@ -229,15 +329,17 @@
         }
 
         function getUnitPrice(merchant) {
-            const raw = p2pState.baseRates[p2pState.asset]?.[p2pState.fiat] || 21850;
-            const sideFactor = p2pState.side === 'sell' ? -0.18 : 0;
-            const price = raw * (1 + (merchant.offsetPct + sideFactor) / 100);
-            if (p2pState.fiat === 'LAK') return Math.round(price);
+            const raw = p2pState.baseRates[p2pState.asset]?.[p2pState.fiat] || 26252;
+            const sideAdj = p2pState.side === 'sell' ? -0.0015 : 0;
+            const scale = raw / 26252;
+            const price = raw * (1 + sideAdj) + (merchant.offsetVND * scale);
+            if (p2pState.fiat === 'VND' || p2pState.fiat === 'LAK') return Math.round(price);
             return Number(price.toFixed(2));
         }
 
-        function formatFiat(amount) {
+        function formatLimitAmount(amount) {
             const f = p2pState.fiat;
+            if (f === 'VND') return `${Math.round(amount).toLocaleString('en-US')} VND`;
             if (f === 'LAK') return `${Math.round(amount).toLocaleString('en-US')} LAK`;
             if (f === 'THB') return `${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} THB`;
             return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -291,7 +393,7 @@
 
             if (p2pState.side === 'buy') {
                 if (p2pState.asset === 'USDT') p2pState.fundingUSDT += assetAmt;
-                showToast(`ຊື້ ${assetAmt.toFixed(4)} ${p2pState.asset} (${formatFiat(fiatAmt)}) ຈາກ ${m.name} ສຳເລັດ`, 'success');
+                showToast(`ຊື້ ${assetAmt.toFixed(4)} ${p2pState.asset} (${formatLimitAmount(fiatAmt)}) ຈາກ ${m.name} ສຳເລັດ`, 'success');
             } else {
                 if (p2pState.asset === 'USDT') {
                     if (p2pState.fundingUSDT < assetAmt) {
@@ -300,7 +402,7 @@
                     }
                     p2pState.fundingUSDT -= assetAmt;
                 }
-                showToast(`ຂາຍ ${assetAmt.toFixed(4)} ${p2pState.asset} (${formatFiat(fiatAmt)}) ໃຫ້ ${m.name} ສຳເລັດ`, 'success');
+                showToast(`ຂາຍ ${assetAmt.toFixed(4)} ${p2pState.asset} (${formatLimitAmount(fiatAmt)}) ໃຫ້ ${m.name} ສຳເລັດ`, 'success');
             }
 
             p2pState.orders.unshift({
@@ -326,18 +428,18 @@
             if (!list) return;
 
             if (!p2pState.orders.length) {
-                list.innerHTML = `<div class="text-textSecondary text-center py-4">ຍັງບໍ່ມີປະຫວັດການຊື້-ຂາຍ P2P</div>`;
+                list.innerHTML = `<div class="text-gray-500 dark:text-textSecondary text-center py-4">ຍັງບໍ່ມີປະຫວັດການຊື້-ຂາຍ P2P</div>`;
                 return;
             }
 
             list.innerHTML = p2pState.orders.map(o => `
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-bgMain/70 px-3.5 py-2.5 rounded-xl border border-borderMain num">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-bgMain px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-borderMain num">
                     <div>
-                        <span class="font-extrabold ${o.side === 'buy' ? 'text-bull' : 'text-bear'}">${o.side === 'buy' ? 'ຊື້' : 'ຂາຍ'} ${o.assetAmt.toFixed(4)} ${o.asset}</span>
-                        <span class="text-textSecondary ml-1.5">· ${o.merchant}</span>
+                        <span class="font-extrabold ${o.side === 'buy' ? 'text-[#0ecb81]' : 'text-[#f6465d]'}">${o.side === 'buy' ? 'ຊື້' : 'ຂາຍ'} ${o.assetAmt.toFixed(4)} ${o.asset}</span>
+                        <span class="text-gray-500 dark:text-textSecondary ml-1.5">· ${o.merchant}</span>
                     </div>
-                    <div class="font-bold text-textPrimary">${formatFiat(o.fiatAmt)}</div>
-                    <div class="text-textSecondary">${o.time}</div>
+                    <div class="font-bold">${formatLimitAmount(o.fiatAmt)}</div>
+                    <div class="text-gray-500 dark:text-textSecondary">${o.time}</div>
                 </div>
             `).join('');
         }
@@ -348,92 +450,120 @@
 
             const amtFilter = Number(document.getElementById('amount-filter')?.value) || 0;
             const payFilter = document.getElementById('payment-filter')?.value || 'all';
-            const scale = p2pState.fiat === 'LAK' ? 1 : (p2pState.fiat === 'THB' ? 0.0016 : 0.000046);
+            const proOnly = Boolean(document.getElementById('pro-only-check')?.checked);
+            const fiat = p2pState.fiat;
+            const rateToVND = p2pState.baseRates[p2pState.asset]?.[fiat] || 26252;
+            const scale = rateToVND / 26252;
             const isBuy = p2pState.side === 'buy';
+            const symbolPrefix = fiat === 'VND' ? '₫ ' : (fiat === 'USD' ? '$' : '');
+            const symbolSuffix = (fiat === 'LAK' || fiat === 'THB') ? ` ${fiat}` : '';
 
             const filtered = p2pState.merchants.filter(m => {
-                const minF = m.minLAK * scale;
-                const maxF = m.maxLAK * scale;
+                const minF = m.minVND * scale;
+                const maxF = m.maxVND * scale;
                 const okAmt = !amtFilter || (amtFilter >= minF && amtFilter <= maxF);
-                const okPay = payFilter === 'all' || m.payments.includes(payFilter);
-                return okAmt && okPay;
+                const okPay = payFilter === 'all' || m.payments.some(p => p.toLowerCase().includes(payFilter.toLowerCase()));
+                const okPro = !proOnly || m.isPro;
+                return okAmt && okPay && okPro;
             });
 
             if (!filtered.length) {
-                box.innerHTML = `<div class="bg-bgCard border border-borderMain rounded-2xl p-8 text-center text-xs text-textSecondary">ບໍ່ພົບລາຍການຜູ້ຄ້າ P2P ຕາມເງື່ອນໄຂ</div>`;
+                box.innerHTML = `<div class="py-10 text-center text-xs text-gray-500 dark:text-textSecondary">ບໍ່ພົບລາຍການຜູ້ຄ້າ P2P ຕາມເງື່ອນໄຂ</div>`;
                 return;
             }
 
             box.innerHTML = filtered.map(m => {
                 const unitPrice = getUnitPrice(m);
-                const minF = m.minLAK * scale;
-                const maxF = m.maxLAK * scale;
+                const minF = m.minVND * scale;
+                const maxF = m.maxVND * scale;
                 const open = p2pState.selectedMerchantId === m.id;
-                const defAsset = p2pState.asset === 'USDT' ? 20 : 0.01;
-                const defFiat = (defAsset * unitPrice).toFixed(p2pState.fiat === 'LAK' ? 0 : 2);
+                const defAsset = p2pState.asset === 'USDT' ? 50 : 0.01;
+                const defFiat = (defAsset * unitPrice).toFixed((fiat === 'VND' || fiat === 'LAK') ? 0 : 2);
+                const badgeIcon = m.badgeType === 'diamond'
+                    ? `<span class="text-purple-500 text-xs">❖</span>`
+                    : `<span class="text-amber-400 text-xs">✪</span>`;
 
                 return `
-                <div class="bg-bgCard border border-borderMain rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-accent/20 text-accent font-extrabold text-xs flex items-center justify-center">${m.name.charAt(0)}</span>
-                                <span class="font-extrabold text-sm">${m.name}</span>
-                                ${m.verified ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-bull/15 text-bull font-bold">Verified</span>' : ''}
+                <div class="py-3.5 space-y-2">
+                    <!-- Merchant Header Row -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="relative">
+                                <span class="w-5 h-5 rounded-full bg-[#1e2329] dark:bg-bgInput text-white font-bold text-[11px] flex items-center justify-center">${m.name.charAt(0)}</span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0ecb81] absolute -bottom-0.5 -right-0.5 ring-2 ring-white dark:ring-bgMain"></span>
                             </div>
-                            <div class="text-[11px] text-textSecondary num mt-1">${m.orders} ຄຳສັ່ງ · ສຳເລັດ ${m.rate}</div>
+                            <span class="font-bold text-xs sm:text-sm text-[#1e2329] dark:text-textPrimary">${m.name}</span>
+                            ${badgeIcon}
                         </div>
-                        <div class="text-right num">
-                            <div class="text-[10px] text-textSecondary">ລາຄາຕໍ່ 1 ${p2pState.asset}</div>
-                            <div class="text-base font-extrabold ${isBuy ? 'text-bull' : 'text-bear'}">
-                                ${p2pState.fiat === 'LAK' ? unitPrice.toLocaleString('en-US') : unitPrice} <span class="text-xs">${p2pState.fiat}</span>
-                            </div>
+                        <div class="text-[11px] text-gray-500 dark:text-textSecondary num flex items-center gap-1.5">
+                            <span>ການຊື້ຂາຍ: ${m.orders} ການຊື້ຂາຍ (${m.rate})</span>
+                            <span class="text-gray-300 dark:text-borderMain">|</span>
+                            <span>👍 ${m.thumb}</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-borderMain/60">
-                        <div class="text-xs num space-y-1">
-                            <div><span class="text-textSecondary">ຍອດຄົງເຫຼືອ:</span> <strong>${m.avail.toLocaleString('en-US')} ${p2pState.asset}</strong></div>
-                            <div><span class="text-textSecondary">ຂອບເຂດ:</span> <strong>${formatFiat(minF)} - ${formatFiat(maxF)}</strong></div>
-                            <div class="flex flex-wrap gap-1.5 pt-1">
-                                ${m.payments.map(p => `<span class="text-[10px] px-2 py-0.5 rounded bg-bgInput text-textSecondary font-semibold border-l-2 border-accent">${p}</span>`).join('')}
+                    <!-- Price, Limits & Action Button Row -->
+                    <div class="flex items-end justify-between gap-3">
+                        <div class="space-y-1 num">
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-xs font-bold text-[#1e2329] dark:text-textPrimary">${symbolPrefix}</span>
+                                <span class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary tracking-tight">${(fiat === 'VND' || fiat === 'LAK') ? unitPrice.toLocaleString('en-US') : unitPrice}${symbolSuffix}</span>
+                                <span class="text-[11px] text-gray-500 dark:text-textSecondary">/${p2pState.asset}</span>
+                            </div>
+                            <div class="text-[11px] text-gray-500 dark:text-textSecondary">
+                                ລີດຈຳກັດ <span class="text-[#1e2329] dark:text-textPrimary font-semibold">${(fiat === 'VND' || fiat === 'LAK') ? Math.round(minF).toLocaleString('en-US') : minF.toFixed(2)} - ${(fiat === 'VND' || fiat === 'LAK') ? Math.round(maxF).toLocaleString('en-US') : maxF.toFixed(2)} ${fiat}</span>
+                            </div>
+                            <div class="text-[11px] text-gray-500 dark:text-textSecondary">
+                                ມີພ້ອມ <span class="text-[#1e2329] dark:text-textPrimary font-semibold">${m.avail.toLocaleString('en-US', { minimumFractionDigits: 2 })} ${p2pState.asset}</span>
                             </div>
                         </div>
 
-                        <button onclick="toggleMerchantBox('${m.id}')" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white transition ${isBuy ? 'bg-bull hover:opacity-90' : 'bg-bear hover:opacity-90'}">
-                            ${isBuy ? `ຊື້ ${p2pState.asset}` : `ຂາຍ ${p2pState.asset}`}
-                        </button>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <div class="text-right space-y-0.5">
+                                ${m.payments.map(p => `<div class="text-[11px] text-gray-700 dark:text-textPrimary font-medium border-r-2 border-amber-400 pr-1.5">${p}</div>`).join('')}
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px] text-gray-400 dark:text-textSecondary num">
+                                <i data-lucide="clock" class="w-3 h-3"></i>
+                                <span>${m.payTime}</span>
+                            </div>
+                            <button onclick="toggleMerchantBox('${m.id}')" class="px-7 py-1.5 rounded-lg text-xs font-extrabold text-white transition ${isBuy ? 'bg-[#0ecb81] hover:opacity-90' : 'bg-[#f6465d] hover:opacity-90'}">
+                                ${isBuy ? 'ຊື້' : 'ຂາຍ'}
+                            </button>
+                        </div>
                     </div>
 
+                    <!-- Expandable Quick Order Box -->
                     ${open ? `
-                    <div class="bg-bgMain border border-accent/40 rounded-xl p-3.5 space-y-3 animate-fade-in">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs num">
+                    <div class="bg-gray-50 dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-xl p-3 space-y-2.5 animate-fade-in">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs num">
                             <div>
-                                <label class="text-[11px] text-textSecondary block mb-1">ຈຳນວນເງິນ (${p2pState.fiat})</label>
+                                <label class="text-[10px] text-gray-500 dark:text-textSecondary block mb-1">ຈຳນວນເງິນ (${fiat})</label>
                                 <input id="fiat-amt-${m.id}" type="number" step="any" value="${defFiat}" oninput="
                                     const fv = Number(this.value) || 0;
                                     const avEl = document.getElementById('asset-amt-${m.id}');
                                     if (avEl) avEl.value = (fv / ${unitPrice}).toFixed(4);
-                                " class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 font-bold outline-none focus:border-accent">
+                                " class="w-full bg-white dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-lg px-3 py-1.5 font-bold outline-none">
                             </div>
                             <div>
-                                <label class="text-[11px] text-textSecondary block mb-1">ຈຳນວນ (${p2pState.asset})</label>
+                                <label class="text-[10px] text-gray-500 dark:text-textSecondary block mb-1">ຈຳນວນ (${p2pState.asset})</label>
                                 <input id="asset-amt-${m.id}" type="number" step="any" value="${defAsset}" oninput="
                                     const av = Number(this.value) || 0;
                                     const fvEl = document.getElementById('fiat-amt-${m.id}');
-                                    if (fvEl) fvEl.value = (av * ${unitPrice}).toFixed(${p2pState.fiat === 'LAK' ? 0 : 2});
-                                " class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 font-bold outline-none focus:border-accent">
+                                    if (fvEl) fvEl.value = (av * ${unitPrice}).toFixed(${(fiat === 'VND' || fiat === 'LAK') ? 0 : 2});
+                                " class="w-full bg-white dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-lg px-3 py-1.5 font-bold outline-none">
                             </div>
                         </div>
                         <div class="flex items-center justify-end gap-2">
-                            <button onclick="toggleMerchantBox('${m.id}')" class="px-3.5 py-2 rounded-xl bg-bgInput hover:bg-bgHover text-xs font-bold">ຍົກເລີກ</button>
-                            <button onclick="confirmP2POrder('${m.id}')" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white ${isBuy ? 'bg-bull' : 'bg-bear'}">
-                                ຢືນຢັນຄຳສັ່ງ${isBuy ? 'ຊື້' : 'ຂາຍ'}
+                            <button onclick="toggleMerchantBox('${m.id}')" class="px-3 py-1.5 rounded-lg bg-gray-200 dark:bg-bgHover text-xs font-bold">ຍົກເລີກ</button>
+                            <button onclick="confirmP2POrder('${m.id}')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-white ${isBuy ? 'bg-[#0ecb81]' : 'bg-[#f6465d]'}">
+                                ຢືນຢັນ${isBuy ? 'ຊື້' : 'ຂາຍ'}
                             </button>
                         </div>
                     </div>` : ''}
                 </div>`;
             }).join('');
+
+            if (window.lucide) lucide.createIcons();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
