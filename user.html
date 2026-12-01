@@ -560,7 +560,6 @@
     cursor: crosshair;
   }
 
-  /* International Gregorian Trade Calendar Styles */
   .cal-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -615,9 +614,7 @@
     border-color: rgba(56, 189, 248, 0.55);
     background: rgba(24, 35, 56, 0.9);
   }
-  .cal-day-cell.is-muted-month {
-    opacity: 0.42;
-  }
+  .cal-day-cell.is-muted-month { opacity: 0.42; }
   .cal-day-cell.is-today {
     border-color: #38bdf8;
     box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
@@ -686,16 +683,10 @@
     padding: 12px 14px;
   }
   @media (max-width: 640px) {
-    .cal-day-cell {
-      min-height: 68px;
-      padding: 5px;
-    }
-    .cal-day-pnl, .cal-day-sub {
-      font-size: 0.66rem;
-    }
+    .cal-day-cell { min-height: 68px; padding: 5px; }
+    .cal-day-pnl, .cal-day-sub { font-size: 0.66rem; }
   }
 
-  /* Dedicated Navigation Menu Bar & On-Demand Section Visibility */
   .vt-nav-bar {
     display: flex;
     flex-wrap: wrap;
@@ -721,11 +712,8 @@
     border-color: rgba(56, 189, 248, 0.6);
     color: var(--text);
   }
-  .vt-menu-hidden {
-    display: none !important;
-  }
+  .vt-menu-hidden { display: none !important; }
 
-  /* Quick 5-Mode Selector Strip inside Trade Menu */
   .vt-trade-modes-bar {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -1014,7 +1002,6 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         <span class="hint" id="marketFeedStatus">● ລາຄາຕະຫຼາດໂລກປະຈຸບັນ (Live)</span>
       </h2>
 
-      <!-- Dedicated 5 Trading Modes Switcher inside Trade Menu -->
       <div class="vt-trade-modes-bar" id="vtTradeModeQuickBar" role="tablist" aria-label="5 Trading Modes">
         <button type="button" class="vt-mode-pill-btn is-selected" data-trade-mode="spot" onclick="selectTradeModeQuick('spot')">
           🪙 Spot (ສະປັອດ)
@@ -1360,7 +1347,6 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
   </section>
 
   <section class="grid-2 vt-menu-hidden" id="vtSectionHistory" data-menu-panel="history">
-    <!-- Dedicated Trade History & International Gregorian Calendar Card -->
     <div class="card" id="gregorianTradeCalendarCard" style="grid-column: 1 / -1;">
       <h2 class="card-title">
         <span data-i18n="gregorianCalendarTitle">ປະຫວັດການເທຣດແຍກຕາມປະຕິທິນສາກົນ (Trade History &amp; Gregorian Calendar)</span>
@@ -1623,7 +1609,11 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script>
-// Core calendar date, trade history storage, and live PnL helpers
+const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyN-r6ATlw0hGRAA8rpVptvurfNJ7O5KILpVQTt5zwQpc7d8fbz3w7rgcJ6R9vRkJk/exec";
+const SHARED_STORAGE_KEY = "vongtrade_shared_state_v1";
+const LEGACY_SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
+const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
+
 function getGregorianDateKey(input) {
   const d = input instanceof Date ? input : new Date(Number(input) || Date.now());
   if (Number.isNaN(d.getTime())) {
@@ -1668,10 +1658,6 @@ function computePositionPnL(pos) {
   return { currentPrice, pnlUsd, roiPct };
 }
 
-const SHARED_STORAGE_KEY = "vongtrade_shared_state_v1";
-const SHEETS_WEB_APP_URL = "";
-const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
-
 const DEFAULT_CHANNEL_RATES = {
   "BCEL / Bank Transfer": { depositRate: 21900, withdrawRate: 21600, rate: 21900, currency: "LAK" },
   "QR PromptPay / VietQR": { depositRate: 34.8, withdrawRate: 34.2, rate: 34.8, currency: "THB" },
@@ -1695,16 +1681,6 @@ const DEFAULT_RECEIVING_ACCOUNTS = {
     accountNumber: "8888582142358",
     note: "VONGVILAY SAISATHONE — Agribank (Đà nẵng)"
   },
-  "USDT (TRC20)": {
-    accountName: "USDT (TRC20)",
-    accountNumber: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y",
-    note: "Network: TRON (TRC20)"
-  },
-  "USDT (BEP20)": {
-    accountName: "USDT (BEP20)",
-    accountNumber: "0xb370dccac084bfd3338d573e6477c7b2f1252d97",
-    note: "Network: BNB Smart Chain (BEP20)"
-  },
   "USDT (TRC20 / BEP20)": {
     accountName: "USDT (TRC20)",
     accountNumber: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y",
@@ -1712,21 +1688,8 @@ const DEFAULT_RECEIVING_ACCOUNTS = {
   }
 };
 
-const FEE_RATES = {
-  spot: 0.001,
-  futures: 0.0005,
-  options: 0.01,
-  copy: 0.001,
-  bot: 0.001
-};
-
-const MIN_ORDER_SIZES = {
-  spot: 1.0,
-  futures: 3.0,
-  bot: 5.0,
-  copy: 5.0,
-  options: 1.0
-};
+const FEE_RATES = { spot: 0.001, futures: 0.0005, options: 0.01, copy: 0.001, bot: 0.001 };
+const MIN_ORDER_SIZES = { spot: 1.0, futures: 3.0, bot: 5.0, copy: 5.0, options: 1.0 };
 
 const I18N = {
   lo: {
@@ -1737,11 +1700,10 @@ const I18N = {
     userRoomLabel: "ບັນຊີ Google ທີ່ເຊື່ອມຕໍ່",
     addRoomBtn: "+ ເພີ່ມຫ້ອງ",
     roomBadgePrefix: "ບັນຊີ: ",
-    newRoomPrompt: "ປ້ອນຊື່ຫ້ອງ / ລະຫັດຜູ້ໃຊ້ໃໝ່ (ເຊັ່ນ user_room_02):",
     userIdLabel: "ລະຫັດບັນຊີ Google (Google UID)",
     realBalanceLabel: "ຍອດເງິນ REAL (USD)",
     demoBalanceLabel: "ຍອດເງິນ DEMO (USD)",
-    balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ. ໃຊ້ງານໄດ້ສະເພາະບັນຊີ Google ເທົ່ານັ້ນ.",
+    balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ.",
     submitRequestTitle: "ສົ່ງຄຳຂໍຝາກ-ຖອນ ພ້ອມແນບບິນ",
     typeLabel: "ປະເພດລາຍການ",
     typeDeposit: "ຝາກເງິນ (Deposit)",
@@ -1841,118 +1803,6 @@ const I18N = {
     logTradeBtn: "+ ບັນທຶກປະຫວັດເທຣດ",
     exportCsvBtn: "⬇ Export CSV"
   },
-  th: {
-    roleUser: "ฝั่งผู้ใช้งาน (User)",
-    modeReal: "กระเป๋า REAL",
-    modeDemo: "กระเป๋า DEMO",
-    userWalletTitle: "ข้อมูลบัญชี & ยอดคงเหลือ",
-    userRoomLabel: "บัญชี Google ที่เชื่อมต่อ",
-    addRoomBtn: "+ เพิ่มห้อง",
-    roomBadgePrefix: "บัญชี: ",
-    newRoomPrompt: "กรอกชื่อห้อง / รหัสผู้ใช้ใหม่ (เช่น user_room_02):",
-    userIdLabel: "รหัสบัญชี Google (Google UID)",
-    realBalanceLabel: "ยอดเงิน REAL (USD)",
-    demoBalanceLabel: "ยอดเงิน DEMO (USD)",
-    balanceRuleHint: "รายการฝาก-ถอนจะค้างสถานะ PENDING จนกว่าแอดมินจะตรวจสลิปและอนุมัติ ใช้งานได้เฉพาะบัญชี Google เท่านั้น",
-    submitRequestTitle: "ส่งคำขอฝาก-ถอน พร้อมแนบสลิป",
-    typeLabel: "ประเภทรายการ",
-    typeDeposit: "ฝากเงิน (Deposit)",
-    typeWithdraw: "ถอนเงิน (Withdraw)",
-    amountLabel: "จำนวนเงิน (USD)",
-    rateInputLabel: "เรทอัตราแลกเปลี่ยน (ต่อ 1 USD — ล็อกโดย Admin)",
-    methodLabel: "ช่องทางการโอน",
-    accountInfoLabel: "เลขบัญชี / กระเป๋า / หมายเหตุ",
-    slipLabel: "อัปโหลดรูปสลิปโอนเงิน",
-    sendRequestBtn: "ส่งคำขอให้ Admin",
-    myRequestsTitle: "รายการฝาก-ถอนของฉัน",
-    colTime: "เวลา",
-    colType: "ประเภท",
-    colOrderType: "ประเภทคำสั่ง",
-    colWallet: "กระเป๋า",
-    colAmount: "จำนวน",
-    colRate: "เรท",
-    colMethod: "ช่องทาง & รายละเอียด",
-    colSlip: "สลิป",
-    colStatus: "สถานะ",
-    colActions: "จัดการ",
-    slipModalTitle: "รูปสลิปหลักฐานการโอน",
-    noSlip: "ไม่มีสลิป",
-    emptyText: "ยังไม่มีรายการ",
-    sentToast: "ส่งคำขอเรียบร้อยแล้ว รอแอดมินอนุมัติ",
-    copiedToast: "คัดลอกข้อมูลแล้ว: ",
-    insufficientToast: "ยอดเงินไม่เพียงพอ (รวมค่าธรรมเนียมแล้ว)",
-    minOrderToastPrefix: "ยอดเทรดขั้นต่ำสำหรับโหมดนี้คือ $",
-    invalidLimitPriceToast: "กรุณากรอกราคา Limit ให้ถูกต้อง (> 0)",
-    balanceUpdatedToast: "อัปเดตยอดเงินปัจจุบันแล้ว: ",
-    googleSignInBtn: "เข้าสู่ระบบด้วย Google",
-    googleSignOutBtn: "ออกจากระบบ",
-    notSignedIn: "กรุณาเข้าสู่ระบบด้วย Google ก่อน",
-    signedInAs: "เข้าสู่ระบบแล้ว: ",
-    googleLoginSuccess: "เข้าสู่ระบบด้วย Google สำเร็จแล้ว",
-    googleLoginFail: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ",
-    firebaseNotConfigured: "กรุณาตั้งค่า FIREBASE_CONFIG ก่อน",
-    globalSuiteTitle: "กราฟแท่งเทียน, ราคาตลาดโลกปัจจุบัน, 100 อันดับเหรียญ & เทรดหลายรูปแบบ",
-    globalChartTitle: "กราฟแท่งเทียนสดตลาดโลก (Candlestick + EMA + Volume)",
-    marketModeTitle: "โหมดการเทรด",
-    modeSpot: "Spot (สปอต)",
-    modeFutures: "Futures (ฟิวเจอร์ส)",
-    modeOptions: "Options (ออปชัน Call/Put)",
-    modeCopy: "Copy Trading (ก๊อปปี้เทรด)",
-    modeBot: "Trading Bot (บอทเทรด Grid/DCA)",
-    orderTypeLabel: "ประเภทคำสั่ง (Limit / Market):",
-    limitPriceLabel: "ราคา Limit (USD)",
-    gmOrderSizeLabel: "จำนวนเงินซื้อ / Margin (USD)",
-    budgetSplitLabel: "แบ่งงบการซื้อ (DCA / Split Budget):",
-    minOrderRuleLabel: "ยอดขั้นต่ำของโหมดนี้:",
-    feeRateLabel: "อัตราค่าธรรมเนียม (Fee Rate):",
-    estFeeLabel: "ค่าธรรมเนียมเทรด (Trading Fee):",
-    estCoinQtyLabel: "จำนวนเหรียญที่จะได้รับ (Est. Qty):",
-    totalDeductionLabel: "ยอดหักรวมทั้งหมด (Order + Fee):",
-    orderBookTitle: "กระดานฝั่งผู้ซื้อ - ผู้ขายตามราคา (Live Order Book: Bid / Ask)",
-    obClickHint: "คลิกแถวราคาเพื่อใส่ราคา Limit / งบ",
-    obBuySideTitle: "ฝั่งผู้ซื้อ (Bids / Buy Orders)",
-    obSellSideTitle: "ฝั่งผู้ขาย (Asks / Sell Orders)",
-    obColBidPrice: "ราคารับซื้อ (Bid)",
-    obColAskPrice: "ราคาเสนอขาย (Ask)",
-    obColQty: "จำนวนเหรียญ",
-    obColTotal: "มูลค่า (USD)",
-    colFee: "ค่าธรรมเนียม",
-    colMarkPrice: "ราคาปัจจุบัน",
-    colLivePnl: "กำไร / ขาดทุน (ROI)",
-    portfolioInvestedLabel: "ต้นทุนพอร์ตที่เปิด (Invested)",
-    portfolioValueLabel: "มูลค่าพอร์ตปัจจุบัน (Current Value)",
-    portfolioPnlLabel: "กำไร / ขาดทุนรวม (Live PnL)",
-    gmLeverageLabel: "Leverage (ฟิวเจอร์ส)",
-    gmOptionDirLabel: "สัญญา Options",
-    gmExpiryLabel: "ระยะหมดอายุ",
-    gmTraderLabel: "เทรดเดอร์ต้นแบบ (Master Trader)",
-    gmBotTypeLabel: "กลยุทธ์ Bot",
-    gmGridStepLabel: "ระยะ Grid / รอบ (%)",
-    executeOrderBtn: "ซื้อ / เปิด Long",
-    shortOrPutBtn: "ขาย / เปิด Short",
-    activePositionsTitle: "พอร์ตที่ถือ, คำสั่ง Limit, Copy และ Bot (กำไร/ขาดทุนสด)",
-    top100Title: "100 อันดับเหรียญคริปโตของโลก (Top 100 Global Coins)",
-    colMode: "โหมด",
-    colCoin: "เหรียญ",
-    colSide: "ฝั่ง",
-    colSize: "ขนาด",
-    colEntry: "ราคาเข้า / Limit",
-    colExtra: "รายละเอียด",
-    colPrice: "ราคาโลก (USD)",
-    colChange24h: "24 ชม.",
-    colMarketCap: "มูลค่าตลาด",
-    closePosBtn: "ปิด / ยกเลิก",
-    selectCoinBtn: "ดูกราฟ",
-    gmOrderSuccess: "ส่งคำสั่งระบบสากลเรียบร้อยแล้ว",
-    gmLimitQueued: "ตั้งคำสั่ง Limit รอราคาตลาดถึงเป้าหมายแล้ว",
-    gmLimitTriggered: "คำสั่ง Limit จับคู่ราคาสำเร็จแล้ว: ",
-    gmPositionClosed: "ปิดรายการและคำนวณกำไร/ขาดทุนเข้ากระเป๋าแล้ว",
-    liveFeedOk: "● ราคาตลาดโลกปัจจุบัน (Live)",
-    liveFeedFallback: "● โหมดสำรองตลาดโลก",
-    gregorianCalendarTitle: "ประวัติการเทรดแยกตามปฏิทินสากล (Trade History & Gregorian Calendar)",
-    logTradeBtn: "+ บันทึกประวัติเทรด",
-    exportCsvBtn: "⬇ Export CSV"
-  },
   en: {
     roleUser: "User View",
     modeReal: "REAL Wallet",
@@ -1961,11 +1811,10 @@ const I18N = {
     userRoomLabel: "Linked Google Account",
     addRoomBtn: "+ Add Room",
     roomBadgePrefix: "Account: ",
-    newRoomPrompt: "Enter new User Room / ID (e.g. user_room_02):",
     userIdLabel: "Google Account ID (Google UID)",
     realBalanceLabel: "REAL Balance (USD)",
     demoBalanceLabel: "DEMO Balance (USD)",
-    balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves. Google Sign-In only.",
+    balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves.",
     submitRequestTitle: "Submit Deposit / Withdraw + Slip",
     typeLabel: "Transaction Type",
     typeDeposit: "Deposit",
@@ -2066,9 +1915,10 @@ const I18N = {
     exportCsvBtn: "⬇ Export CSV"
   }
 };
-I18N.vi = { ...I18N.en, roleUser: "Người dùng (User)", rateInputLabel: "Tỷ giá quy đổi (1 USD — Chỉ xem)", colRate: "Tỷ giá", gregorianCalendarTitle: "Lịch sử giao dịch theo Lịch Gregory quốc tế", logTradeBtn: "+ Ghi lịch sử giao dịch", exportCsvBtn: "⬇ Xuất CSV" };
-I18N.zh = { ...I18N.en, roleUser: "用户端 (User)", rateInputLabel: "汇率（每 1 USD — 只读）", colRate: "汇率", gregorianCalendarTitle: "国际公历交易历史日历 (Trade History & Gregorian Calendar)", logTradeBtn: "+ 记录交易历史", exportCsvBtn: "⬇ 导出 CSV" };
-I18N.ko = { ...I18N.en, roleUser: "사용자 화면 (User)", rateInputLabel: "환율 (1 USD 기준 — 읽기 전용)", colRate: "환율", gregorianCalendarTitle: "그레고리력 국제 거래 내역 캘린더 (Trade History & Gregorian Calendar)", logTradeBtn: "+ 거래 내역 기록", exportCsvBtn: "⬇ CSV 내보내기" };
+I18N.th = { ...I18N.en, roleUser: "ฝั่งผู้ใช้งาน (User)" };
+I18N.vi = { ...I18N.en, roleUser: "Người dùng (User)" };
+I18N.zh = { ...I18N.en, roleUser: "用户端 (User)" };
+I18N.ko = { ...I18N.en, roleUser: "사용자 화면 (User)" };
 
 const sharedState = {
   lang: "lo",
@@ -2107,43 +1957,7 @@ const SEED_TOP_100 = [
   ["USDC", "USD Coin", "usd-coin", 1.0, 0.0, 41200000000],
   ["DOGE", "Dogecoin", "dogecoin", 0.382, 5.4, 56100000000],
   ["ADA", "Cardano", "cardano", 0.94, 2.1, 33000000000],
-  ["TRX", "TRON", "tron", 0.205, 0.95, 17700000000],
-  ["AVAX", "Avalanche", "avalanche-2", 46.8, 2.75, 19100000000],
-  ["TON", "Toncoin", "the-open-network", 5.62, -0.85, 14300000000],
-  ["LINK", "Chainlink", "chainlink", 18.4, 3.6, 11500000000],
-  ["SHIB", "Shiba Inu", "shiba-inu", 0.0000264, 1.9, 15500000000],
-  ["SUI", "Sui", "sui", 3.45, 6.2, 9800000000],
-  ["DOT", "Polkadot", "polkadot", 6.85, 1.4, 10400000000],
-  ["BCH", "Bitcoin Cash", "bitcoin-cash", 485.0, 0.75, 9600000000],
-  ["LTC", "Litecoin", "litecoin", 92.4, 1.65, 6950000000],
-  ["NEAR", "NEAR Protocol", "near", 6.12, 2.9, 7400000000],
-  ["UNI", "Uniswap", "uniswap", 12.8, 2.2, 7700000000]
-];
-
-const EXTRA_SYMBOLS = [
-  ["PEPE","Pepe","pepe",0.000021],["APT","Aptos","aptos",11.4],["XLM","Stellar","stellar",0.42],["ICP","Internet Computer","internet-computer",11.9],
-  ["ETC","Ethereum Classic","ethereum-classic",29.8],["FIL","Filecoin","filecoin",5.4],["HBAR","Hedera","hedera-hashgraph",0.14],["VET","VeChain","vechain",0.044],
-  ["ARB","Arbitrum","arbitrum",0.92],["OP","Optimism","optimism",2.15],["MNT","Mantle","mantle",1.18],["ATOM","Cosmos","cosmos",6.4],
-  ["INJ","Injective","injective-protocol",26.5],["TIA","Celestia","celestia",6.2],["RENDER","Render","render-token",7.8],["FET","Artificial Superintelligence","fetch-ai",1.68],
-  ["STX","Stacks","blockstack",2.12],["ALGO","Algorand","algorand",0.34],["IMX","Immutable","immutable-x",1.72],["GRT","The Graph","the-graph",0.24],
-  ["AAVE","Aave","aave",178.0],["MKR","Maker","maker",1620.0],["THETA","Theta Network","theta-token",1.85],["RUNE","THORChain","thorchain",5.9],
-  ["FTM","Fantom","fantom",0.88],["SAND","The Sandbox","the-sandbox",0.58],["MANA","Decentraland","decentraland",0.54],["AXS","Axie Infinity","axie-infinity",7.4],
-  ["GALA","Gala","gala",0.045],["EOS","EOS","eos",0.82],["FLOW","Flow","flow",0.86],["EGLD","MultiversX","elrond-erd-2",38.5],
-  ["KAVA","Kava","kava",0.52],["NEO","Neo","neo",14.2],["CFX","Conflux","conflux-token",0.19],["MINA","Mina","mina-protocol",0.76],
-  ["ROSE","Oasis","oasis-network",0.098],["ZIL","Zilliqa","zilliqa",0.024],["ENJ","Enjin Coin","enjincoin",0.26],["CHZ","Chiliz","chiliz",0.092],
-  ["LDO","Lido DAO","lido-dao",1.64],["CRV","Curve DAO","curve-dao-token",0.56],["SNX","Synthetix","havven",2.05],["COMP","Compound","compound-governance-token",68.0],
-  ["1INCH","1inch","1inch",0.44],["SUSHI","SushiSwap","sushi",1.12],["BAL","Balancer","balancer",2.85],["YFI","yearn.finance","yearn-finance",7450.0],
-  ["ZEC","Zcash","zcash",44.5],["DASH","Dash","dash",36.2],["XMR","Monero","monero",168.0],["WAVES","Waves","waves",1.95],
-  ["QTUM","Qtum","qtum",3.45],["ONT","Ontology","ontology",0.24],["ICX","ICON","icon",0.22],["CELO","Celo","celo",0.84],
-  ["SKL","SKALE","skale",0.056],["ANKR","Ankr","ankr",0.041],["STORJ","Storj","storj",0.58],["SC","Siacoin","siacoin",0.0068],
-  ["RVN","Ravencoin","ravencoin",0.025],["DGB","DigiByte","digibyte",0.012],["HOT","Holo","holotoken",0.0024],["IOST","IOST","iostoken",0.0078],
-  ["ONE","Harmony","harmony",0.022],["GLM","Golem","golem",0.46],["LSK","Lisk","lisk",1.18],["BAND","Band Protocol","band-protocol",1.38],
-  ["RLC","iExec RLC","iexec-rlc",2.15],["C98","Coin98","coin98",0.18],["MASK","Mask Network","mask-network",3.12],["API3","API3","api3",1.95],
-  ["TRB","Tellor","tellor",76.0],["PENDLE","Pendle","pendle",5.25],["JUP","Jupiter","jupiter-exchange-solana",1.14],["WIF","dogwifhat","dogwifcoin",2.85],
-  ["BONK","Bonk","bonk",0.000046],["FLOKI","Floki","floki",0.00021],["SEI","Sei","sei-network",0.54],["PYTH","Pyth Network","pyth-network",0.44],
-  ["ONDO","Ondo","ondo-finance",1.28],["ENA","Ethena","ethena",0.78],["STRK","Starknet","starknet",0.56],["ZK","ZKsync","zksync",0.19],
-  ["W","Wormhole","wormhole",0.34],["DYM","Dymension","dymension",1.95],["ALT","Altlayer","altlayer",0.14],["PORTAL","Portal","portal",0.38],
-  ["PIXEL","Pixels","pixels",0.21],["AEVO","Aevo","aevo",0.48],["BOME","BOOK OF MEME","book-of-meme",0.0092],["MEME","Memecoin","memecoin-2",0.016]
+  ["TRX", "TRON", "tron", 0.205, 0.95, 17700000000]
 ];
 
 function buildCandlesAroundPrice(basePrice, count = 36, seed = 1) {
@@ -2156,30 +1970,10 @@ function buildCandlesAroundPrice(basePrice, count = 36, seed = 1) {
     const wickPad = Math.abs(close - open) * 0.65 + open * (0.002 + Math.random() * 0.006);
     const high = Math.max(open, close) + wickPad;
     const low = Math.max(0.0000001, Math.min(open, close) - wickPad);
-    const volFactor = 0.45 + Math.random() * 1.35 + Math.abs(wave) * 45;
-    out.push({ open, high, low, close, volume: Number(volFactor.toFixed(2)) });
+    out.push({ open, high, low, close, volume: Number((0.5 + Math.random() * 1.3).toFixed(2)) });
     prevClose = close;
   }
-  const last = out[out.length - 1];
-  if (last) {
-    last.close = Number(basePrice);
-    last.high = Math.max(last.high, last.open, last.close);
-    last.low = Math.max(0.0000001, Math.min(last.low, last.open, last.close));
-  }
   return out;
-}
-
-function calcEMA(candles, period) {
-  if (!Array.isArray(candles) || !candles.length) return [];
-  const k = 2 / (period + 1);
-  const ema = [];
-  let prev = Number(candles[0].close) || 0;
-  for (let i = 0; i < candles.length; i++) {
-    const c = Number(candles[i].close) || prev;
-    prev = i === 0 ? c : c * k + prev * (1 - k);
-    ema.push(prev);
-  }
-  return ema;
 }
 
 const TOP_100_COINS = SEED_TOP_100.map(([sym, name, cgId, price, chg, mcap], idx) => ({
@@ -2191,23 +1985,10 @@ const TOP_100_COINS = SEED_TOP_100.map(([sym, name, cgId, price, chg, mcap], idx
   change24h: chg,
   marketCap: mcap,
   candles: buildCandlesAroundPrice(price, 36, idx + 1)
-})).concat(EXTRA_SYMBOLS.map(([sym, name, cgId, price], idx) => {
-  const rank = idx + 21;
-  const chg = Number((((idx % 9) - 4) * 1.15).toFixed(2));
-  const mcap = Math.round(price * (1000000000 / Math.sqrt(rank)));
-  return {
-    rank,
-    sym,
-    name,
-    cgId,
-    price,
-    change24h: chg,
-    marketCap: mcap,
-    candles: buildCandlesAroundPrice(price, 36, rank)
-  };
 }));
 
 let selectedGlobalCoin = TOP_100_COINS[0].sym;
+const GUEST_DEMO_UID = "demo_guest_user";
 
 function t(key) {
   return (I18N[sharedState.lang] && I18N[sharedState.lang][key]) || I18N.en[key] || key;
@@ -2222,90 +2003,6 @@ function showToast(msg) {
   wrap.appendChild(el);
   setTimeout(() => el.remove(), 4200);
 }
-
-function getMinOrderSize(mode) {
-  const m = String(mode || "spot").toLowerCase();
-  return Number(MIN_ORDER_SIZES[m] ?? 1.0);
-}
-
-function setOrderButtonsDisabled(disabled) {
-  const pBtn = document.getElementById("gmPrimaryActionBtn");
-  const sBtn = document.getElementById("gmSecondaryActionBtn");
-  if (pBtn) pBtn.disabled = Boolean(disabled);
-  if (sBtn) sBtn.disabled = Boolean(disabled);
-}
-
-function setOrderExecutionType(nextType) {
-  orderExecutionType = nextType === "limit" ? "limit" : "market";
-  const mBtn = document.getElementById("orderTypeMarketBtn");
-  const lBtn = document.getElementById("orderTypeLimitBtn");
-  const limitWrap = document.getElementById("gmLimitPriceWrap");
-  const limitInput = document.getElementById("gmLimitPriceInput");
-
-  if (mBtn) mBtn.classList.toggle("active", orderExecutionType === "market");
-  if (lBtn) lBtn.classList.toggle("active", orderExecutionType === "limit");
-  if (limitWrap) limitWrap.style.display = orderExecutionType === "limit" ? "grid" : "none";
-
-  if (orderExecutionType === "limit" && limitInput && (!limitInput.value || Number(limitInput.value) <= 0)) {
-    const coin = getSelectedCoinObj();
-    limitInput.value = coin && coin.price > 0 ? Number(coin.price.toFixed(coin.price < 1 ? 6 : 2)) : "";
-  }
-  updateFeeAndBudgetPreview();
-}
-
-function fillLimitPriceWithMarket() {
-  const coin = getSelectedCoinObj();
-  const limitInput = document.getElementById("gmLimitPriceInput");
-  if (limitInput && coin && coin.price > 0) {
-    limitInput.value = Number(coin.price.toFixed(coin.price < 1 ? 6 : 2));
-    updateFeeAndBudgetPreview();
-  }
-}
-
-function copyReceivingField(elId) {
-  const el = document.getElementById(elId);
-  if (!el) return;
-  const text = String(el.textContent || "").trim();
-  if (!text) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => {});
-  }
-  showToast(t("copiedToast") + text);
-}
-
-function getReceivingAccountForMethod(method) {
-  const m = String(method || "");
-  const map = sharedState.receivingAccounts || DEFAULT_RECEIVING_ACCOUNTS;
-  if (map[m]) return map[m];
-  if (m.includes("VND") || m.includes("VN Bank")) return map["VietQR / VN Bank (VND)"] || DEFAULT_RECEIVING_ACCOUNTS["VietQR / VN Bank (VND)"];
-  if (m.includes("PromptPay")) return map["QR PromptPay / VietQR"] || DEFAULT_RECEIVING_ACCOUNTS["QR PromptPay / VietQR"];
-  if (m.includes("USDT")) return map["USDT (TRC20 / BEP20)"] || DEFAULT_RECEIVING_ACCOUNTS["USDT (TRC20 / BEP20)"];
-  return map["BCEL / Bank Transfer"] || DEFAULT_RECEIVING_ACCOUNTS["BCEL / Bank Transfer"];
-}
-
-function renderReceivingAccountBox() {
-  if (typeof window.__renderUnifiedPaymentForm === "function") {
-    window.__renderUnifiedPaymentForm();
-    return;
-  }
-  const methodEl = document.getElementById("txMethod");
-  const typeEl = document.getElementById("txType");
-  const boxEl = document.getElementById("paymentReceivingBox");
-  const nameEl = document.getElementById("recvAccountName");
-  const numEl = document.getElementById("recvAccountNumber");
-  const noteEl = document.getElementById("recvNetworkNote");
-
-  const method = methodEl ? methodEl.value : "BCEL / Bank Transfer";
-  const isWithdraw = typeEl && typeEl.value === "withdraw";
-  const info = getReceivingAccountForMethod(method);
-
-  if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
-  if (nameEl) nameEl.textContent = info.accountName;
-  if (numEl) numEl.textContent = info.accountNumber;
-  if (noteEl) noteEl.textContent = info.note;
-}
-
-const GUEST_DEMO_UID = "demo_guest_user";
 
 function isGuestMode() {
   return !(currentGoogleUser && currentGoogleUser.uid);
@@ -2323,13 +2020,6 @@ function ensureGoogleUser(uid) {
   if (!clean) return "";
   if (!sharedState.users[clean]) {
     sharedState.users[clean] = { real: 0, demo: 10000 };
-  } else {
-    if (typeof sharedState.users[clean].real !== "number" || isNaN(sharedState.users[clean].real)) {
-      sharedState.users[clean].real = 0;
-    }
-    if (typeof sharedState.users[clean].demo !== "number" || isNaN(sharedState.users[clean].demo)) {
-      sharedState.users[clean].demo = 10000;
-    }
   }
   return clean;
 }
@@ -2345,335 +2035,60 @@ function requireGoogleLogin() {
 }
 
 function setAppLockedByGoogleAuth(isAuthenticated) {
-  const mainEl = document.querySelector("main.container");
   const uidInput = document.getElementById("userIdInput");
-  const roomSelect = document.getElementById("userRoomSelect");
-  const addRoomBtn = document.getElementById("addUserRoomBtn");
   const walletSel = document.getElementById("walletModeSelect");
-  const paymentCard = document.getElementById("paymentForm")?.closest(".card");
-
-  if (mainEl) {
-    mainEl.style.opacity = "1";
-    mainEl.style.pointerEvents = "auto";
-  }
   if (!isAuthenticated) {
     sharedState.walletMode = "demo";
     if (walletSel) {
       walletSel.value = "demo";
       walletSel.disabled = true;
     }
-    if (paymentCard) {
-      paymentCard.style.opacity = "0.55";
-    }
-    if (uidInput) {
-      uidInput.readOnly = true;
-      uidInput.value = GUEST_DEMO_UID + " (DEMO ONLY)";
-    }
-  } else {
-    if (walletSel) {
-      walletSel.disabled = false;
-    }
-    if (paymentCard) {
-      paymentCard.style.opacity = "1";
-    }
+    if (uidInput) uidInput.value = GUEST_DEMO_UID + " (DEMO ONLY)";
+  } else if (walletSel) {
+    walletSel.disabled = false;
   }
-  if (roomSelect) {
-    roomSelect.disabled = true;
-  }
-  if (addRoomBtn) {
-    addRoomBtn.style.display = "none";
-  }
-}
-
-function broadcastLocalStateSync() {
-  if (isApplyingRemoteSync || isSubmittingOrder) return;
-  try {
-    if (realtimeChannel && typeof realtimeChannel.postMessage === "function") {
-      realtimeChannel.postMessage({
-        type: "STATE_SYNC",
-        payload: {
-          lang: sharedState.lang,
-          walletMode: sharedState.walletMode,
-          users: sharedState.users,
-          requests: sharedState.requests,
-          globalPositions: sharedState.globalPositions,
-          tradeHistory: sharedState.tradeHistory,
-          channelRates: sharedState.channelRates,
-          receivingAccounts: sharedState.receivingAccounts
-        },
-        sentAt: Date.now()
-      });
-    }
-  } catch (_) {}
 }
 
 function saveSharedState() {
+  const snapshot = JSON.stringify({
+    lang: sharedState.lang,
+    walletMode: sharedState.walletMode,
+    users: sharedState.users,
+    requests: sharedState.requests,
+    globalPositions: sharedState.globalPositions,
+    tradeHistory: sharedState.tradeHistory,
+    channelRates: sharedState.channelRates,
+    receivingAccounts: sharedState.receivingAccounts
+  });
   try {
-    const existingRaw = localStorage.getItem(SHARED_STORAGE_KEY);
-    const existingParsed = existingRaw ? JSON.parse(existingRaw) : {};
-    const prevUsers = (existingParsed && typeof existingParsed.users === "object") ? existingParsed.users : {};
-    const prevRequests = Array.isArray(existingParsed?.requests) ? existingParsed.requests : [];
-    const prevPositions = Array.isArray(existingParsed?.globalPositions) ? existingParsed.globalPositions : [];
-    const prevHistory = Array.isArray(existingParsed?.tradeHistory) ? existingParsed.tradeHistory : [];
-
-    const mergedUsers = { ...prevUsers, ...(sharedState.users || {}) };
-    sharedState.users = mergedUsers;
-
-    const mergeById = (prevArr, curArr) => {
-      const map = new Map();
-      (Array.isArray(prevArr) ? prevArr : []).forEach((item) => {
-        if (item && item.id) map.set(String(item.id), item);
-      });
-      (Array.isArray(curArr) ? curArr : []).forEach((item) => {
-        if (item && item.id) map.set(String(item.id), item);
-      });
-      return Array.from(map.values());
-    };
-
-    sharedState.requests = mergeById(prevRequests, sharedState.requests)
-      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-    sharedState.globalPositions = mergeById(prevPositions, sharedState.globalPositions)
-      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-    sharedState.tradeHistory = mergeById(prevHistory, sharedState.tradeHistory)
-      .sort((a, b) => Number(b.openedAt || b.createdAt || 0) - Number(a.openedAt || a.createdAt || 0));
-
-    localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify({
-      lang: sharedState.lang,
-      walletMode: sharedState.walletMode,
-      users: sharedState.users,
-      requests: sharedState.requests,
-      globalPositions: sharedState.globalPositions,
-      tradeHistory: sharedState.tradeHistory,
-      channelRates: sharedState.channelRates,
-      receivingAccounts: sharedState.receivingAccounts
-    }));
+    localStorage.setItem(SHARED_STORAGE_KEY, snapshot);
+    localStorage.setItem(LEGACY_SHARED_STORAGE_KEY, snapshot);
   } catch (_) {}
-  broadcastLocalStateSync();
+  if (!isApplyingRemoteSync && !isSubmittingOrder && realtimeChannel) {
+    try {
+      realtimeChannel.postMessage({
+        type: "STATE_SYNC",
+        payload: JSON.parse(snapshot),
+        sentAt: Date.now()
+      });
+    } catch (_) {}
+  }
 }
 
 function loadSharedState() {
   try {
-    const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+    const raw = localStorage.getItem(SHARED_STORAGE_KEY) || localStorage.getItem(LEGACY_SHARED_STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
     if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
-    if (parsed.channelRates && typeof parsed.channelRates === "object") {
-      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
-    }
-    if (parsed.receivingAccounts && typeof parsed.receivingAccounts === "object") {
-      sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...parsed.receivingAccounts };
-    }
-    if (parsed.users && typeof parsed.users === "object") {
-      sharedState.users = { ...parsed.users };
-    }
-    if (Array.isArray(parsed.requests)) {
-      sharedState.requests = parsed.requests.filter((r) => r && r.id);
-    }
-    if (Array.isArray(parsed.globalPositions)) {
-      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && p.id);
-    }
-    if (Array.isArray(parsed.tradeHistory)) {
-      sharedState.tradeHistory = parsed.tradeHistory.filter((h) => h && h.id);
-    }
+    if (parsed.channelRates) sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
+    if (parsed.receivingAccounts) sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...parsed.receivingAccounts };
+    if (parsed.users) sharedState.users = { ...sharedState.users, ...parsed.users };
+    if (Array.isArray(parsed.requests)) sharedState.requests = parsed.requests;
+    if (Array.isArray(parsed.globalPositions)) sharedState.globalPositions = parsed.globalPositions;
+    if (Array.isArray(parsed.tradeHistory)) sharedState.tradeHistory = parsed.tradeHistory;
   } catch (_) {}
-}
-
-function getRateMetaForMethod(method, txType = null) {
-  const m = String(method || "");
-  const typeEl = document.getElementById("txType");
-  const activeType = txType || (typeEl ? typeEl.value : "deposit");
-
-  let base = null;
-  if (sharedState.channelRates && sharedState.channelRates[m]) {
-    base = sharedState.channelRates[m];
-  } else if (m.includes("VND") || m.includes("VN Bank")) {
-    base = DEFAULT_CHANNEL_RATES["VietQR / VN Bank (VND)"];
-  } else if (m.includes("PromptPay")) {
-    base = DEFAULT_CHANNEL_RATES["QR PromptPay / VietQR"];
-  } else if (m.includes("USDT")) {
-    base = DEFAULT_CHANNEL_RATES["USDT (TRC20 / BEP20)"];
-  } else {
-    base = DEFAULT_CHANNEL_RATES["BCEL / Bank Transfer"];
-  }
-
-  const currency = base.currency || "LAK";
-  const fallbackRate = Number(base.rate || 1);
-  const pickedRate = activeType === "withdraw"
-    ? Number(base.withdrawRate ?? base.rate ?? fallbackRate)
-    : Number(base.depositRate ?? base.rate ?? fallbackRate);
-
-  return {
-    rate: Math.max(0.0001, pickedRate || fallbackRate),
-    depositRate: Number(base.depositRate ?? pickedRate),
-    withdrawRate: Number(base.withdrawRate ?? pickedRate),
-    currency
-  };
-}
-
-function formatConvertedCurrency(amount, currency) {
-  const curr = String(currency || "LAK");
-  if (curr === "LAK" || curr === "VND") {
-    return Math.round(Number(amount || 0)).toLocaleString();
-  }
-  return Number(amount || 0).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-}
-
-function syncLockedRateFromAdmin() {
-  const methodEl = document.getElementById("txMethod");
-  const typeEl = document.getElementById("txType");
-  const rateInputEl = document.getElementById("txRateInput");
-  const activeType = typeEl ? typeEl.value : "deposit";
-  const meta = getRateMetaForMethod(methodEl ? methodEl.value : "", activeType);
-  const lockedRate = Math.max(0.0001, Number(meta.rate) || 1);
-  if (rateInputEl) {
-    rateInputEl.readOnly = true;
-    rateInputEl.setAttribute("aria-readonly", "true");
-    rateInputEl.value = String(lockedRate);
-  }
-  return { rate: lockedRate, currency: meta.currency || "LAK", txType: activeType };
-}
-
-function updateDepositRatePreview() {
-  if (typeof window.__renderUnifiedPaymentForm === "function") {
-    window.__renderUnifiedPaymentForm();
-    return;
-  }
-  const amountEl = document.getElementById("txAmount");
-  const headerBadge = document.getElementById("depositHeaderRateBadge");
-  const formulaEl = document.getElementById("txRateFormulaText");
-  const calcEl = document.getElementById("txConvertedAmountText");
-
-  renderReceivingAccountBox();
-  const { rate: rateVal, currency, txType } = syncLockedRateFromAdmin();
-  const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
-  const converted = usdAmt * rateVal;
-
-  const formattedRate = (currency === "LAK" || currency === "VND")
-    ? Math.round(rateVal).toLocaleString()
-    : rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
-  const formattedConv = formatConvertedCurrency(converted, currency);
-  const sideLabel = txType === "withdraw" ? "ເລດຖອນ (ຕ່ຳ)" : "ເລດຝາກ (ສູງ)";
-
-  if (headerBadge) headerBadge.textContent = `1 USD = ${formattedRate} ${currency}`;
-  if (formulaEl) formulaEl.textContent = `${sideLabel}ຈາກ Admin: 1 USD = ${formattedRate} ${currency}`;
-  if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${formattedConv} ${currency}`;
-}
-
-function handleDepositMethodChange() {
-  renderReceivingAccountBox();
-  syncLockedRateFromAdmin();
-  updateDepositRatePreview();
-}
-
-function setSyncBadge(text, isLive = false) {
-  const el = document.getElementById("syncStatusText");
-  if (!el) return;
-  el.textContent = text;
-  el.style.color = isLive ? "#86efac" : "#94a3b8";
-}
-
-function renderMarketFeedBadge() {
-  const el = document.getElementById("marketFeedStatus");
-  if (!el) return;
-  el.textContent = isLiveGlobalFeed ? t("liveFeedOk") : t("liveFeedFallback");
-  el.style.color = isLiveGlobalFeed ? "#86efac" : "#fcd34d";
-}
-
-function detectAndNotifyBalanceChange() {
-  const uid = getAuthenticatedUid();
-  if (!uid || !sharedState.users[uid]) return;
-  const curReal = Number(sharedState.users[uid].real || 0);
-  const curDemo = Number(sharedState.users[uid].demo || 0);
-
-  if (lastKnownBalances.uid !== uid) {
-    lastKnownBalances = { uid, real: curReal, demo: curDemo };
-    return;
-  }
-
-  const realChanged = lastKnownBalances.real !== null && Math.abs(curReal - lastKnownBalances.real) > 0.0001;
-  const demoChanged = lastKnownBalances.demo !== null && Math.abs(curDemo - lastKnownBalances.demo) > 0.0001;
-
-  if (realChanged) {
-    const card = document.getElementById("realBalanceCard");
-    if (card) {
-      card.classList.add("bal-flash");
-      setTimeout(() => card.classList.remove("bal-flash"), 1600);
-    }
-    if (isApplyingRemoteSync && !isSubmittingOrder) {
-      showToast(`${t("balanceUpdatedToast")}REAL $${curReal.toFixed(2)}`);
-    }
-  }
-
-  if (demoChanged) {
-    const card = document.getElementById("demoBalanceCard");
-    if (card) {
-      card.classList.add("bal-flash");
-      setTimeout(() => card.classList.remove("bal-flash"), 1600);
-    }
-    if (isApplyingRemoteSync && !isSubmittingOrder) {
-      showToast(`${t("balanceUpdatedToast")}DEMO $${curDemo.toFixed(2)}`);
-    }
-  }
-
-  lastKnownBalances = { uid, real: curReal, demo: curDemo };
-}
-
-function initBroadcastRealtimeSync(onUpdate) {
-  if (typeof BroadcastChannel !== "undefined") {
-    if (realtimeChannel) realtimeChannel.close();
-    realtimeChannel = new BroadcastChannel(REALTIME_CHANNEL_NAME);
-    realtimeChannel.onmessage = (event) => {
-      if (isSubmittingOrder) return;
-      const msg = event.data;
-      if (!msg || msg.type !== "STATE_SYNC" || !msg.payload) return;
-      isApplyingRemoteSync = true;
-      if (msg.payload.lang && I18N[msg.payload.lang]) sharedState.lang = msg.payload.lang;
-      if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
-      if (msg.payload.channelRates && typeof msg.payload.channelRates === "object") {
-        sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
-      }
-      if (msg.payload.receivingAccounts && typeof msg.payload.receivingAccounts === "object") {
-        sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...msg.payload.receivingAccounts };
-      }
-      if (msg.payload.users && typeof msg.payload.users === "object") {
-        sharedState.users = { ...(sharedState.users || {}), ...msg.payload.users };
-      }
-      if (Array.isArray(msg.payload.requests)) {
-        const reqMap = new Map();
-        (sharedState.requests || []).forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
-        msg.payload.requests.forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
-        sharedState.requests = Array.from(reqMap.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      }
-      if (Array.isArray(msg.payload.tradeHistory)) {
-        const histMap = new Map();
-        (sharedState.tradeHistory || []).forEach((h) => { if (h && h.id) histMap.set(String(h.id), h); });
-        msg.payload.tradeHistory.forEach((h) => { if (h && h.id) histMap.set(String(h.id), h); });
-        sharedState.tradeHistory = Array.from(histMap.values()).sort((a, b) => Number(b.openedAt || b.createdAt || 0) - Number(a.openedAt || a.createdAt || 0));
-      }
-      if (Array.isArray(msg.payload.globalPositions)) {
-        const nowTs = Date.now();
-        const posMap = new Map();
-        (sharedState.globalPositions || []).forEach((p) => {
-          if (p && p.id && !recentlyClosedIds.has(String(p.id))) posMap.set(String(p.id), p);
-        });
-        msg.payload.globalPositions.forEach((p) => {
-          if (!p || !p.id) return;
-          const closedAt = recentlyClosedIds.get(String(p.id));
-          if (closedAt && nowTs - closedAt < 30000) return;
-          posMap.set(String(p.id), p);
-        });
-        sharedState.globalPositions = Array.from(posMap.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-      }
-      saveSharedState();
-      detectAndNotifyBalanceChange();
-      if (typeof onUpdate === "function") onUpdate();
-      isApplyingRemoteSync = false;
-    };
-  }
 }
 
 async function sheetsPost(payload) {
@@ -2685,204 +2100,65 @@ async function sheetsPost(payload) {
       body: JSON.stringify(payload)
     });
     return await res.json();
-  } catch (err) {
-    console.warn("Sheets POST fallback to local:", err);
+  } catch (_) {
     return null;
   }
 }
 
-async function syncUserWalletToSheets(uid, walletObj) {
-  const cleanUid = ensureGoogleUser(uid);
-  if (!cleanUid) return;
-  await sheetsPost({
-    action: "upsertWallet",
-    wallet: {
-      uid: cleanUid,
-      real: Number(walletObj.real || 0),
-      demo: Number(walletObj.demo || 0),
-      updatedAt: Date.now()
-    }
-  });
-}
-
-async function syncPositionToSheets(posItem) {
-  if (!posItem || !posItem.id || !String(posItem.uid || "").startsWith("google_")) return;
-  await sheetsPost({
-    action: "addPosition",
-    position: posItem
-  });
-}
-
-async function deletePositionFromSheets(posId) {
-  if (!posId) return;
-  await sheetsPost({
-    action: "deletePosition",
-    id: posId
-  });
-}
-
 async function syncFromGoogleSheets(onUpdate) {
-  if (!SHEETS_WEB_APP_URL || isSubmittingOrder) {
-    if (!SHEETS_WEB_APP_URL) setSyncBadge("Local Real-Time Sync", false);
-    return;
-  }
+  if (!SHEETS_WEB_APP_URL || isSubmittingOrder) return;
   try {
     const res = await fetch(`${SHEETS_WEB_APP_URL}?action=syncAll&t=${Date.now()}`, { cache: "no-store" });
     const data = await res.json();
-    if (!data || !data.ok || isSubmittingOrder) return;
-
+    if (!data || !data.ok) return;
     isApplyingRemoteSync = true;
-    if (data.channelRates && typeof data.channelRates === "object") {
-      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...data.channelRates };
-    }
-    if (data.receivingAccounts && typeof data.receivingAccounts === "object") {
-      sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...data.receivingAccounts };
-    }
-    if (Array.isArray(data.requests)) {
-      const reqMap = new Map();
-      (sharedState.requests || []).forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
-      data.requests
-        .filter((r) => r && r.id)
-        .forEach((r) => {
-          reqMap.set(String(r.id), {
-            ...r,
-            amount: Number(r.amount || 0),
-            rate: Number(r.rate || 0),
-            createdAt: Number(r.createdAt || Date.now()),
-            updatedAt: Number(r.updatedAt || Date.now()),
-            status: String(r.status || "pending")
-          });
-        });
-      sharedState.requests = Array.from(reqMap.values())
-        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-    }
+    if (data.channelRates) sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...data.channelRates };
     if (Array.isArray(data.wallets)) {
-      sharedState.users = { ...(sharedState.users || {}) };
       data.wallets.forEach((w) => {
-        if (!w || !w.uid) return;
-        const uid = String(w.uid).trim();
-        sharedState.users[uid] = {
-          real: Number(w.real ?? sharedState.users[uid]?.real ?? 0),
-          demo: Number(w.demo ?? sharedState.users[uid]?.demo ?? 10000)
-        };
-      });
-    }
-    if (Array.isArray(data.positions)) {
-      const nowTs = Date.now();
-      for (const [idKey, tsVal] of recentlyClosedIds.entries()) {
-        if (nowTs - tsVal > 30000) recentlyClosedIds.delete(idKey);
-      }
-
-      const posMap = new Map();
-      (sharedState.globalPositions || []).forEach((p) => {
-        if (p && p.id && !recentlyClosedIds.has(String(p.id))) {
-          posMap.set(String(p.id), p);
+        if (w && w.uid) {
+          sharedState.users[String(w.uid).trim()] = {
+            real: Number(w.real ?? 0),
+            demo: Number(w.demo ?? 10000)
+          };
         }
       });
-
-      data.positions
-        .filter((p) => {
-          if (!p || !p.id) return false;
-          const closedAt = recentlyClosedIds.get(String(p.id));
-          return !(closedAt && nowTs - closedAt < 30000);
-        })
-        .forEach((p) => {
-          posMap.set(String(p.id), {
-            ...p,
-            orderType: p.orderType === "limit" ? "limit" : "market",
-            limitPrice: Number(p.limitPrice || 0),
-            status: p.status === "pending_limit" ? "pending_limit" : "open",
-            size: Number(p.size || 0),
-            fee: Number(p.fee || 0),
-            entryPrice: Number(p.entryPrice || 0),
-            createdAt: Number(p.createdAt || Date.now())
-          });
-        });
-
-      sharedState.globalPositions = Array.from(posMap.values())
-        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+    if (Array.isArray(data.requests) && data.requests.length) {
+      const map = new Map();
+      (sharedState.requests || []).forEach((r) => { if (r && r.id) map.set(String(r.id), r); });
+      data.requests.forEach((r) => { if (r && r.id) map.set(String(r.id), r); });
+      sharedState.requests = Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     saveSharedState();
-    detectAndNotifyBalanceChange();
-    setSyncBadge("● Google Sheets Sync Live", true);
+    const badge = document.getElementById("syncStatusText");
+    if (badge) {
+      badge.textContent = "● Google Sheets Sync Live";
+      badge.style.color = "#86efac";
+    }
     if (typeof onUpdate === "function") onUpdate();
     isApplyingRemoteSync = false;
-  } catch (err) {
+  } catch (_) {
     isApplyingRemoteSync = false;
-    setSyncBadge("Local Fallback (Sheets Offline)", false);
   }
 }
 
-function initSheetsSync(onUpdate) {
-  initBroadcastRealtimeSync(onUpdate);
-  setSyncBadge("Local Real-Time Sync", false);
-  syncFromGoogleSheets(onUpdate);
-
-  if (sheetsPollTimer) clearInterval(sheetsPollTimer);
-  sheetsPollTimer = setInterval(() => {
-    syncFromGoogleSheets(onUpdate);
-  }, 3000);
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) syncFromGoogleSheets(onUpdate);
-  });
-  window.addEventListener("focus", () => {
-    syncFromGoogleSheets(onUpdate);
-  });
-}
-
-window.addEventListener("storage", (e) => {
-  if (isSubmittingOrder) return;
-  if (e.key === SHARED_STORAGE_KEY && e.newValue) {
-    isApplyingRemoteSync = true;
-    loadSharedState();
-    detectAndNotifyBalanceChange();
-    renderUserAll();
-    isApplyingRemoteSync = false;
-  }
-});
-
-function compressSlipFile(file, maxWidth = 800, quality = 0.68) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / img.width);
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = ev.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+function getRateMetaForMethod(method, txType = "deposit") {
+  const base = (sharedState.channelRates && sharedState.channelRates[method]) || DEFAULT_CHANNEL_RATES["BCEL / Bank Transfer"];
+  const rate = txType === "withdraw"
+    ? Number(base.withdrawRate ?? base.rate ?? 21600)
+    : Number(base.depositRate ?? base.rate ?? 21900);
+  return { rate: Math.max(0.0001, rate), currency: base.currency || "LAK" };
 }
 
 function formatTime(ts) {
-  try {
-    return new Date(Number(ts)).toLocaleString();
-  } catch (_) {
-    return String(ts);
-  }
-}
-
-function formatCompactUsd(val) {
-  if (val >= 1e12) return "$" + (val / 1e12).toFixed(2) + "T";
-  if (val >= 1e9) return "$" + (val / 1e9).toFixed(2) + "B";
-  if (val >= 1e6) return "$" + (val / 1e6).toFixed(2) + "M";
-  return "$" + Number(val).toFixed(2);
+  try { return new Date(Number(ts)).toLocaleString(); } catch (_) { return String(ts); }
 }
 
 function formatCoinPrice(p) {
-  if (p < 0.001) return "$" + Number(p).toFixed(7);
-  if (p < 1) return "$" + Number(p).toFixed(5);
-  return "$" + Number(p).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = Number(p) || 0;
+  if (num < 0.001) return "$" + num.toFixed(7);
+  if (num < 1) return "$" + num.toFixed(5);
+  return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function openSlipModal(src) {
@@ -2893,10 +2169,8 @@ function openSlipModal(src) {
 function renderI18n() {
   document.documentElement.lang = sharedState.lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    el.textContent = t(key);
+    el.textContent = t(el.getAttribute("data-i18n"));
   });
-  renderMarketFeedBadge();
 }
 
 function renderGoogleAuthUI() {
@@ -2904,1286 +2178,63 @@ function renderGoogleAuthUI() {
   const outBtn = document.getElementById("googleSignOutBtn");
   const badge = document.getElementById("googleUserBadge");
   const isAuthed = Boolean(currentGoogleUser && currentGoogleUser.uid);
-
-  if (isAuthed) {
-    if (inBtn) inBtn.style.display = "none";
-    if (outBtn) outBtn.style.display = "inline-block";
-    if (badge) {
-      badge.textContent = t("signedInAs") + (currentGoogleUser.email || currentGoogleUser.displayName || currentGoogleUser.uid);
-    }
-  } else {
-    if (inBtn) inBtn.style.display = "inline-block";
-    if (outBtn) outBtn.style.display = "none";
-    if (badge) badge.textContent = t("notSignedIn");
-  }
+  if (inBtn) inBtn.style.display = isAuthed ? "none" : "inline-block";
+  if (outBtn) outBtn.style.display = isAuthed ? "inline-block" : "none";
+  if (badge) badge.textContent = isAuthed ? (t("signedInAs") + (currentGoogleUser.email || currentGoogleUser.uid)) : t("notSignedIn");
   setAppLockedByGoogleAuth(isAuthed);
 }
 
-async function signInWithGoogle() {
-  if (!auth) {
-    showToast(t("firebaseNotConfigured"));
-    return;
-  }
-  try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    let gUser = null;
-    try {
-      const result = await auth.signInWithPopup(provider);
-      gUser = result && result.user ? result.user : null;
-    } catch (popupErr) {
-      const code = String((popupErr && popupErr.code) || "");
-      if (
-        code === "auth/popup-blocked" ||
-        code === "auth/popup-closed-by-user" ||
-        code === "auth/operation-not-supported-in-this-environment" ||
-        code === "auth/cancelled-popup-request"
-      ) {
-        await auth.signInWithRedirect(provider);
-        return;
-      }
-      throw popupErr;
-    }
-    if (gUser) {
-      const uid = ensureGoogleUser("google_" + gUser.uid);
-      const uidEl = document.getElementById("userIdInput");
-      if (uidEl) uidEl.value = uid;
-      saveSharedState();
-      await syncUserWalletToSheets(uid, sharedState.users[uid]);
-      await syncFromGoogleSheets(renderUserAll);
-      showToast(t("googleLoginSuccess") + ": " + (gUser.email || gUser.displayName || ""));
-      renderUserAll();
-    }
-  } catch (err) {
-    console.warn("Google Sign-In failed:", err);
-    const errMsg = (err && err.message) ? ` (${err.message})` : "";
-    showToast(t("googleLoginFail") + errMsg);
-  }
-}
-
-async function signOutGoogle() {
-  if (!auth) return;
-  await auth.signOut();
-  currentGoogleUser = null;
-  lastKnownBalances = { uid: "", real: null, demo: null };
-  renderUserAll();
-}
-
-if (auth) {
-  auth.getRedirectResult().then((res) => {
-    if (res && res.user) {
-      currentGoogleUser = res.user;
-      const uid = ensureGoogleUser("google_" + res.user.uid);
-      const uidEl = document.getElementById("userIdInput");
-      if (uidEl) uidEl.value = uid;
-      renderUserAll();
-    }
-  }).catch(() => {});
-
-  auth.onAuthStateChanged((user) => {
-    currentGoogleUser = user || null;
-    if (user) {
-      const uid = ensureGoogleUser("google_" + user.uid);
-      const uidEl = document.getElementById("userIdInput");
-      if (uidEl) uidEl.value = uid;
-      syncFromGoogleSheets(renderUserAll);
-    }
-    renderUserAll();
-  });
-}
-
-function syncUserRoomSelect() {
-  const sel = document.getElementById("userRoomSelect");
-  const uid = getAuthenticatedUid();
-  if (!uid) {
-    sel.innerHTML = `<option value="">${t("notSignedIn")}</option>`;
-    return;
-  }
-  ensureGoogleUser(uid);
-  sel.innerHTML = `<option value="${uid}">${t("roomBadgePrefix")}${uid}</option>`;
-  sel.value = uid;
-}
-
 function renderBalances() {
-  const uid = getAuthenticatedUid();
-  if (!uid) {
-    document.getElementById("realBalanceVal").textContent = "$0.00";
-    document.getElementById("demoBalanceVal").textContent = "$0.00";
-    const wReal0 = document.getElementById("walletTabRealBal");
-    const wDemo0 = document.getElementById("walletTabDemoBal");
-    if (wReal0) wReal0.textContent = "$0.00";
-    if (wDemo0) wDemo0.textContent = "$0.00";
-    updateFeeAndBudgetPreview();
-    return;
-  }
-  const u = sharedState.users[ensureGoogleUser(uid)];
+  const uid = ensureGoogleUser(getAuthenticatedUid());
+  const u = sharedState.users[uid] || { real: 0, demo: 10000 };
   const realNum = isGuestMode() ? 0 : Number(u.real || 0);
   const demoNum = Number(u.demo || 0);
   document.getElementById("realBalanceVal").textContent = "$" + realNum.toFixed(2);
   document.getElementById("demoBalanceVal").textContent = "$" + demoNum.toFixed(2);
   const wReal = document.getElementById("walletTabRealBal");
   const wDemo = document.getElementById("walletTabDemoBal");
-  const wHint = document.getElementById("walletMenuActiveHint");
   if (wReal) wReal.textContent = "$" + realNum.toFixed(2);
   if (wDemo) wDemo.textContent = "$" + demoNum.toFixed(2);
-  if (wHint) wHint.textContent = `ກະເປົາທີ່ເລືອກ: ${String(sharedState.walletMode || "real").toUpperCase()}`;
-  lastKnownBalances = { uid, real: realNum, demo: demoNum };
-  updateFeeAndBudgetPreview();
-}
-
-function renderSlipCell(slipBase64) {
-  if (!slipBase64) return `<span class="hint">${t("noSlip")}</span>`;
-  return `<img class="thumb" src="${slipBase64}" alt="slip" onclick="openSlipModal('${slipBase64.replace(/'/g, "")}')" />`;
 }
 
 function renderUserTable() {
   const uid = getAuthenticatedUid();
-  const bodies = [
-    document.getElementById("userRequestsBody"),
-    document.getElementById("overviewRequestsBody")
-  ].filter(Boolean);
-  if (!bodies.length) return;
-
-  if (!uid) {
-    const emptyHtml = `<tr><td colspan="8" class="hint">${t("notSignedIn")}</td></tr>`;
-    bodies.forEach((tb) => { tb.innerHTML = emptyHtml; });
-    return;
-  }
-  const rows = sharedState.requests.filter((r) => r.uid === uid);
-  if (!rows.length) {
-    const emptyHtml = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
-    bodies.forEach((tb) => { tb.innerHTML = emptyHtml; });
-    return;
-  }
-  const html = rows.map((r) => {
-    const meta = getRateMetaForMethod(r.method, r.type);
-    const rateVal = Number(r.rate || meta.rate || 1);
-    const curr = r.currency || meta.currency;
-    return `
-      <tr>
-        <td>${formatTime(r.createdAt)}</td>
-        <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
-        <td>${String(r.walletMode || "real").toUpperCase()}</td>
-        <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-        <td>${formatConvertedCurrency(rateVal, curr)} ${curr}</td>
-        <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
-        <td>${renderSlipCell(r.slipBase64)}</td>
-        <td>
-          <span class="status-pill st-${r.status}">${r.status}</span>
-          ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-        </td>
-      </tr>
-    `;
-  }).join("");
+  const bodies = [document.getElementById("userRequestsBody"), document.getElementById("overviewRequestsBody")].filter(Boolean);
+  const rows = (sharedState.requests || []).filter((r) => !uid || r.uid === uid || r.uid === GUEST_DEMO_UID);
+  const html = !rows.length
+    ? `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`
+    : rows.map((r) => {
+        const curr = r.currency || "LAK";
+        const rateVal = Number(r.rate || 0);
+        const slipHtml = r.slipBase64
+          ? `<img class="thumb" src="${r.slipBase64}" alt="slip" onclick="openSlipModal('${r.slipBase64.replace(/'/g, "")}')" />`
+          : `<span class="hint">${t("noSlip")}</span>`;
+        return `
+          <tr>
+            <td>${formatTime(r.createdAt)}</td>
+            <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
+            <td>${String(r.walletMode || "real").toUpperCase()}</td>
+            <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
+            <td>${(curr === "LAK" || curr === "VND") ? Math.round(rateVal).toLocaleString() : rateVal} ${curr}</td>
+            <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
+            <td>${slipHtml}</td>
+            <td><span class="status-pill st-${r.status}">${r.status}</span></td>
+          </tr>
+        `;
+      }).join("");
   bodies.forEach((tb) => { tb.innerHTML = html; });
-}
-
-function getSelectedCoinObj() {
-  return TOP_100_COINS.find((c) => c.sym === selectedGlobalCoin) || TOP_100_COINS[0];
-}
-
-function getCoinObjBySym(sym) {
-  return TOP_100_COINS.find((c) => c.sym === sym) || TOP_100_COINS[0];
-}
-
-function populateGlobalCoinSelect() {
-  const sel = document.getElementById("gmCoinSelect");
-  if (!sel || sel.options.length === TOP_100_COINS.length) return;
-  sel.innerHTML = TOP_100_COINS.map((c) => `<option value="${c.sym}">#${c.rank} ${c.sym} — ${c.name}</option>`).join("");
-  sel.value = selectedGlobalCoin;
-}
-
-function renderCandlestickChart() {
-  const coin = getSelectedCoinObj();
-  const sel = document.getElementById("gmCoinSelect");
-  if (sel) sel.value = coin.sym;
-
-  const nameEl = document.getElementById("gmSelectedCoinName");
-  const symEl = document.getElementById("gmSelectedCoinSymbol");
-  const priceEl = document.getElementById("gmSelectedCoinPrice");
-  const chgEl = document.getElementById("gmSelectedCoinChange");
-  const canvas = document.getElementById("globalPriceCanvas");
-
-  if (nameEl) nameEl.textContent = `${coin.name} (${coin.sym})`;
-  if (symEl) symEl.textContent = `${coin.sym}/USD`;
-  if (priceEl) priceEl.textContent = formatCoinPrice(coin.price);
-  const pos = coin.change24h >= 0;
-  if (chgEl) {
-    chgEl.textContent = (pos ? "+" : "") + Number(coin.change24h).toFixed(2) + "%";
-    chgEl.className = "status-pill " + (pos ? "st-approved" : "st-rejected");
-  }
-
-  if (!canvas) return;
-  const wrap = canvas.parentElement;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cssW = Math.max(320, wrap ? wrap.clientWidth : canvas.clientWidth || 820);
-  const cssH = Math.max(220, wrap ? wrap.clientHeight : canvas.clientHeight || 310);
-
-  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
-  }
-
-  const ctx = canvas.getContext("2d");
-  ctx.save();
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, cssW, cssH);
-
-  const candles = coin.candles || [];
-  if (!candles.length) {
-    ctx.restore();
-    return;
-  }
-
-  let minLow = Infinity, maxHigh = -Infinity, maxVol = 0.01;
-  candles.forEach((c) => {
-    if (c.low < minLow) minLow = c.low;
-    if (c.high > maxHigh) maxHigh = c.high;
-    if ((c.volume || 0) > maxVol) maxVol = c.volume || 0;
-  });
-
-  const padRange = Math.max(1e-9, (maxHigh - minLow) * 0.08);
-  minLow = Math.max(0.0000001, minLow - padRange);
-  maxHigh = maxHigh + padRange;
-  const span = Math.max(1e-9, maxHigh - minLow);
-
-  const padLeft = 14;
-  const rightAxisW = 84;
-  const padTop = 16;
-  const volAreaH = 46;
-  const padBottom = 18;
-  const plotW = Math.max(80, cssW - padLeft - rightAxisW);
-  const priceH = Math.max(90, cssH - padTop - volAreaH - padBottom);
-  const volTop = padTop + priceH + 8;
-
-  const toY = (price) => padTop + ((maxHigh - price) / span) * priceH;
-
-  ctx.font = "11px system-ui, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  for (let g = 0; g <= 4; g++) {
-    const gy = padTop + (priceH * g) / 4;
-    const lvlPrice = maxHigh - (span * g) / 4;
-
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padLeft, gy);
-    ctx.lineTo(padLeft + plotW, gy);
-    ctx.stroke();
-
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillText(formatCoinPrice(lvlPrice), padLeft + plotW + 8, gy);
-  }
-
-  const slotW = plotW / candles.length;
-  const bodyW = Math.max(4, Math.min(16, slotW * 0.64));
-
-  candles.forEach((c, idx) => {
-    const cx = padLeft + slotW * idx + slotW / 2;
-    const bullish = c.close >= c.open;
-    const vRatio = Math.min(1, (c.volume || 0.5) / maxVol);
-    const barH = Math.max(2, vRatio * (volAreaH - 6));
-    ctx.fillStyle = bullish ? "rgba(34, 197, 94, 0.24)" : "rgba(239, 68, 68, 0.24)";
-    ctx.fillRect(cx - bodyW / 2, volTop + (volAreaH - 6) - barH, bodyW, barH);
-  });
-
-  candles.forEach((c, idx) => {
-    const cx = padLeft + slotW * idx + slotW / 2;
-    const yOpen = toY(c.open);
-    const yClose = toY(c.close);
-    const yHigh = toY(c.high);
-    const yLow = toY(c.low);
-    const bullish = c.close >= c.open;
-    const strokeCol = bullish ? "#22c55e" : "#ef4444";
-    const fillCol = bullish ? "rgba(34, 197, 94, 0.9)" : "rgba(239, 68, 68, 0.9)";
-
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(cx, yHigh);
-    ctx.lineTo(cx, yLow);
-    ctx.stroke();
-
-    const topY = Math.min(yOpen, yClose);
-    const boxH = Math.max(2.5, Math.abs(yClose - yOpen));
-    ctx.fillStyle = fillCol;
-    ctx.fillRect(cx - bodyW / 2, topY, bodyW, boxH);
-  });
-
-  const ema9 = calcEMA(candles, 9);
-  const ema21 = calcEMA(candles, 21);
-
-  const drawEmaLine = (arr, color) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    arr.forEach((val, i) => {
-      const x = padLeft + slotW * i + slotW / 2;
-      const y = toY(val);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  };
-
-  drawEmaLine(ema9, "#38bdf8");
-  drawEmaLine(ema21, "#f59e0b");
-
-  const lastY = toY(coin.price);
-  const lastBull = candles[candles.length - 1] ? candles[candles.length - 1].close >= candles[candles.length - 1].open : true;
-  const tagBg = lastBull ? "#16a34a" : "#dc2626";
-
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
-  ctx.setLineDash([4, 4]);
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(padLeft, lastY);
-  ctx.lineTo(padLeft + plotW, lastY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = tagBg;
-  ctx.fillRect(padLeft + plotW + 4, lastY - 10, rightAxisW - 6, 20);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 11px system-ui, sans-serif";
-  ctx.fillText(formatCoinPrice(coin.price), padLeft + plotW + 8, lastY);
-
-  const readoutEl = document.getElementById("chartHoverReadout");
-  if (hoverCandleIndex >= 0 && hoverCandleIndex < candles.length) {
-    const hc = candles[hoverCandleIndex];
-    const hx = padLeft + slotW * hoverCandleIndex + slotW / 2;
-    const hy = toY(hc.close);
-
-    ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
-    ctx.setLineDash([3, 3]);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(hx, padTop);
-    ctx.lineTo(hx, volTop + volAreaH);
-    ctx.moveTo(padLeft, hy);
-    ctx.lineTo(padLeft + plotW, hy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    if (readoutEl) {
-      readoutEl.textContent = `O: ${formatCoinPrice(hc.open)} | H: ${formatCoinPrice(hc.high)} | L: ${formatCoinPrice(hc.low)} | C: ${formatCoinPrice(hc.close)}`;
-    }
-  } else if (readoutEl) {
-    readoutEl.textContent = `O: ${formatCoinPrice(candles[candles.length - 1].open)} | H: ${formatCoinPrice(candles[candles.length - 1].high)} | L: ${formatCoinPrice(candles[candles.length - 1].low)} | C: ${formatCoinPrice(candles[candles.length - 1].close)}`;
-  }
-
-  ctx.restore();
-}
-
-function selectOrderBookLevel(usdTotal, priceLevel = null) {
-  const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
-  const minOrder = getMinOrderSize(mode);
-  const avail = getCurrentAvailableBudget();
-  const feeRate = getActiveFeeRate();
-  const cap = avail > 0 ? Math.min(usdTotal, avail / (1 + feeRate)) : usdTotal;
-  const input = document.getElementById("gmOrderSizeInput");
-  if (input && cap >= minOrder) {
-    input.value = Math.max(minOrder, Math.floor(cap * 100) / 100).toFixed(2);
-  }
-  if (priceLevel && Number(priceLevel) > 0) {
-    setOrderExecutionType("limit");
-    const limitInput = document.getElementById("gmLimitPriceInput");
-    if (limitInput) {
-      limitInput.value = Number(priceLevel.toFixed(priceLevel < 1 ? 6 : 2));
-    }
-  }
-  updateFeeAndBudgetPreview();
-}
-
-function renderOrderBook() {
-  const coin = getSelectedCoinObj();
-  const mid = Number(coin.price) || 1;
-  const stepPct = 0.0008;
-  const levels = 7;
-
-  const bids = [];
-  const asks = [];
-  let totalBidUsd = 0;
-  let totalAskUsd = 0;
-
-  for (let i = 1; i <= levels; i++) {
-    const bidPrice = mid * (1 - stepPct * i - Math.random() * 0.00025);
-    const askPrice = mid * (1 + stepPct * i + Math.random() * 0.00025);
-
-    const baseLiquidity = Math.max(250, Math.min(85000, Math.sqrt(coin.marketCap || 1e9) * 0.03));
-    const bidUsd = Number((baseLiquidity * (0.4 + Math.random() * 1.4) * (1 + i * 0.15)).toFixed(2));
-    const askUsd = Number((baseLiquidity * (0.4 + Math.random() * 1.4) * (1 + i * 0.15)).toFixed(2));
-
-    const bidQty = bidUsd / bidPrice;
-    const askQty = askUsd / askPrice;
-
-    totalBidUsd += bidUsd;
-    totalAskUsd += askUsd;
-
-    bids.push({ price: bidPrice, qty: bidQty, total: bidUsd });
-    asks.push({ price: askPrice, qty: askQty, total: askUsd });
-  }
-
-  const maxBidTotal = Math.max(...bids.map((b) => b.total), 1);
-  const maxAskTotal = Math.max(...asks.map((a) => a.total), 1);
-
-  const bestBid = bids[0]?.price || mid;
-  const bestAsk = asks[0]?.price || mid;
-  const spread = Math.max(0, bestAsk - bestBid);
-  const spreadPct = mid > 0 ? (spread / mid) * 100 : 0;
-
-  const spreadBadge = document.getElementById("obSpreadBadge");
-  if (spreadBadge) {
-    spreadBadge.textContent = `Spread: ${formatCoinPrice(spread)} (${spreadPct.toFixed(3)}%)`;
-  }
-
-  const sumVol = totalBidUsd + totalAskUsd;
-  const buyPct = sumVol > 0 ? (totalBidUsd / sumVol) * 100 : 50;
-  const sellPct = 100 - buyPct;
-
-  const buyRatioEl = document.getElementById("obBuyRatioText");
-  const sellRatioEl = document.getElementById("obSellRatioText");
-  const buyFillEl = document.getElementById("obPressureBuyFill");
-  const totalBidEl = document.getElementById("obTotalBidVol");
-  const totalAskEl = document.getElementById("obTotalAskVol");
-
-  if (buyRatioEl) buyRatioEl.textContent = `B ${buyPct.toFixed(1)}%`;
-  if (sellRatioEl) sellRatioEl.textContent = `${sellPct.toFixed(1)}% S`;
-  if (buyFillEl) buyFillEl.style.width = `${buyPct.toFixed(1)}%`;
-  if (totalBidEl) totalBidEl.textContent = `Total: ${formatCompactUsd(totalBidUsd)}`;
-  if (totalAskEl) totalAskEl.textContent = `Total: ${formatCompactUsd(totalAskUsd)}`;
-
-  const formatQty = (q) => (q >= 100 ? q.toFixed(2) : q >= 1 ? q.toFixed(4) : q.toFixed(6));
-
-  const bidsEl = document.getElementById("obBidsList");
-  if (bidsEl) {
-    bidsEl.innerHTML = bids.map((b) => {
-      const pct = Math.min(100, Math.round((b.total / maxBidTotal) * 100));
-      return `
-        <div class="ob-row" onclick="selectOrderBookLevel(${b.total}, ${b.price})">
-          <div class="ob-depth-bar ob-bid-bar" style="width:${pct}%;"></div>
-          <span class="ob-cell" style="color:#4ade80;font-weight:700;">${formatCoinPrice(b.price)}</span>
-          <span class="ob-cell" style="text-align:right;">${formatQty(b.qty)}</span>
-          <span class="ob-cell" style="text-align:right;color:var(--muted);">$${b.total.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-        </div>
-      `;
-    }).join("");
-  }
-
-  const asksEl = document.getElementById("obAsksList");
-  if (asksEl) {
-    asksEl.innerHTML = asks.map((a) => {
-      const pct = Math.min(100, Math.round((a.total / maxAskTotal) * 100));
-      return `
-        <div class="ob-row" onclick="selectOrderBookLevel(${a.total}, ${a.price})">
-          <div class="ob-depth-bar ob-ask-bar" style="width:${pct}%;"></div>
-          <span class="ob-cell" style="color:#f87171;font-weight:700;">${formatCoinPrice(a.price)}</span>
-          <span class="ob-cell" style="text-align:right;">${formatQty(a.qty)}</span>
-          <span class="ob-cell" style="text-align:right;color:var(--muted);">$${a.total.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-        </div>
-      `;
-    }).join("");
-  }
-}
-
-function getCurrentAvailableBudget() {
-  const uid = getAuthenticatedUid();
-  if (!uid || !sharedState.users[uid]) return 0;
-  const walletKey = sharedState.walletMode === "demo" ? "demo" : "real";
-  return Number(sharedState.users[uid][walletKey] || 0);
-}
-
-function getActiveFeeRate() {
-  const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
-  return FEE_RATES[mode] ?? 0.001;
-}
-
-function applyBudgetPercentage(ratio) {
-  if (!requireGoogleLogin()) return;
-  const avail = getCurrentAvailableBudget();
-  const feeRate = getActiveFeeRate();
-  const maxOrderSize = (avail * ratio) / (1 + feeRate);
-  const input = document.getElementById("gmOrderSizeInput");
-  if (input) {
-    input.value = Math.max(0, Math.floor(maxOrderSize * 100) / 100).toFixed(2);
-  }
-  updateFeeAndBudgetPreview();
-}
-
-function updateFeeAndBudgetPreview() {
-  const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
-  const minOrder = getMinOrderSize(mode);
-  const sizeInputEl = document.getElementById("gmOrderSizeInput");
-  if (sizeInputEl) {
-    sizeInputEl.min = String(minOrder);
-  }
-
-  const size = Math.max(0, Number(sizeInputEl?.value || 0));
-  const feeRate = getActiveFeeRate();
-  const feeUsd = Number((size * feeRate).toFixed(4));
-  const totalCost = Number((size + feeUsd).toFixed(4));
-  const avail = getCurrentAvailableBudget();
-  const coin = getSelectedCoinObj();
-  const limitVal = Number(document.getElementById("gmLimitPriceInput")?.value || 0);
-  const refPrice = (orderExecutionType === "limit" && limitVal > 0) ? limitVal : (coin ? coin.price : 1);
-  const estCoins = refPrice > 0 ? (size / refPrice) : 0;
-
-  const minBadgeEl = document.getElementById("gmMinOrderBadge");
-  const minDispEl = document.getElementById("gmMinOrderDisplay");
-  const availEl = document.getElementById("gmAvailBudgetHint");
-  const rateEl = document.getElementById("gmFeeRateDisplay");
-  const feeEl = document.getElementById("gmEstFeeDisplay");
-  const qtyRow = document.getElementById("gmEstCoinsRow");
-  const qtyEl = document.getElementById("gmEstCoinQtyDisplay");
-  const totalEl = document.getElementById("gmTotalCostDisplay");
-
-  const belowMin = size > 0 && size < minOrder;
-  if (minBadgeEl) {
-    minBadgeEl.textContent = `Min: $${minOrder.toFixed(2)}`;
-    minBadgeEl.style.color = belowMin ? "#f87171" : "#38bdf8";
-  }
-  if (minDispEl) {
-    minDispEl.textContent = `$${minOrder.toFixed(2)} (${mode.toUpperCase()})`;
-    minDispEl.style.color = belowMin ? "#f87171" : "#86efac";
-  }
-  if (availEl) availEl.textContent = `Available: $${avail.toFixed(2)}`;
-  if (rateEl) rateEl.textContent = `${(feeRate * 100).toFixed(2)}% (${orderExecutionType.toUpperCase()})`;
-  if (feeEl) feeEl.textContent = `$${feeUsd.toFixed(4)}`;
-  if (qtyRow) qtyRow.style.display = mode === "spot" ? "flex" : "none";
-  if (qtyEl && coin) qtyEl.textContent = `${estCoins.toFixed(6)} ${coin.sym}`;
-  if (totalEl) {
-    totalEl.textContent = `$${totalCost.toFixed(4)}`;
-    totalEl.style.color = (totalCost > avail || belowMin) ? "#ef4444" : "#38bdf8";
-  }
-}
-
-function syncGlobalModeControls() {
-  const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
-  syncTradeModeQuickUI(mode);
-  const minOrder = getMinOrderSize(mode);
-  const sizeInputEl = document.getElementById("gmOrderSizeInput");
-  if (sizeInputEl) {
-    sizeInputEl.min = String(minOrder);
-    const curVal = Number(sizeInputEl.value || 0);
-    if (!curVal || curVal < minOrder) {
-      sizeInputEl.value = minOrder.toFixed(2);
-    }
-  }
-
-  const orderTypeWrap = document.getElementById("gmOrderTypeWrap");
-  const supportsLimitMarket = mode === "spot" || mode === "futures";
-
-  if (orderTypeWrap) {
-    orderTypeWrap.style.display = supportsLimitMarket ? "grid" : "none";
-  }
-  if (!supportsLimitMarket && orderExecutionType === "limit") {
-    setOrderExecutionType("market");
-  }
-
-  const levWrap = document.getElementById("gmLeverageWrap");
-  const optWrap = document.getElementById("gmOptionsWrap");
-  const copyWrap = document.getElementById("gmCopyWrap");
-  const botWrap = document.getElementById("gmBotWrap");
-
-  if (levWrap) levWrap.style.display = mode === "futures" ? "grid" : "none";
-  if (optWrap) optWrap.style.display = mode === "options" ? "grid" : "none";
-  if (copyWrap) copyWrap.style.display = mode === "copy" ? "grid" : "none";
-  if (botWrap) botWrap.style.display = mode === "bot" ? "grid" : "none";
-  updateFeeAndBudgetPreview();
-}
-
-const TRADE_MODE_DESCRIPTIONS = {
-  spot: {
-    badge: "MODE: SPOT (ສະປັອດ)",
-    desc: "ຊື້-ຂາຍຫຼຽນຕາມລາຄາຕະຫຼາດ (Market) ຫຼື ຕັ້ງລາຄາ Limit (Min: $1.00, Fee: 0.10%)"
-  },
-  futures: {
-    badge: "MODE: FUTURES (ຟິວເຈີ)",
-    desc: "ເປີດສັນຍາ LONG / SHORT ໃຊ້ Leverage 1x–100x ຮອງຮັບ Market & Limit (Min: $3.00, Fee: 0.05%)"
-  },
-  bot: {
-    badge: "MODE: TRADING BOT (ບ໋ອດເທຣດ)",
-    desc: "ເປີດໃຊ້ງານ Grid / DCA Bot ອັດຕະໂນມັດຕາມໄລຍະ % ທີ່ກຳນົດ (Min: $5.00, Fee: 0.10%)"
-  },
-  copy: {
-    badge: "MODE: COPY TRADING (ກັອບປີ້ເທຣດ)",
-    desc: "ຕິດຕາມແລະກັອບປີ້ພ໋ອດຂອງ Master Trader ອັດຕະໂນມັດ (Min: $5.00, Fee: 0.10%)"
-  },
-  options: {
-    badge: "MODE: OPTIONS (ອັອບຊັນ CALL/PUT)",
-    desc: "ຄາດການທິດທາງລາຄາ CALL / PUT ພ້ອມຕົວນັບຖອຍຫຼັງໝົດອາຍຸອັດຕະໂນມັດ (Min: $1.00, Fee: 1.00%)"
-  }
-};
-
-function syncTradeModeQuickUI(mode) {
-  const cleanMode = String(mode || "spot").toLowerCase();
-  document.querySelectorAll(".vt-mode-pill-btn[data-trade-mode]").forEach((btn) => {
-    const match = btn.getAttribute("data-trade-mode") === cleanMode;
-    btn.classList.toggle("is-selected", match);
-    btn.setAttribute("aria-selected", String(match));
-  });
-
-  const meta = TRADE_MODE_DESCRIPTIONS[cleanMode] || TRADE_MODE_DESCRIPTIONS.spot;
-  const badgeEl = document.getElementById("vtActiveModeBadge");
-  const descEl = document.getElementById("vtActiveModeDesc");
-  if (badgeEl) badgeEl.textContent = meta.badge;
-  if (descEl) descEl.textContent = meta.desc;
-}
-
-function selectTradeModeQuick(nextMode) {
-  const cleanMode = ["spot", "futures", "bot", "copy", "options"].includes(String(nextMode || "").toLowerCase())
-    ? String(nextMode).toLowerCase()
-    : "spot";
-  const modeSel = document.getElementById("gmModeSelect");
-  if (modeSel) {
-    modeSel.value = cleanMode;
-  }
-  syncGlobalModeControls();
-}
-
-function quickExecuteTradeMode(slot = "primary") {
-  const mode = (document.getElementById("gmModeSelect") && document.getElementById("gmModeSelect").value) || "spot";
-  if (slot === "secondary") {
-    if (mode === "futures") executeGlobalModeOrder("SHORT");
-    else if (mode === "options") executeGlobalModeOrder("PUT");
-    else executeGlobalModeOrder("SELL");
-  } else {
-    if (mode === "futures") executeGlobalModeOrder("LONG");
-    else if (mode === "options") executeGlobalModeOrder("CALL");
-    else executeGlobalModeOrder("BUY");
-  }
-}
-
-function recordTradeHistoryEntry(entry) {
-  ensureTradeHistoryArray();
-  if (!entry || !entry.id) return;
-  const openedTs = Number(entry.openedAt || entry.createdAt || Date.now());
-  const dateKey = entry.dateKey || getGregorianDateKey(openedTs);
-  const sizeNum = Number(entry.size || 0);
-  const pnlNum = Number(entry.pnlUsd || 0);
-  const roiNum = typeof entry.roiPct === "number" && !Number.isNaN(entry.roiPct)
-    ? Number(entry.roiPct.toFixed(2))
-    : (sizeNum > 0 ? Number(((pnlNum / sizeNum) * 100).toFixed(2)) : 0);
-
-  const normalized = {
-    id: String(entry.id),
-    uid: String(entry.uid || getAuthenticatedUid() || GUEST_DEMO_UID),
-    walletMode: entry.walletMode === "demo" ? "demo" : "real",
-    coin: String(entry.coin || "BTC").toUpperCase(),
-    mode: String(entry.mode || "spot").toLowerCase(),
-    orderType: entry.orderType === "limit" ? "limit" : "market",
-    side: String(entry.side || "BUY").toUpperCase(),
-    size: sizeNum,
-    fee: Number(entry.fee || 0),
-    entryPrice: Number(entry.entryPrice || 0),
-    exitPrice: entry.exitPrice !== undefined && entry.exitPrice !== null ? Number(entry.exitPrice) : null,
-    pnlUsd: Number(pnlNum.toFixed(4)),
-    roiPct: roiNum,
-    status: String(entry.status || "open"),
-    extra: String(entry.extra || ""),
-    openedAt: openedTs,
-    closedAt: entry.closedAt ? Number(entry.closedAt) : null,
-    dateKey
-  };
-
-  const existingIdx = sharedState.tradeHistory.findIndex((item) => item && item.id === normalized.id);
-  if (existingIdx !== -1) {
-    sharedState.tradeHistory[existingIdx] = {
-      ...sharedState.tradeHistory[existingIdx],
-      ...normalized
-    };
-  } else {
-    sharedState.tradeHistory.unshift(normalized);
-  }
-}
-
-function canTriggerLimitOrder(pos, currentPrice) {
-  const target = Number(pos.limitPrice || pos.entryPrice || 0);
-  if (!target || target <= 0 || !currentPrice || currentPrice <= 0) return false;
-  if (pos.side === "BUY" || pos.side === "LONG") {
-    return currentPrice <= target;
-  }
-  if (pos.side === "SELL" || pos.side === "SHORT") {
-    return currentPrice >= target;
-  }
-  return false;
-}
-
-function checkAndFillPendingLimitOrders() {
-  let filledAny = false;
-  (sharedState.globalPositions || []).forEach((pos) => {
-    if (!pos || pos.status !== "pending_limit") return;
-    const coin = getCoinObjBySym(pos.coin);
-    const markPrice = Number(coin ? coin.price : 0);
-    if (canTriggerLimitOrder(pos, markPrice)) {
-      pos.status = "open";
-      pos.entryPrice = Number(pos.limitPrice || markPrice);
-      const qty = (Number(pos.size || 0) / pos.entryPrice).toFixed(6);
-      pos.extra = pos.mode === "spot"
-        ? `LIMIT FILLED @ ${formatCoinPrice(pos.entryPrice)} (${qty} ${pos.coin})`
-        : `${pos.extra || ""} • LIMIT FILLED @ ${formatCoinPrice(pos.entryPrice)}`.trim();
-      filledAny = true;
-      recordTradeHistoryEntry({
-        ...pos,
-        status: "open",
-        entryPrice: pos.entryPrice,
-        exitPrice: null,
-        pnlUsd: 0,
-        roiPct: 0,
-        extra: pos.extra,
-        openedAt: pos.createdAt || Date.now(),
-        dateKey: getGregorianDateKey(pos.createdAt || Date.now())
-      });
-      showToast(`${t("gmLimitTriggered")}${pos.coin} ${pos.side} @ ${formatCoinPrice(pos.entryPrice)}`);
-      syncPositionToSheets(pos);
-    }
-  });
-  if (filledAny) {
-    saveSharedState();
-    if (typeof renderGregorianTradeCalendar === "function") renderGregorianTradeCalendar();
-  }
-}
-
-async function executeGlobalModeOrder(directionOverride) {
-  if (isSubmittingOrder) return;
-  const guest = isGuestMode();
-  if (guest) {
-    sharedState.walletMode = "demo";
-  } else if (!requireGoogleLogin()) {
-    return;
-  }
-
-  isSubmittingOrder = true;
-  setOrderButtonsDisabled(true);
-
-  try {
-    const uid = ensureGoogleUser(getAuthenticatedUid());
-    const walletKey = guest ? "demo" : (sharedState.walletMode === "demo" ? "demo" : "real");
-    const mode = document.getElementById("gmModeSelect").value || "spot";
-    const minOrder = getMinOrderSize(mode);
-    const size = Number(document.getElementById("gmOrderSizeInput").value);
-    if (!size || size <= 0) return;
-
-    if (size < minOrder) {
-      showToast(`${t("minOrderToastPrefix")}${minOrder.toFixed(2)} (${mode.toUpperCase()})`);
-      return;
-    }
-
-    const supportsLimitMarket = mode === "spot" || mode === "futures";
-    const activeOrderType = supportsLimitMarket ? orderExecutionType : "market";
-    const coin = getSelectedCoinObj();
-    let limitPrice = 0;
-
-    if (activeOrderType === "limit") {
-      limitPrice = Number(document.getElementById("gmLimitPriceInput")?.value || 0);
-      if (!limitPrice || limitPrice <= 0) {
-        showToast(t("invalidLimitPriceToast"));
-        return;
-      }
-    }
-
-    const feeRate = getActiveFeeRate();
-    const feeUsd = Number((size * feeRate).toFixed(4));
-    const totalDeduction = Number((size + feeUsd).toFixed(4));
-
-    const bal = Number((sharedState.users[uid] && sharedState.users[uid][walletKey]) || 0);
-    if (totalDeduction > bal) {
-      showToast(t("insufficientToast"));
-      return;
-    }
-
-    let side = directionOverride || "BUY";
-    let extra = "";
-
-    if (mode === "futures") {
-      const lev = document.getElementById("gmLeverageSelect").value;
-      side = directionOverride === "SHORT" ? "SHORT" : "LONG";
-      extra = `${lev}x Leverage`;
-    } else if (mode === "options") {
-      const optDir = directionOverride === "PUT" ? "PUT" : document.getElementById("gmOptionDirSelect").value;
-      const exp = document.getElementById("gmExpirySelect").value;
-      side = optDir;
-      extra = `Expiry ${exp}`;
-    } else if (mode === "copy") {
-      const trader = document.getElementById("gmTraderSelect").value;
-      side = "COPY";
-      extra = trader;
-    } else if (mode === "bot") {
-      const bType = document.getElementById("gmBotTypeSelect").value;
-      const step = document.getElementById("gmGridStepInput").value;
-      side = "BOT";
-      extra = `${bType} (${step}%)`;
-    } else {
-      side = directionOverride === "SELL" ? "SELL" : "BUY";
-      const refP = activeOrderType === "limit" ? limitPrice : coin.price;
-      const coinQty = (size / refP).toFixed(6);
-      extra = `${walletKey.toUpperCase()} Spot (${coinQty} ${coin.sym})`;
-    }
-
-    let status = "open";
-    let entryPrice = coin.price;
-
-    if (activeOrderType === "limit") {
-      const immediateFill = (side === "BUY" || side === "LONG")
-        ? coin.price <= limitPrice
-        : coin.price >= limitPrice;
-      if (immediateFill) {
-        status = "open";
-        entryPrice = limitPrice;
-      } else {
-        status = "pending_limit";
-        entryPrice = limitPrice;
-        extra = `Limit Target ${formatCoinPrice(limitPrice)} • ${extra}`;
-      }
-    }
-
-    const createdTs = Date.now();
-    const posItem = {
-      id: "gpos_" + createdTs + "_" + Math.random().toString(36).slice(2, 6),
-      uid,
-      walletMode: walletKey,
-      mode,
-      orderType: activeOrderType,
-      limitPrice: activeOrderType === "limit" ? limitPrice : 0,
-      status,
-      coin: coin.sym,
-      side,
-      size,
-      fee: feeUsd,
-      entryPrice,
-      extra,
-      createdAt: createdTs
-    };
-
-    recordTradeHistoryEntry({
-      ...posItem,
-      exitPrice: null,
-      pnlUsd: 0,
-      roiPct: 0,
-      openedAt: createdTs,
-      closedAt: null,
-      dateKey: getGregorianDateKey(createdTs)
-    });
-
-    recentlyClosedIds.delete(posItem.id);
-    sharedState.users[uid][walletKey] = Number((bal - totalDeduction).toFixed(4));
-    sharedState.globalPositions.unshift(posItem);
-    saveSharedState();
-    renderUserAll();
-
-    if (!guest) {
-      await syncUserWalletToSheets(uid, sharedState.users[uid]);
-      await syncPositionToSheets(posItem);
-    }
-    showToast(status === "pending_limit" ? t("gmLimitQueued") : `${t("gmOrderSuccess")} (Fee: $${feeUsd.toFixed(4)})`);
-  } finally {
-    isSubmittingOrder = false;
-    setOrderButtonsDisabled(false);
-  }
-}
-
-async function closeGlobalPosition(posId) {
-  if (isSubmittingOrder) return;
-  const guest = isGuestMode();
-  if (!guest && !requireGoogleLogin()) return;
-
-  const idx = sharedState.globalPositions.findIndex((p) => p.id === posId);
-  if (idx === -1) return;
-  const pos = sharedState.globalPositions[idx];
-  const uid = ensureGoogleUser(getAuthenticatedUid());
-  if (pos.uid !== uid) return;
-
-  isSubmittingOrder = true;
-  setOrderButtonsDisabled(true);
-
-  try {
-    recentlyClosedIds.set(posId, Date.now());
-    const wKey = guest ? "demo" : (pos.walletMode === "demo" ? "demo" : "real");
-    const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
-
-    let payout = Number(pos.size || 0);
-    let pnlUsd = 0;
-    const calc = computePositionPnL(pos);
-    const exitPrice = Number(calc.currentPrice || pos.entryPrice || 0);
-
-    if (pos.status === "pending_limit") {
-      payout = Number(pos.size || 0) + Number(pos.fee || 0);
-      pnlUsd = 0;
-    } else {
-      pnlUsd = calc.pnlUsd;
-      payout = Math.max(0, Number(pos.size || 0) + pnlUsd);
-    }
-
-    const closedTs = Date.now();
-    const sizeNum = Number(pos.size || 0);
-    const roiPct = sizeNum > 0 ? Number(((pnlUsd / sizeNum) * 100).toFixed(2)) : 0;
-
-    recordTradeHistoryEntry({
-      ...pos,
-      exitPrice,
-      pnlUsd,
-      roiPct,
-      status: "closed",
-      extra: pos.status === "pending_limit" ? `Cancelled Limit • ${pos.extra || ""}` : pos.extra,
-      openedAt: pos.createdAt || closedTs,
-      closedAt: closedTs,
-      dateKey: getGregorianDateKey(pos.createdAt || closedTs)
-    });
-
-    sharedState.users[uid][wKey] = Number((curBal + payout).toFixed(4));
-    sharedState.globalPositions.splice(idx, 1);
-    saveSharedState();
-    renderUserAll();
-
-    if (!guest) {
-      await syncUserWalletToSheets(uid, sharedState.users[uid]);
-      await deletePositionFromSheets(posId);
-    }
-    const pnlSign = pnlUsd >= 0 ? "+" : "";
-    showToast(`${t("gmPositionClosed")} (${pnlSign}$${pnlUsd.toFixed(2)})`);
-  } finally {
-    isSubmittingOrder = false;
-    setOrderButtonsDisabled(false);
-  }
-}
-
-function renderGlobalPositions() {
-  const tbody = document.getElementById("gmPositionsBody");
-  const cntEl = document.getElementById("gmPositionsCount");
-  const invEl = document.getElementById("pfTotalInvestedVal");
-  const valEl = document.getElementById("pfCurrentValueVal");
-  const pnlEl = document.getElementById("pfTotalPnlVal");
-  if (!tbody) return;
-
-  const uid = getAuthenticatedUid();
-  if (!uid) {
-    if (cntEl) cntEl.textContent = "0";
-    if (invEl) invEl.textContent = "$0.00";
-    if (valEl) valEl.textContent = "$0.00";
-    if (pnlEl) {
-      pnlEl.textContent = "+$0.00 (0.00%)";
-      pnlEl.className = "stat-val";
-    }
-    tbody.innerHTML = `<tr><td colspan="12" class="hint">${t("notSignedIn")}</td></tr>`;
-    return;
-  }
-
-  const list = (sharedState.globalPositions || []).filter((p) => p.uid === uid);
-  if (cntEl) cntEl.textContent = String(list.length);
-
-  let totalInvested = 0;
-  let totalPnl = 0;
-
-  if (!list.length) {
-    if (invEl) invEl.textContent = "$0.00";
-    if (valEl) valEl.textContent = "$0.00";
-    if (pnlEl) {
-      pnlEl.textContent = "+$0.00 (0.00%)";
-      pnlEl.className = "stat-val";
-    }
-    tbody.innerHTML = `<tr><td colspan="12" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = list.map((p) => {
-    const { currentPrice, pnlUsd, roiPct } = computePositionPnL(p);
-    totalInvested += Number(p.size || 0);
-    totalPnl += pnlUsd;
-    const isProfit = pnlUsd >= 0;
-    const sign = isProfit ? "+" : "";
-    const oType = (p.orderType || "market").toUpperCase();
-    const isPendingLimit = p.status === "pending_limit";
-    const statusBadge = isPendingLimit
-      ? `<span class="status-pill st-pending">${oType} (WAIT)</span>`
-      : `<span class="status-pill st-approved">${oType}</span>`;
-
-    return `
-      <tr>
-        <td>${formatTime(p.createdAt)}</td>
-        <td><strong>${p.mode.toUpperCase()}</strong></td>
-        <td>${statusBadge}</td>
-        <td><strong>${p.coin}</strong></td>
-        <td><span class="status-pill st-approved">${p.side}</span></td>
-        <td>$${Number(p.size).toFixed(2)}</td>
-        <td style="color:#fcd34d;">$${Number(p.fee || 0).toFixed(4)}</td>
-        <td>${formatCoinPrice(p.entryPrice)}</td>
-        <td>${formatCoinPrice(currentPrice)}</td>
-        <td class="${isPendingLimit ? "hint" : (isProfit ? "pnl-pos" : "pnl-neg")}">${isPendingLimit ? "Pending Fill" : `${sign}$${pnlUsd.toFixed(2)} (${sign}${roiPct.toFixed(2)}%)`}</td>
-        <td class="hint">${p.extra || ""}</td>
-        <td><button class="btn-ghost" type="button" onclick="closeGlobalPosition('${p.id}')">${t("closePosBtn")}</button></td>
-      </tr>
-    `;
-  }).join("");
-
-  const currentPortfolioValue = totalInvested + totalPnl;
-  const totalRoiPct = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
-  const isTotalProfit = totalPnl >= 0;
-  const totalSign = isTotalProfit ? "+" : "";
-
-  if (invEl) invEl.textContent = `$${totalInvested.toFixed(2)}`;
-  if (valEl) valEl.textContent = `$${currentPortfolioValue.toFixed(2)}`;
-  if (pnlEl) {
-    pnlEl.textContent = `${totalSign}$${totalPnl.toFixed(2)} (${totalSign}${totalRoiPct.toFixed(2)}%)`;
-    pnlEl.className = "stat-val " + (isTotalProfit ? "pnl-pos" : "pnl-neg");
-  }
-}
-
-function renderTop100Table() {
-  const tbody = document.getElementById("top100Body");
-  if (!tbody) return;
-  const searchEl = document.getElementById("top100SearchInput");
-  const q = (searchEl && typeof searchEl.value === "string" ? searchEl.value : "").trim().toLowerCase();
-  const filtered = TOP_100_COINS.filter((c) => !q || c.sym.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
-  tbody.innerHTML = filtered.map((c) => {
-    const pos = c.change24h >= 0;
-    return `
-      <tr>
-        <td>#${c.rank}</td>
-        <td><strong>${c.sym}</strong> <span class="hint">${c.name}</span></td>
-        <td><strong>${formatCoinPrice(c.price)}</strong></td>
-        <td><span class="status-pill ${pos ? "st-approved" : "st-rejected"}">${pos ? "+" : ""}${Number(c.change24h).toFixed(2)}%</span></td>
-        <td>${formatCompactUsd(c.marketCap)}</td>
-        <td><button class="btn-ghost" type="button" onclick="selectedGlobalCoin='${c.sym}';renderCandlestickChart();renderOrderBook();updateFeeAndBudgetPreview();">${t("selectCoinBtn")}</button></td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function updateCoinLatestCandle(coin, newPrice) {
-  const priceNum = Math.max(0.0000001, Number(newPrice));
-  const prevPrice = Number(coin.price || priceNum);
-  coin.price = priceNum;
-  if (!prevPrice || Math.abs(priceNum - prevPrice) / prevPrice > 0.05) {
-    coin.candles = buildCandlesAroundPrice(priceNum, 36, coin.rank);
-    return;
-  }
-  const last = coin.candles[coin.candles.length - 1];
-  if (!last) return;
-  last.close = priceNum;
-  last.volume = Number(((last.volume || 1) + 0.08).toFixed(2));
-  if (priceNum > last.high) last.high = priceNum;
-  if (priceNum < last.low) last.low = priceNum;
-}
-
-function rollNewCandleTick() {
-  TOP_100_COINS.forEach((c) => {
-    const last = c.candles[c.candles.length - 1];
-    const open = last ? last.close : c.price;
-    const close = c.price;
-    const pad = Math.abs(close - open) * 0.5 + close * 0.0015;
-    c.candles.push({
-      open,
-      high: Math.max(open, close) + pad,
-      low: Math.max(0.0000001, Math.min(open, close) - pad),
-      close,
-      volume: Number((0.5 + Math.random() * 1.4).toFixed(2))
-    });
-    if (c.candles.length > 42) c.candles.shift();
-  });
-}
-
-async function fetchLiveGlobalMarketPrices() {
-  let updatedAny = false;
-
-  // 1) Primary fast live feed: Binance public ticker API (fast, real-time global crypto prices)
-  try {
-    const bnRes = await fetch("https://api.binance.com/api/v3/ticker/24hr", { cache: "no-store" });
-    if (bnRes.ok) {
-      const bnList = await bnRes.json();
-      if (Array.isArray(bnList) && bnList.length) {
-        const bySymbol = new Map();
-        bnList.forEach((row) => {
-          if (row && typeof row.symbol === "string" && row.symbol.endsWith("USDT")) {
-            const baseSym = row.symbol.slice(0, -4);
-            bySymbol.set(baseSym, row);
-          }
-        });
-
-        TOP_100_COINS.forEach((coin) => {
-          if (coin.sym === "USDT" || coin.sym === "USDC") {
-            updateCoinLatestCandle(coin, 1.0);
-            coin.change24h = 0.0;
-            updatedAny = true;
-            return;
-          }
-          const match = bySymbol.get(coin.sym);
-          if (match) {
-            const lastPrice = parseFloat(match.lastPrice);
-            const pctChange = parseFloat(match.priceChangePercent);
-            const quoteVol = parseFloat(match.quoteVolume);
-            if (Number.isFinite(lastPrice) && lastPrice > 0) {
-              updateCoinLatestCandle(coin, lastPrice);
-              updatedAny = true;
-            }
-            if (Number.isFinite(pctChange)) {
-              coin.change24h = Number(pctChange.toFixed(2));
-            }
-            if (Number.isFinite(quoteVol) && quoteVol > 0) {
-              coin.marketCap = Math.max(coin.marketCap || 0, Math.round(quoteVol * 45));
-            }
-          }
-        });
-      }
-    }
-  } catch (_) {}
-
-  // 2) Secondary / fallback feed: CoinGecko markets API
-  if (!updatedAny) {
-    try {
-      const ids = TOP_100_COINS.slice(0, 50).map((c) => c.cgId).join(",");
-      const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&order=market_cap_desc&per_page=50&page=1&sparkline=false`;
-      const res = await fetch(url, { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          const byId = new Map(data.map((item) => [item.id, item]));
-          TOP_100_COINS.forEach((coin) => {
-            const remote = byId.get(coin.cgId);
-            if (remote && typeof remote.current_price === "number" && remote.current_price > 0) {
-              updateCoinLatestCandle(coin, remote.current_price);
-              if (typeof remote.price_change_percentage_24h === "number") {
-                coin.change24h = Number(remote.price_change_percentage_24h.toFixed(2));
-              }
-              if (typeof remote.market_cap === "number" && remote.market_cap > 0) {
-                coin.marketCap = remote.market_cap;
-              }
-              updatedAny = true;
-            }
-          });
-        }
-      }
-    } catch (_) {}
-  }
-
-  checkAndFillPendingLimitOrders();
-  isLiveGlobalFeed = updatedAny;
-  renderMarketFeedBadge();
-  renderCandlestickChart();
-  renderOrderBook();
-  renderGlobalPositions();
-  renderTop100Table();
-  updateFeeAndBudgetPreview();
-}
-
-setInterval(() => {
-  TOP_100_COINS.forEach((c) => {
-    const jitter = isLiveGlobalFeed
-      ? (Math.random() - 0.5) * 0.0004
-      : (Math.random() - 0.495) * 0.0025;
-    updateCoinLatestCandle(c, c.price * (1 + jitter));
-  });
-  checkAndFillPendingLimitOrders();
-  renderCandlestickChart();
-  renderOrderBook();
-  renderGlobalPositions();
-  renderTop100Table();
-  updateFeeAndBudgetPreview();
-}, 2500);
-
-setInterval(() => {
-  rollNewCandleTick();
-  renderCandlestickChart();
-}, 15000);
-
-fetchLiveGlobalMarketPrices();
-setInterval(fetchLiveGlobalMarketPrices, 10000);
-
-function renderUserAll() {
-  renderI18n();
-  renderGoogleAuthUI();
-  syncUserRoomSelect();
-  renderBalances();
-  renderUserTable();
-  populateGlobalCoinSelect();
-  syncGlobalModeControls();
-  renderCandlestickChart();
-  if (typeof renderMountainChart === "function") renderMountainChart();
-  if (typeof renderMarketHighLow === "function") renderMarketHighLow();
-  renderOrderBook();
-  renderGlobalPositions();
-  renderTop100Table();
-  if (typeof renderGregorianTradeCalendar === "function") {
-    renderGregorianTradeCalendar();
-  }
-  updateFeeAndBudgetPreview();
-}
-
-const WITHDRAW_ACCOUNTS_KEY = "vongtrade_withdraw_accounts_by_uid_v1";
-
-function loadWithdrawAccountsMap() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(WITHDRAW_ACCOUNTS_KEY) || "{}");
-    return raw && typeof raw === "object" ? raw : {};
-  } catch (_) {
-    return {};
-  }
-}
-
-function saveWithdrawAccountsMap(map) {
-  try {
-    localStorage.setItem(WITHDRAW_ACCOUNTS_KEY, JSON.stringify(map || {}));
-  } catch (_) {}
-}
-
-function getRememberedWithdrawAccount(uid, method) {
-  const cleanUid = String(uid || "").trim();
-  if (!cleanUid || cleanUid === GUEST_DEMO_UID || !cleanUid.startsWith("google_")) return "";
-  const map = loadWithdrawAccountsMap();
-  const userEntry = map[cleanUid];
-  if (!userEntry) return "";
-  if (typeof userEntry === "string") return userEntry;
-  if (typeof userEntry === "object") {
-    const mKey = String(method || "").trim();
-    return String(userEntry[mKey] || userEntry._last || "");
-  }
-  return "";
-}
-
-function rememberWithdrawAccount(uid, method, accountInfo) {
-  const cleanUid = String(uid || "").trim();
-  const acc = String(accountInfo || "").trim();
-  if (!cleanUid || cleanUid === GUEST_DEMO_UID || !cleanUid.startsWith("google_") || !acc) return;
-  const map = loadWithdrawAccountsMap();
-  const prev = (map[cleanUid] && typeof map[cleanUid] === "object") ? map[cleanUid] : {};
-  const mKey = String(method || "").trim();
-  if (mKey) prev[mKey] = acc;
-  prev._last = acc;
-  map[cleanUid] = prev;
-  saveWithdrawAccountsMap(map);
-}
-
-function syncWithdrawAccountInputForCurrentUser(forceOverwrite = false) {
-  const typeEl = document.getElementById("txType");
-  const accEl = document.getElementById("txAccount");
-  const methodEl = document.getElementById("txMethod");
-  if (!typeEl || !accEl) return;
-  if (typeEl.value !== "withdraw") return;
-  const uid = getAuthenticatedUid();
-  if (!uid || isGuestMode()) return;
-  const remembered = getRememberedWithdrawAccount(uid, methodEl ? methodEl.value : "");
-  if (remembered && (forceOverwrite || !String(accEl.value || "").trim())) {
-    accEl.value = remembered;
-  }
 }
 
 async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
   const cleanUid = ensureGoogleUser(getAuthenticatedUid() || GUEST_DEMO_UID);
   const effectiveWallet = walletMode === "demo" ? "demo" : "real";
   if (type === "withdraw" && effectiveWallet === "demo") {
-    showToast("ບໍ່ສາມາດຖອນເງິນຈາກບັນຊີ DEMO ໄດ້ — ຖອນໄດ້ສະເພາະບັນຊີ REAL ເທົ່ານັ້ນ");
-    return;
-  }
-  if (/usdt|crypto|trc20|bep20/i.test(String(method || ""))) {
-    showToast("ບໍ່ຮັບຝາກ ແລະ ຖອນຜ່ານ USDT — ໃຊ້ໄດ້ສະເພາະຊ່ອງທາງທະນາຄານເທົ່ານັ້ນ");
+    showToast("ຖອນໄດ້ສະເພາະບັນຊີ REAL ເທົ່ານັ້ນ");
     return;
   }
   const numAmount = Number(amount);
-  const { rate: numRate, currency } = syncLockedRateFromAdmin();
+  const { rate: numRate, currency } = getRateMetaForMethod(method, type);
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
-  if (type === "withdraw" && String(accountInfo || "").trim()) {
-    rememberWithdrawAccount(cleanUid, method, accountInfo);
-  }
 
   const reqItem = {
     id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -4204,63 +2255,10 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
 
   sharedState.requests.unshift(reqItem);
   saveSharedState();
-  await sheetsPost({
-    action: "addRequest",
-    request: reqItem
-  });
-  renderUserAll();
+  await sheetsPost({ action: "addRequest", request: reqItem });
+  renderUserTable();
   showToast(t("sentToast"));
 }
-
-document.getElementById("langSelect")?.addEventListener("change", (e) => {
-  sharedState.lang = e.target.value;
-  saveSharedState();
-  renderUserAll();
-});
-
-document.getElementById("googleSignInBtn")?.addEventListener("click", signInWithGoogle);
-document.getElementById("googleSignOutBtn")?.addEventListener("click", signOutGoogle);
-
-document.getElementById("walletModeSelect")?.addEventListener("change", (e) => {
-  if (isGuestMode() && e.target.value !== "demo") {
-    e.target.value = "demo";
-    sharedState.walletMode = "demo";
-    showToast("ຜູ້ທີ່ບໍ່ໄດ້ລ້ອກອິນສາມາດຫຼິ້ນໄດ້ສະເພາະບັນຊີ DEMO ເທົ່ານັ້ນ");
-    renderUserAll();
-    return;
-  }
-  sharedState.walletMode = e.target.value;
-  saveSharedState();
-  renderUserAll();
-});
-
-document.getElementById("txType")?.addEventListener("change", () => {
-  updateDepositRatePreview();
-  syncWithdrawAccountInputForCurrentUser(false);
-});
-document.getElementById("txMethod")?.addEventListener("change", () => {
-  handleDepositMethodChange();
-  syncWithdrawAccountInputForCurrentUser(true);
-});
-document.getElementById("txAmount")?.addEventListener("input", updateDepositRatePreview);
-
-document.getElementById("txSlipFile")?.addEventListener("change", async (e) => {
-  const file = e.target.files && e.target.files[0];
-  const preview = document.getElementById("slipPreview");
-  if (!file) {
-    currentSlipBase64 = "";
-    if (preview) {
-      preview.style.display = "none";
-      preview.src = "";
-    }
-    return;
-  }
-  currentSlipBase64 = await compressSlipFile(file);
-  if (preview) {
-    preview.src = currentSlipBase64;
-    preview.style.display = "block";
-  }
-});
 
 document.getElementById("paymentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -4272,1941 +2270,91 @@ document.getElementById("paymentForm")?.addEventListener("submit", async (e) => 
     slipBase64: currentSlipBase64,
     walletMode: sharedState.walletMode
   });
-  const keepUid = getAuthenticatedUid();
-  const keepType = document.getElementById("txType").value;
-  const keepMethod = document.getElementById("txMethod").value;
   e.target.reset();
-  document.getElementById("txType").value = keepType;
-  document.getElementById("txMethod").value = keepMethod;
-  document.getElementById("userIdInput").value = keepUid || "google_not_signed_in";
-  handleDepositMethodChange();
-  syncWithdrawAccountInputForCurrentUser(true);
   currentSlipBase64 = "";
   const preview = document.getElementById("slipPreview");
-  if (preview) {
-    preview.style.display = "none";
-    preview.src = "";
+  if (preview) { preview.style.display = "none"; preview.src = ""; }
+});
+
+document.getElementById("txSlipFile")?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentSlipBase64 = String(reader.result || "");
+    const preview = document.getElementById("slipPreview");
+    if (preview) { preview.src = currentSlipBase64; preview.style.display = "block"; }
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("googleSignInBtn")?.addEventListener("click", async () => {
+  if (!auth) { showToast(t("firebaseNotConfigured")); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const res = await auth.signInWithPopup(provider);
+  if (res && res.user) {
+    currentGoogleUser = res.user;
+    ensureGoogleUser("google_" + res.user.uid);
+    renderGoogleAuthUI();
+    renderBalances();
+    renderUserTable();
   }
 });
 
-document.getElementById("gmCoinSelect")?.addEventListener("change", (e) => {
-  selectedGlobalCoin = e.target.value;
-  if (orderExecutionType === "limit") {
-    const coin = getSelectedCoinObj();
-    const limitInput = document.getElementById("gmLimitPriceInput");
-    if (limitInput && coin && coin.price > 0) {
-      limitInput.value = Number(coin.price.toFixed(coin.price < 1 ? 6 : 2));
-    }
-  }
-  renderCandlestickChart();
-  renderOrderBook();
-  updateFeeAndBudgetPreview();
+document.getElementById("googleSignOutBtn")?.addEventListener("click", async () => {
+  if (auth) await auth.signOut();
+  currentGoogleUser = null;
+  renderGoogleAuthUI();
+  renderBalances();
 });
-
-document.getElementById("gmOrderSizeInput")?.addEventListener("input", updateFeeAndBudgetPreview);
-document.getElementById("gmLimitPriceInput")?.addEventListener("input", updateFeeAndBudgetPreview);
-
-document.getElementById("gmTimeframeSelect")?.addEventListener("change", () => {
-  const coin = getSelectedCoinObj();
-  coin.candles = buildCandlesAroundPrice(coin.price, 36, coin.rank);
-  renderCandlestickChart();
-});
-
-document.getElementById("gmModeSelect")?.addEventListener("change", syncGlobalModeControls);
-
-document.getElementById("gmPrimaryActionBtn")?.addEventListener("click", () => {
-  const mode = document.getElementById("gmModeSelect").value;
-  if (mode === "futures") executeGlobalModeOrder("LONG");
-  else if (mode === "options") executeGlobalModeOrder("CALL");
-  else executeGlobalModeOrder("BUY");
-});
-
-document.getElementById("gmSecondaryActionBtn")?.addEventListener("click", () => {
-  const mode = document.getElementById("gmModeSelect").value;
-  if (mode === "futures") executeGlobalModeOrder("SHORT");
-  else if (mode === "options") executeGlobalModeOrder("PUT");
-  else executeGlobalModeOrder("SELL");
-});
-
-document.getElementById("top100SearchInput")?.addEventListener("input", renderTop100Table);
 
 document.getElementById("closeModalBtn")?.addEventListener("click", () => {
   document.getElementById("slipModal")?.classList.remove("open");
 });
 
-document.getElementById("slipModal")?.addEventListener("click", (e) => {
-  if (e.target.id === "slipModal") e.currentTarget.classList.remove("open");
-});
-
-loadSharedState();
-const langSelInit = document.getElementById("langSelect");
-if (langSelInit) langSelInit.value = sharedState.lang;
-const walletSelInit = document.getElementById("walletModeSelect");
-if (walletSelInit) walletSelInit.value = sharedState.walletMode;
-handleDepositMethodChange();
-initSheetsSync(renderUserAll);
-renderUserAll();
-
-(function initGlobalChartAndFullscreen() {
-  const SELECTED_COIN_KEY = "vongtrade_selected_coin_v1";
-  const SELECTED_TF_KEY = "vongtrade_selected_tf_v1";
-  const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
-
-  const TF_CONFIGS = {
-    "15s": { count: 24, volScale: 0.003,  stepMs: 15 * 1000 },
-    "30s": { count: 28, volScale: 0.0045, stepMs: 30 * 1000 },
-    "1m":  { count: 32, volScale: 0.006,  stepMs: 60 * 1000 },
-    "30m": { count: 36, volScale: 0.011,  stepMs: 30 * 60 * 1000 },
-    "1h":  { count: 36, volScale: 0.014,  stepMs: 60 * 60 * 1000 },
-    "4h":  { count: 40, volScale: 0.022,  stepMs: 4 * 60 * 60 * 1000 },
-    "8h":  { count: 42, volScale: 0.03,   stepMs: 8 * 60 * 60 * 1000 },
-    "1d":  { count: 44, volScale: 0.042,  stepMs: 24 * 60 * 60 * 1000 },
-    "3d":  { count: 46, volScale: 0.065,  stepMs: 3 * 24 * 60 * 60 * 1000 },
-    "7d":  { count: 48, volScale: 0.09,   stepMs: 7 * 24 * 60 * 60 * 1000 },
-    "1M":  { count: 50, volScale: 0.16,   stepMs: 30 * 24 * 60 * 60 * 1000 },
-    "6M":  { count: 54, volScale: 0.32,   stepMs: 180 * 24 * 60 * 60 * 1000 },
-    "1Y":  { count: 58, volScale: 0.48,   stepMs: 365 * 24 * 60 * 60 * 1000 },
-    "5Y":  { count: 64, volScale: 0.85,   stepMs: 5 * 365 * 24 * 60 * 60 * 1000 },
-    "ALL": { count: 72, volScale: 1.15,   stepMs: 7 * 365 * 24 * 60 * 60 * 1000 }
-  };
-
-  const card = document.getElementById("gmChartCard");
-  const fsBtn = document.getElementById("gmFullscreenBtn");
-  const coinSelect = document.getElementById("gmCoinSelect");
-  const tfSelect = document.getElementById("gmTimeframeSelect");
-  const canvas = document.getElementById("globalPriceCanvas");
-  const readoutEl = document.getElementById("chartHoverReadout");
-
-  let hoverIdx = -1;
-  let syncChannel = null;
-
-  if (typeof BroadcastChannel !== "undefined") {
-    syncChannel = new BroadcastChannel(REALTIME_CHANNEL_NAME);
-  }
-
-  function formatCandleTime(ts, tf = "1d", includeDate = false) {
-    const d = new Date(Number(ts) || Date.now());
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mm = String(d.getMinutes()).padStart(2, "0");
-    const ss = String(d.getSeconds()).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const mon = String(d.getMonth() + 1).padStart(2, "0");
-    const yr = d.getFullYear();
-
-    if (["15s", "30s"].includes(tf)) {
-      return includeDate ? `${day}/${mon} ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
-    }
-    if (["1m", "30m", "1h", "4h", "8h"].includes(tf)) {
-      return includeDate ? `${day}/${mon} ${hh}:${mm}` : `${hh}:${mm}`;
-    }
-    if (["1d", "3d", "7d", "1M", "6M"].includes(tf)) {
-      return `${day}/${mon}`;
-    }
-    return `${day}/${mon}/${String(yr).slice(-2)}`;
-  }
-
-  function buildCandlesWithTime(basePrice, tf = "1d", seed = 1) {
-    const cfg = TF_CONFIGS[tf] || TF_CONFIGS["1d"];
-    const out = [];
-    let prevClose = Number(basePrice) || 1;
-    const now = Date.now();
-    for (let i = 0; i < cfg.count; i++) {
-      const wave = (Math.sin(i * 0.42 + seed) * 0.012 + (Math.random() - 0.49) * 0.016) * cfg.volScale;
-      const open = prevClose;
-      const close = Math.max(0.0000001, open * (1 + wave));
-      const wickPad = Math.abs(close - open) * 0.65 + open * (0.002 + Math.random() * 0.006) * Math.min(2, Math.sqrt(cfg.volScale * 10));
-      const high = Math.max(open, close) + wickPad;
-      const low = Math.max(0.0000001, Math.min(open, close) - wickPad);
-      const volFactor = 0.45 + Math.random() * 1.35 + Math.abs(wave) * 45;
-      const ts = now - (cfg.count - 1 - i) * cfg.stepMs;
-      out.push({ open, high, low, close, volume: Number(volFactor.toFixed(2)), timestamp: ts });
-      prevClose = close;
-    }
-    const last = out[out.length - 1];
-    if (last) {
-      last.close = Number(basePrice) || last.close;
-      last.high = Math.max(last.high, last.open, last.close);
-      last.low = Math.max(0.0000001, Math.min(last.low, last.open, last.close));
-      last.timestamp = now;
-    }
-    return out;
-  }
-
-  function calcEMA(candles, period) {
-    if (!Array.isArray(candles) || !candles.length) return [];
-    const k = 2 / (period + 1);
-    const out = [];
-    let prev = Number(candles[0].close) || 0;
-    for (let i = 0; i < candles.length; i++) {
-      const c = Number(candles[i].close) || prev;
-      prev = i === 0 ? c : c * k + prev * (1 - k);
-      out.push(prev);
-    }
-    return out;
-  }
-
-  function fmtPrice(p) {
-    const num = Number(p) || 0;
-    if (num < 0.001) return "$" + num.toFixed(7);
-    if (num < 1) return "$" + num.toFixed(5);
-    return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function getTargetCoin() {
-    if (typeof getSelectedCoinObj === "function") {
-      const c = getSelectedCoinObj();
-      if (c) return c;
-    }
-    const sym = (coinSelect && coinSelect.value) || "BTC";
-    if (Array.isArray(window.COINS)) {
-      const found = window.COINS.find((x) => x.sym === sym);
-      if (found) return found;
-    }
-    return {
-      rank: 1,
-      sym,
-      name: sym,
-      price: 91450,
-      change24h: 2.45,
-      candles: buildCandlesWithTime(91450, tfSelect ? tfSelect.value : "1d", 1)
-    };
-  }
-
-  function renderChart() {
-    if (!canvas) return;
-    const coin = getTargetCoin();
-    const tf = (tfSelect && TF_CONFIGS[tfSelect.value]) ? tfSelect.value : "1d";
-    if (!Array.isArray(coin.candles) || !coin.candles.length || !coin.candles[0].timestamp) {
-      coin.candles = buildCandlesWithTime(coin.price || 100, tf, coin.rank || 1);
-    }
-
-    const wrap = canvas.parentElement;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cssW = Math.max(300, wrap ? wrap.clientWidth : 820);
-    const cssH = Math.max(220, wrap ? wrap.clientHeight : 310);
-    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-    }
-
-    const ctx = canvas.getContext("2d");
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, cssW, cssH);
-
-    const candles = coin.candles;
-    let minLow = Infinity, maxHigh = -Infinity, maxVol = 0.01;
-    candles.forEach((c) => {
-      if (c.low < minLow) minLow = c.low;
-      if (c.high > maxHigh) maxHigh = c.high;
-      if ((c.volume || 0) > maxVol) maxVol = c.volume || 0;
-    });
-
-    const padRange = Math.max(1e-9, (maxHigh - minLow) * 0.08);
-    minLow = Math.max(0.0000001, minLow - padRange);
-    maxHigh = maxHigh + padRange;
-    const span = Math.max(1e-9, maxHigh - minLow);
-
-    const padLeft = 12;
-    const rightAxisW = 84;
-    const padTop = 14;
-    const volH = 44;
-    const timeAxisH = 20;
-    const padBottom = 6;
-    const plotW = Math.max(80, cssW - padLeft - rightAxisW);
-    const priceH = Math.max(100, cssH - padTop - volH - timeAxisH - padBottom);
-    const volTop = padTop + priceH + 6;
-    const timeAxisY = volTop + volH + 3;
-    const toY = (p) => padTop + ((maxHigh - p) / span) * priceH;
-
-    ctx.font = "10.5px system-ui, sans-serif";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    for (let g = 0; g <= 4; g++) {
-      const gy = padTop + (priceH * g) / 4;
-      const lvlP = maxHigh - (span * g) / 4;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padLeft, gy);
-      ctx.lineTo(padLeft + plotW, gy);
-      ctx.stroke();
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText(fmtPrice(lvlP), padLeft + plotW + 6, gy);
-    }
-
-    const slotW = plotW / candles.length;
-    const bodyW = Math.max(3, Math.min(16, slotW * 0.66));
-
-    candles.forEach((c, idx) => {
-      const cx = padLeft + slotW * idx + slotW / 2;
-      const bull = c.close >= c.open;
-      const barH = Math.max(2, Math.min(1, (c.volume || 0.5) / maxVol) * (volH - 6));
-      ctx.fillStyle = bull ? "rgba(34, 197, 94, 0.24)" : "rgba(239, 68, 68, 0.24)";
-      ctx.fillRect(cx - bodyW / 2, volTop + (volH - 6) - barH, bodyW, barH);
-
-      ctx.strokeStyle = bull ? "#22c55e" : "#ef4444";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(cx, toY(c.high));
-      ctx.lineTo(cx, toY(c.low));
-      ctx.stroke();
-
-      const y1 = toY(c.open);
-      const y2 = toY(c.close);
-      ctx.fillStyle = bull ? "rgba(34, 197, 94, 0.9)" : "rgba(239, 68, 68, 0.9)";
-      ctx.fillRect(cx - bodyW / 2, Math.min(y1, y2), bodyW, Math.max(2, Math.abs(y2 - y1)));
-    });
-
-    const drawEma = (arr, color) => {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      arr.forEach((v, i) => {
-        const x = padLeft + slotW * i + slotW / 2;
-        const y = toY(v);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    };
-    drawEma(calcEMA(candles, 9), "#38bdf8");
-    drawEma(calcEMA(candles, 21), "#f59e0b");
-
-    const labelStep = Math.max(1, Math.ceil(candles.length / 7));
-    ctx.font = "10.5px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#94a3b8";
-    candles.forEach((c, idx) => {
-      if (idx % labelStep === 0 || idx === candles.length - 1) {
-        const cx = padLeft + slotW * idx + slotW / 2;
-        ctx.fillText(formatCandleTime(c.timestamp, tf, false), cx, timeAxisY + timeAxisH / 2);
-      }
-    });
-
-    if (hoverIdx >= 0 && hoverIdx < candles.length) {
-      const hc = candles[hoverIdx];
-      const hx = padLeft + slotW * hoverIdx + slotW / 2;
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(hx, padTop);
-      ctx.lineTo(hx, timeAxisY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const tStr = formatCandleTime(hc.timestamp, tf, true);
-      ctx.font = "bold 10px system-ui, sans-serif";
-      const badgeW = Math.max(64, ctx.measureText(tStr).width + 10);
-      const bx = Math.min(padLeft + plotW - badgeW / 2, Math.max(padLeft + badgeW / 2, hx));
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(bx - badgeW / 2, timeAxisY + 1, badgeW, 17);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx - badgeW / 2, timeAxisY + 1, badgeW, 17);
-      ctx.fillStyle = "#f8fafc";
-      ctx.textAlign = "center";
-      ctx.fillText(tStr, bx, timeAxisY + 10);
-    }
-
-    const target = (hoverIdx >= 0 && hoverIdx < candles.length) ? candles[hoverIdx] : candles[candles.length - 1];
-    if (readoutEl && target) {
-      readoutEl.textContent = `🕒 ${formatCandleTime(target.timestamp, tf, true)} | O: ${fmtPrice(target.open)} H: ${fmtPrice(target.high)} L: ${fmtPrice(target.low)} C: ${fmtPrice(target.close)}`;
-    }
-
-    ctx.restore();
-  }
-
-  window.renderCandlestickChart = renderChart;
-
-  function isFullscreenActive() {
-    return !!(card && (document.fullscreenElement === card || card.classList.contains("is-fullscreen")));
-  }
-
-  function syncFullscreenUi() {
-    if (!fsBtn) return;
-    const active = isFullscreenActive();
-    fsBtn.textContent = active ? "✕ ອອກເຕັມຈໍ" : "⛶ ເຕັມຈໍ";
-    fsBtn.setAttribute("aria-pressed", String(active));
-    requestAnimationFrame(() => renderChart());
-  }
-
-  async function toggleFullscreen() {
-    if (!card) return;
-    try {
-      if (!isFullscreenActive()) {
-        if (card.requestFullscreen) {
-          await card.requestFullscreen();
-        } else {
-          card.classList.add("is-fullscreen");
-        }
-      } else {
-        if (document.fullscreenElement === card && document.exitFullscreen) {
-          await document.exitFullscreen();
-        }
-        card.classList.remove("is-fullscreen");
-      }
-    } catch (_) {
-      card.classList.toggle("is-fullscreen");
-    }
-    syncFullscreenUi();
-  }
-
-  if (fsBtn) fsBtn.addEventListener("click", toggleFullscreen);
-
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement && card) {
-      card.classList.remove("is-fullscreen");
-    }
-    syncFullscreenUi();
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && card && card.classList.contains("is-fullscreen")) {
-      card.classList.remove("is-fullscreen");
-      syncFullscreenUi();
-    }
-  });
-
-  if (tfSelect) {
-    const savedTf = localStorage.getItem(SELECTED_TF_KEY);
-    if (savedTf && TF_CONFIGS[savedTf]) tfSelect.value = savedTf;
-
-    tfSelect.addEventListener("change", (e) => {
-      const tf = e.target.value;
-      const coin = getTargetCoin();
-      coin.candles = buildCandlesWithTime(coin.price || 100, tf, coin.rank || 1);
-      renderChart();
-      try {
-        localStorage.setItem(SELECTED_TF_KEY, tf);
-        syncChannel?.postMessage({ type: "TF_SYNC", tf, sentAt: Date.now() });
-      } catch (_) {}
-    });
-  }
-
-  if (coinSelect) {
-    coinSelect.addEventListener("change", (e) => {
-      const sym = e.target.value;
-      try {
-        localStorage.setItem(SELECTED_COIN_KEY, sym);
-        syncChannel?.postMessage({ type: "COIN_SYNC", sym, sentAt: Date.now() });
-      } catch (_) {}
-      renderChart();
-    });
-  }
-
-  if (syncChannel) {
-    syncChannel.onmessage = (ev) => {
-      const msg = ev.data;
-      if (!msg) return;
-      if (msg.type === "COIN_SYNC" && msg.sym && coinSelect) {
-        coinSelect.value = msg.sym;
-        renderChart();
-      } else if (msg.type === "TF_SYNC" && msg.tf && TF_CONFIGS[msg.tf] && tfSelect) {
-        tfSelect.value = msg.tf;
-        const coin = getTargetCoin();
-        coin.candles = buildCandlesWithTime(coin.price || 100, msg.tf, coin.rank || 1);
-        renderChart();
-      }
-    };
-  }
-
-  if (canvas) {
-    canvas.addEventListener("mousemove", (e) => {
-      const candles = getTargetCoin().candles || [];
-      if (!candles.length) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const padLeft = 12;
-      const plotW = Math.max(80, rect.width - padLeft - 84);
-      const idx = Math.floor((x - padLeft) / (plotW / candles.length));
-      hoverIdx = (idx >= 0 && idx < candles.length) ? idx : -1;
-      renderChart();
-    });
-    canvas.addEventListener("mouseleave", () => {
-      hoverIdx = -1;
-      renderChart();
-    });
-  }
-
-  window.addEventListener("resize", () => renderChart());
-  renderChart();
-})();
-
-(function unifiedPaymentAndQrSync() {
-  const GAS_URL = typeof SHEETS_WEB_APP_URL !== "undefined" ? SHEETS_WEB_APP_URL : "";
-  const PM_KEY = "vongtrade_payment_methods_v1";
-  const CH_NAME = "vongtrade_realtime_channel_v1";
-
-  const FALLBACK_METHODS = [
-    {
-      id: "pm_bcel_lak",
-      name: "BCEL / Bank Transfer",
-      type: "bank",
-      account: "2001212663151",
-      holder: "VONGVILAY SAISATHONE (BCEL LAK)",
-      qr: "https://lh3.googleusercontent.com/d/1W0tUo4JVqIdeGpKdNbkRJZpJR08ZUby5",
-      active: true
-    },
-    {
-      id: "pm_vietqr_vnd",
-      name: "VietQR / VN Bank (VND)",
-      type: "bank",
-      account: "8888582142358",
-      holder: "VONGVILAY SAISATHONE — Agribank (Đà nẵng)",
-      qr: "https://lh3.googleusercontent.com/d/1gJdwxCppU2_vfIZAb3uDkPXBRZ--2U-e",
-      active: true
-    }
-  ];
-
-  function toDirectQrUrl(url) {
-    const s = String(url || "").trim();
-    if (!s) return "";
-    const m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=)([a-zA-Z0-9_-]+)/);
-    return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}` : s;
-  }
-
-  window.pmOpenQr = function (src) {
-    const clean = toDirectQrUrl(src);
-    if (!clean) return;
-    const modal = document.getElementById("slipModal");
-    const img = document.getElementById("modalSlipImg");
-    if (img) img.src = clean;
-    if (modal) modal.classList.add("open");
-  };
-
-  function ensureQrViewBtn() {
-    const qrWrap = document.getElementById("recvQrWrap");
-    const qrImg = document.getElementById("recvQrImg");
-    if (!qrWrap || !qrImg) return null;
-    let btn = document.getElementById("viewQrBtn");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.id = "viewQrBtn";
-      btn.type = "button";
-      btn.className = "btn-copy";
-      btn.textContent = "🔍 ເບິ່ງ QR";
-      btn.style.marginTop = "6px";
-      btn.addEventListener("click", () => {
-        const src = qrImg.getAttribute("src") || qrImg.src || "";
-        if (src) window.pmOpenQr(src);
-      });
-      qrWrap.appendChild(btn);
-    }
-    return btn;
-  }
-
-  function getActiveMethods() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
-      if (Array.isArray(raw)) {
-        const active = raw.filter((x) => x && x.active !== false && String(x.name || "").trim() && !/usdt|crypto|trc20|bep20/i.test(String(x.name || "")));
-        if (active.length) return active;
-      }
-    } catch (_) {}
-    return FALLBACK_METHODS;
-  }
-
-  function resolveRateAndCurrency(method, isWithdraw) {
-    const m = String(method || "");
-    const rates = (typeof sharedState !== "undefined" && sharedState.channelRates) || {};
-    let entry = rates[m];
-    if (!entry) {
-      if (/usdt|crypto|trc20|bep20/i.test(m)) entry = rates["USDT (TRC20 / BEP20)"] || { depositRate: 1, withdrawRate: 1, currency: "USDT" };
-      else if (/vnd|vietqr|vn bank/i.test(m)) entry = rates["VietQR / VN Bank (VND)"] || { depositRate: 25500, withdrawRate: 25100, currency: "VND" };
-      else if (/thb|promptpay/i.test(m)) entry = rates["QR PromptPay / VietQR"] || { depositRate: 34.8, withdrawRate: 34.2, currency: "THB" };
-      else entry = rates["BCEL / Bank Transfer"] || { depositRate: 21900, withdrawRate: 21600, currency: "LAK" };
-    }
-    const rate = Math.max(0.0001, Number(isWithdraw ? (entry.withdrawRate ?? entry.rate ?? 1) : (entry.depositRate ?? entry.rate ?? 1)));
-    const currency = entry.currency || (/usdt|trc20|bep20/i.test(m) ? "USDT" : rate < 200 ? "THB" : rate > 23000 ? "VND" : "LAK");
-    return { rate, currency };
-  }
-
-  function renderForm() {
-    const list = getActiveMethods();
-    const sel = document.getElementById("txMethod");
-    const typeEl = document.getElementById("txType");
-    const amountEl = document.getElementById("txAmount");
-    const rateInput = document.getElementById("txRateInput");
-    const boxEl = document.getElementById("paymentReceivingBox");
-    const nameEl = document.getElementById("recvAccountName");
-    const numEl = document.getElementById("recvAccountNumber");
-    const noteEl = document.getElementById("recvNetworkNote");
-    const qrWrap = document.getElementById("recvQrWrap");
-    const qrImg = document.getElementById("recvQrImg");
-    const accInput = document.getElementById("txAccount");
-    const slipInput = document.getElementById("txSlipFile");
-    const badgeEl = document.getElementById("depositHeaderRateBadge");
-    const formulaEl = document.getElementById("txRateFormulaText");
-    const calcEl = document.getElementById("txConvertedAmountText");
-    const btn = ensureQrViewBtn();
-
-    if (!sel || !list.length) return;
-
-    const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
-    const isItemCrypto = (m) => /usdt|crypto|trc20|bep20/i.test(String((m && m.name) || ""));
-    const filteredList = list.filter((m) => !isItemCrypto(m));
-    const activeList = filteredList.length ? filteredList : list;
-
-    const prev = sel.value;
-    const opts = activeList.map((m) => `<option value="${String(m.name).replace(/"/g, "&quot;")}">${m.name}</option>`).join("");
-    if (sel.innerHTML !== opts) sel.innerHTML = opts;
-    const canKeepPrev = activeList.some((m) => m.name === prev) && !(isWithdraw && isItemCrypto({ name: prev }));
-    sel.value = canKeepPrev ? prev : activeList[0].name;
-
-    const currentChosen = activeList.find((m) => m.name === sel.value) || activeList[0];
-    const isCrypto = isItemCrypto(currentChosen);
-    const currentQrUrl = toDirectQrUrl(currentChosen.qr);
-
-    if (boxEl) {
-      boxEl.style.display = isWithdraw ? "none" : "grid";
-    }
-    if (!isWithdraw) {
-      if (nameEl) nameEl.textContent = currentChosen.name;
-      if (numEl) numEl.textContent = currentChosen.account || "-";
-      if (noteEl) noteEl.textContent = currentChosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
-    }
-
-    if (qrWrap && qrImg) {
-      if (currentQrUrl && !isWithdraw) {
-        qrImg.src = currentQrUrl;
-        qrWrap.style.display = "block";
-        if (btn) btn.style.display = "inline-block";
-      } else {
-        qrImg.removeAttribute("src");
-        qrWrap.style.display = "none";
-        if (btn) btn.style.display = "none";
-      }
-    }
-
-    if (accInput) {
-      accInput.placeholder = isWithdraw
-        ? "ປ້ອນເລກບັນຊີທະນາຄານຂອງທ່ານທີ່ຈະຮັບເງິນຖອນ (ຖອນໄດ້ແຕ່ທະນາຄານເທົ່ານັ້ນ)..."
-        : "ACC-123456 / TXID ຫຼັງໂອນເງິນ...";
-    }
-    if (slipInput) {
-      slipInput.required = !isWithdraw && !isCrypto;
-    }
-
-    const { rate, currency } = resolveRateAndCurrency(currentChosen.name, isWithdraw);
-    if (rateInput) rateInput.value = String(rate);
-
-    const usdAmt = Math.max(0, Number(amountEl?.value || 0) || 0);
-    const conv = usdAmt * rate;
-    const fmtRate = (currency === "LAK" || currency === "VND") ? Math.round(rate).toLocaleString() : rate.toLocaleString(undefined, { maximumFractionDigits: 4 });
-    const fmtConv = (currency === "LAK" || currency === "VND") ? Math.round(conv).toLocaleString() : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    if (badgeEl) badgeEl.textContent = `${isWithdraw ? "ເລດຖອນ (ທະນາຄານ)" : "ເລດຝາກ"}: 1 USD = ${fmtRate} ${currency}`;
-    if (formulaEl) formulaEl.textContent = `${isWithdraw ? "ຖອນຜ່ານທະນາຄານເທົ່ານັ້ນ • ເລດຖອນ" : "ອັດຕາຝາກ (Deposit)"}: 1 USD = ${fmtRate} ${currency}`;
-    if (calcEl) calcEl.textContent = `${isWithdraw ? "ຍອດຮັບເງິນທະນາຄານ" : "ຍອດທີ່ຕ້ອງໂອນ"}: ${fmtConv} ${currency}`;
-  }
-
-  async function pullFromGas() {
-    if (!GAS_URL) return;
-    try {
-      const sep = GAS_URL.includes("?") ? "&" : "?";
-      const res = await fetch(`${GAS_URL}${sep}action=syncAll&_t=${Date.now()}`, { cache: "no-store" });
-      const data = await res.json();
-      if (data && data.ok && Array.isArray(data.paymentMethods) && data.paymentMethods.length) {
-        localStorage.setItem(PM_KEY, JSON.stringify(data.paymentMethods));
-        renderForm();
-      }
-    } catch (_) {}
-  }
-
-  document.addEventListener("change", (e) => {
-    if (e.target && ["txMethod", "txType"].includes(e.target.id)) {
-      renderForm();
-      setTimeout(renderForm, 0);
-    }
-  });
-  document.addEventListener("input", (e) => {
-    if (e.target && e.target.id === "txAmount") {
-      setTimeout(renderForm, 0);
-    }
-  });
-
-  window.addEventListener("storage", (e) => {
-    if (e.key === PM_KEY) renderForm();
-  });
-
-  if (typeof BroadcastChannel !== "undefined") {
-    const ch = new BroadcastChannel(CH_NAME);
-    ch.addEventListener("message", (ev) => {
-      if (ev.data?.type === "PAYMENT_METHODS_SYNC") {
-        if (Array.isArray(ev.data.paymentMethods)) {
-          localStorage.setItem(PM_KEY, JSON.stringify(ev.data.paymentMethods));
-        }
-        renderForm();
-        pullFromGas();
-      }
-    });
-  }
-
-  window.__renderUnifiedPaymentForm = renderForm;
-
-  try {
-    const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
-    if (Array.isArray(raw)) {
-      const cleaned = raw.map((item) => {
-        if (!item) return item;
-        const acc = String(item.account || "");
-        if (/^Txxx+$/i.test(acc) || acc === "010-12-XXXX-XXXX-XXX") {
-          const fb = FALLBACK_METHODS.find((f) => f.id === item.id || f.name === item.name);
-          return fb ? { ...item, account: fb.account, holder: fb.holder, qr: item.qr || fb.qr } : item;
-        }
-        return item;
-      });
-      localStorage.setItem(PM_KEY, JSON.stringify(cleaned));
-    }
-  } catch (_) {}
-
-  renderForm();
-  pullFromGas();
-  setInterval(pullFromGas, 3000);
-})();
-</script>
-<script>
-(function initMarketHighLowTracker() {
-  function safeFormatCoinPrice(p) {
-    if (typeof window.formatCoinPrice === "function") {
-      return window.formatCoinPrice(p);
-    }
-    const num = Number(p) || 0;
-    if (num < 0.001) return "$" + num.toFixed(7);
-    if (num < 1) return "$" + num.toFixed(5);
-    return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  const KNOWN_RANGES = {
-    BTC: {
-      hour:  { low: 61020.86, high: 61304.40 },
-      day:   { low: 59221.60, high: 61304.40 },
-      week:  { low: 59134.05, high: 61338.04 },
-      month: { low: 56227.97, high: 80426.04 },
-      year:  { low: 56227.97, high: 97861.00 },
-      fiveY: { low: 15480.00, high: 126198.00 }
-    }
-  };
-
-  function buildDynamicRanges(coin) {
-    const p = Math.max(0.0000001, Number(coin && coin.price) || 1);
-    const chg24 = Math.abs(Number(coin && coin.change24h) || 2.5) / 100;
-    const hBand = Math.max(0.0025, chg24 * 0.25);
-    const dBand = Math.max(0.015, chg24 * 1.15);
-    const wBand = Math.max(0.045, chg24 * 2.4);
-    const mBand = Math.max(0.14, chg24 * 5.0);
-    const yBand = Math.max(0.35, chg24 * 9.0);
-    const fLowMult = p > 1000 ? 0.22 : 0.15;
-    const fHighMult = p > 1000 ? 1.65 : 2.25;
-
-    return {
-      hour:  { low: p * (1 - hBand), high: p * (1 + hBand * 1.1) },
-      day:   { low: p * (1 - dBand), high: p * (1 + dBand * 1.15) },
-      week:  { low: p * (1 - wBand), high: p * (1 + wBand * 1.2) },
-      month: { low: p * (1 - mBand), high: p * (1 + mBand * 1.25) },
-      year:  { low: p * (1 - yBand), high: p * (1 + yBand * 1.3) },
-      fiveY: { low: p * fLowMult,    high: p * fHighMult }
-    };
-  }
-
-  function renderMarketHighLow() {
-    const gridEl = document.getElementById("gmMarketHlGrid");
-    const priceEl = document.getElementById("gmLiveMarketPriceVal");
-    if (!gridEl || !priceEl) return;
-
-    const coin = typeof getSelectedCoinObj === "function"
-      ? getSelectedCoinObj()
-      : { sym: "BTC", name: "Bitcoin", price: 91450, change24h: 2.45 };
-
-    const latestCandleClose = Array.isArray(coin.candles) && coin.candles.length
-      ? Number(coin.candles[coin.candles.length - 1].close)
-      : 0;
-    const rawPrice = Number(coin.price) || latestCandleClose || 0;
-    const curPrice = Math.max(0.0000001, rawPrice);
-    priceEl.textContent = `${safeFormatCoinPrice(curPrice)} (${coin.sym})`;
-    const headerPriceEl = document.getElementById("gmSelectedCoinPrice");
-    if (headerPriceEl) {
-      headerPriceEl.textContent = safeFormatCoinPrice(curPrice);
-    }
-
-    const base = KNOWN_RANGES[coin.sym] || buildDynamicRanges(coin);
-    const rows = [
-      { key: "hour",  label: "1 ຊົ່ວໂມງ (Hour)",   low: Math.min(base.hour.low, curPrice), high: Math.max(base.hour.high, curPrice) },
-      { key: "day",   label: "1 ມື້ / ວັນ (Day)",    low: Math.min(base.day.low, curPrice),  high: Math.max(base.day.high, curPrice) },
-      { key: "week",  label: "1 ອາທິດ (Week)",     low: Math.min(base.week.low, curPrice), high: Math.max(base.week.high, curPrice) },
-      { key: "month", label: "1 ເດືອນ (Month)",    low: base.month.low, high: base.month.high },
-      { key: "year",  label: "1 ປີ (Year)",         low: base.year.low,  high: base.year.high },
-      { key: "fiveY", label: "5 ປີ (5 Years)",      low: base.fiveY.low, high: base.fiveY.high }
-    ];
-
-    gridEl.innerHTML = rows.map((r) => `
-      <div class="hl-tf-card">
-        <strong style="color:#e2e8f0;">${r.label}</strong>
-        <div class="hl-tf-line">
-          <span class="hint">ຕ່ຳສຸດ (Low):</span>
-          <strong style="color:#f87171;">${safeFormatCoinPrice(r.low)}</strong>
-        </div>
-        <div class="hl-tf-line">
-          <span class="hint">ສູງສຸດ (High):</span>
-          <strong style="color:#4ade80;">${safeFormatCoinPrice(r.high)}</strong>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  window.renderMarketHighLow = renderMarketHighLow;
-
-  const origRender = window.renderCandlestickChart;
-  if (typeof origRender === "function") {
-    window.renderCandlestickChart = function (...args) {
-      const res = origRender.apply(this, args);
-      renderMarketHighLow();
-      return res;
-    };
-  }
-
-  renderMarketHighLow();
-  setInterval(renderMarketHighLow, 2500);
-})();
-
-(function initMountainPriceChart() {
-  const mCanvas = document.getElementById("globalMountainCanvas");
-  const subEl = document.getElementById("gmMountainSubtitle");
-  const hoverEl = document.getElementById("gmMountainHoverInfo");
-  if (!mCanvas) return;
-
-  let mHoverIdx = -1;
-
-  function fmtMPrice(p) {
-    const num = Number(p) || 0;
-    if (num < 0.001) return "$" + num.toFixed(7);
-    if (num < 1) return "$" + num.toFixed(5);
-    return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function fmtMTime(ts) {
-    const d = new Date(Number(ts) || Date.now());
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mm = String(d.getMinutes()).padStart(2, "0");
-    const ss = String(d.getSeconds()).padStart(2, "0");
-    return `${hh}:${mm}:${ss}`;
-  }
-
-  function getActiveCoinData() {
-    if (typeof getSelectedCoinObj === "function") {
-      return getSelectedCoinObj();
-    }
-    return { sym: "BTC", name: "Bitcoin", price: 91450, change24h: 2.45, candles: [] };
-  }
-
-  function renderMountainChart() {
-    const coin = getActiveCoinData();
-    const candles = Array.isArray(coin.candles) && coin.candles.length ? coin.candles : [];
-
-    if (subEl) {
-      const chg = Number(coin.change24h || 0);
-      const sign = chg >= 0 ? "+" : "";
-      subEl.textContent = `${coin.name} (${coin.sym}/USD) • 24h: ${sign}${chg.toFixed(2)}%`;
-    }
-
-    const wrap = mCanvas.parentElement;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cssW = Math.max(280, wrap ? wrap.clientWidth : mCanvas.clientWidth || 820);
-    const cssH = Math.max(150, wrap ? wrap.clientHeight : mCanvas.clientHeight || 195);
-
-    if (mCanvas.width !== Math.round(cssW * dpr) || mCanvas.height !== Math.round(cssH * dpr)) {
-      mCanvas.width = Math.round(cssW * dpr);
-      mCanvas.height = Math.round(cssH * dpr);
-    }
-
-    const ctx = mCanvas.getContext("2d");
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, cssW, cssH);
-
-    if (!candles.length) {
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "12px system-ui, sans-serif";
-      ctx.fillText("No price series data", 16, cssH / 2);
-      ctx.restore();
-      return;
-    }
-
-    const points = candles.map((c, idx) => ({
-      price: Number(c.close ?? c.price ?? coin.price ?? 1),
-      ts: Number(c.timestamp || (Date.now() - (candles.length - 1 - idx) * 60000))
-    }));
-
-    let minP = Infinity;
-    let maxP = -Infinity;
-    points.forEach((pt) => {
-      if (pt.price < minP) minP = pt.price;
-      if (pt.price > maxP) maxP = pt.price;
-    });
-
-    const pad = Math.max(1e-9, (maxP - minP) * 0.12);
-    minP = Math.max(0.0000001, minP - pad);
-    maxP = maxP + pad;
-    const span = Math.max(1e-9, maxP - minP);
-
-    const padLeft = 12;
-    const rightAxisW = 84;
-    const padTop = 14;
-    const padBottom = 20;
-    const plotW = Math.max(60, cssW - padLeft - rightAxisW);
-    const plotH = Math.max(70, cssH - padTop - padBottom);
-    const baseY = padTop + plotH;
-
-    const getX = (i) => (points.length <= 1 ? padLeft + plotW / 2 : padLeft + (i / (points.length - 1)) * plotW);
-    const getY = (p) => padTop + ((maxP - p) / span) * plotH;
-
-    ctx.font = "10.5px system-ui, sans-serif";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    for (let g = 0; g <= 3; g++) {
-      const gy = padTop + (plotH * g) / 3;
-      const lvl = maxP - (span * g) / 3;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padLeft, gy);
-      ctx.lineTo(padLeft + plotW, gy);
-      ctx.stroke();
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText(fmtMPrice(lvl), padLeft + plotW + 6, gy);
-    }
-
-    const isUp = points[points.length - 1].price >= points[0].price;
-    const strokeColor = isUp ? "#38bdf8" : "#f97316";
-    const grad = ctx.createLinearGradient(0, padTop, 0, baseY);
-    if (isUp) {
-      grad.addColorStop(0, "rgba(56, 189, 248, 0.48)");
-      grad.addColorStop(0.55, "rgba(34, 197, 94, 0.18)");
-      grad.addColorStop(1, "rgba(56, 189, 248, 0.01)");
-    } else {
-      grad.addColorStop(0, "rgba(249, 115, 22, 0.45)");
-      grad.addColorStop(0.6, "rgba(239, 68, 68, 0.16)");
-      grad.addColorStop(1, "rgba(239, 68, 68, 0.01)");
-    }
-
-    ctx.beginPath();
-    points.forEach((pt, i) => {
-      const x = getX(i);
-      const y = getY(pt.price);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.lineTo(getX(points.length - 1), baseY);
-    ctx.lineTo(getX(0), baseY);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.beginPath();
-    points.forEach((pt, i) => {
-      const x = getX(i);
-      const y = getY(pt.price);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "10px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const step = Math.max(1, Math.ceil(points.length / 6));
-    points.forEach((pt, i) => {
-      if (i % step === 0 || i === points.length - 1) {
-        ctx.fillText(fmtMTime(pt.ts), getX(i), baseY + 11);
-      }
-    });
-
-    if (mHoverIdx >= 0 && mHoverIdx < points.length) {
-      const hp = points[mHoverIdx];
-      const hx = getX(mHoverIdx);
-      const hy = getY(hp.price);
-
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.4)";
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(hx, padTop);
-      ctx.lineTo(hx, baseY);
-      ctx.moveTo(padLeft, hy);
-      ctx.lineTo(padLeft + plotW, hy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "#ffffff";
-      ctx.stroke();
-
-      if (hoverEl) {
-        hoverEl.textContent = `🕒 ${fmtMTime(hp.ts)} • ລາຄາ: ${fmtMPrice(hp.price)}`;
-      }
-    } else if (hoverEl) {
-      const lastPt = points[points.length - 1];
-      hoverEl.textContent = `ລາຄາປັດຈຸບັນ: ${fmtMPrice(lastPt.price)} • 🕒 ${fmtMTime(lastPt.ts)}`;
-    }
-
-    ctx.restore();
-  }
-
-  window.renderMountainChart = renderMountainChart;
-
-  mCanvas.addEventListener("mousemove", (e) => {
-    const coin = getActiveCoinData();
-    const candles = Array.isArray(coin.candles) ? coin.candles : [];
-    if (!candles.length) return;
-    const rect = mCanvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const padLeft = 12;
-    const plotW = Math.max(60, rect.width - padLeft - 84);
-    const ratio = Math.max(0, Math.min(1, (x - padLeft) / plotW));
-    mHoverIdx = Math.round(ratio * (candles.length - 1));
-    renderMountainChart();
-  });
-
-  mCanvas.addEventListener("mouseleave", () => {
-    mHoverIdx = -1;
-    renderMountainChart();
-  });
-
-  window.addEventListener("resize", renderMountainChart);
-
-  const prevRender = window.renderCandlestickChart;
-  if (typeof prevRender === "function") {
-    window.renderCandlestickChart = function (...args) {
-      const r = prevRender.apply(this, args);
-      renderMountainChart();
-      return r;
-    };
-  }
-
-  renderMountainChart();
-  setInterval(renderMountainChart, 2500);
-})();
-
-(function initOptionsExpiryCountdownAutoClose() {
-  const EXPIRY_MS_MAP = {
-    "5m": 5 * 60 * 1000,
-    "15m": 15 * 60 * 1000,
-    "1h": 60 * 60 * 1000
-  };
-
-  function getSafePositions() {
-    if (typeof sharedState !== "undefined" && sharedState && Array.isArray(sharedState.globalPositions)) {
-      return sharedState.globalPositions;
-    }
-    if (typeof window.sharedState !== "undefined" && window.sharedState && Array.isArray(window.sharedState.globalPositions)) {
-      return window.sharedState.globalPositions;
-    }
-    return null;
-  }
-
-  function parseExpiryMs(pos) {
-    if (pos && Number(pos.expiresAt) > 0) {
-      return Number(pos.expiresAt);
-    }
-    const createdAt = Number(pos && pos.createdAt) || Date.now();
-    const extraStr = String((pos && pos.extra) || "");
-    const match = extraStr.match(/Expiry\s+([0-9]+[smhd])/i);
-    const key = match ? match[1].toLowerCase() : "5m";
-    const dur = EXPIRY_MS_MAP[key] || EXPIRY_MS_MAP["5m"];
-    return createdAt + dur;
-  }
-
-  function formatRemainingTime(msLeft) {
-    if (msLeft <= 0) return "00:00";
-    const totalSec = Math.ceil(msLeft / 1000);
-    const hrs = Math.floor(totalSec / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    if (hrs > 0) {
-      return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  }
-
-  function ensureExpiresAtOnPositions() {
-    const positions = getSafePositions();
-    if (!positions) return;
-    let mutated = false;
-    positions.forEach((p) => {
-      if (p && p.mode === "options" && p.status !== "pending_limit") {
-        if (!Number(p.expiresAt)) {
-          p.expiresAt = parseExpiryMs(p);
-          mutated = true;
-        }
-      }
-    });
-    if (mutated && typeof saveSharedState === "function") {
-      saveSharedState();
-    }
-  }
-
-  function decorateOptionsRowsWithCountdown() {
-    const tbody = document.getElementById("gmPositionsBody");
-    const uid = typeof getAuthenticatedUid === "function" ? getAuthenticatedUid() : "";
-    const positions = getSafePositions();
-    if (!tbody || !uid || !positions) return;
-
-    const userPositions = positions.filter((p) => p && p.uid === uid);
-    const trList = tbody.querySelectorAll("tr");
-    if (!trList.length || trList.length !== userPositions.length) return;
-
-    const now = Date.now();
-    userPositions.forEach((pos, idx) => {
-      if (!pos || pos.mode !== "options" || pos.status === "pending_limit") return;
-      const tr = trList[idx];
-      const detailsTd = tr ? tr.children[10] : null;
-      if (!detailsTd) return;
-
-      const expAt = Number(pos.expiresAt) || parseExpiryMs(pos);
-      const msLeft = Math.max(0, expAt - now);
-      const remStr = formatRemainingTime(msLeft);
-
-      let badge = detailsTd.querySelector(".opt-countdown-badge");
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.className = "opt-countdown-badge";
-        badge.style.cssText = "margin-top:4px;font-size:0.76rem;font-weight:700;color:#38bdf8;";
-        detailsTd.appendChild(badge);
-      }
-      badge.textContent = `⏳ ໝົດອາຍຸໃນ: ${remStr}`;
-      badge.style.color = msLeft <= 15000 ? "#f87171" : "#38bdf8";
-    });
-  }
-
-  async function settleExpiredOptionsPositions() {
-    const positions = getSafePositions();
-    if (!positions || !positions.length) return;
-    if (typeof isSubmittingOrder !== "undefined" && isSubmittingOrder) return;
-
-    const now = Date.now();
-    const expiredOptions = positions.filter(
-      (p) => p && p.mode === "options" && p.status !== "pending_limit" && now >= (Number(p.expiresAt) || parseExpiryMs(p))
-    );
-
-    if (!expiredOptions.length) return;
-
-    for (const optPos of expiredOptions) {
-      const curPositions = getSafePositions();
-      if (!curPositions || !curPositions.some((p) => p && p.id === optPos.id)) continue;
-      if (typeof recentlyClosedIds !== "undefined" && recentlyClosedIds.has(optPos.id)) continue;
-
-      const calc = typeof computePositionPnL === "function"
-        ? computePositionPnL(optPos)
-        : { currentPrice: optPos.entryPrice, pnlUsd: 0, roiPct: 0 };
-
-      if (typeof recordTradeHistoryEntry === "function") {
-        recordTradeHistoryEntry({
-          ...optPos,
-          exitPrice: Number(calc.currentPrice || optPos.entryPrice || 0),
-          pnlUsd: Number(calc.pnlUsd || 0),
-          roiPct: Number(calc.roiPct || 0),
-          status: "settled",
-          extra: `${optPos.extra || ""} • Auto-Settled on Expiry`.trim(),
-          openedAt: optPos.createdAt || now,
-          closedAt: now,
-          dateKey: typeof getGregorianDateKey === "function" ? getGregorianDateKey(optPos.createdAt || now) : ""
-        });
-      }
-
-      if (typeof closeGlobalPosition === "function") {
-        await closeGlobalPosition(optPos.id);
-      }
-
-      const pnlSign = (calc.pnlUsd || 0) >= 0 ? "+" : "";
-      if (typeof showToast === "function") {
-        showToast(
-          `⏱️ Options ${optPos.coin} (${optPos.side}) ໝົດອາຍຸແລະປິດອັດຕະໂນມັດແລ້ວ! PnL: ${pnlSign}$${Number(calc.pnlUsd || 0).toFixed(2)}`
-        );
-      }
-    }
-  }
-
-  const origExecuteOrder = window.executeGlobalModeOrder;
-  if (typeof origExecuteOrder === "function") {
-    window.executeGlobalModeOrder = async function (...args) {
-      const res = await origExecuteOrder.apply(this, args);
-      ensureExpiresAtOnPositions();
-      decorateOptionsRowsWithCountdown();
-      return res;
-    };
-  }
-
-  const origRenderPositions = window.renderGlobalPositions;
-  if (typeof origRenderPositions === "function") {
-    window.renderGlobalPositions = function (...args) {
-      const res = origRenderPositions.apply(this, args);
-      ensureExpiresAtOnPositions();
-      decorateOptionsRowsWithCountdown();
-      return res;
-    };
-  }
-
-  ensureExpiresAtOnPositions();
-  decorateOptionsRowsWithCountdown();
-
-  setInterval(() => {
-    ensureExpiresAtOnPositions();
-    decorateOptionsRowsWithCountdown();
-    settleExpiredOptionsPositions();
-  }, 1000);
-})();
-
-// ============================================================================
-// INTERNATIONAL GREGORIAN TRADE CALENDAR CONTROLLER (MONTH / YEAR / DAY)
-// ============================================================================
-const GREGORIAN_MONTH_LABELS = [
-  "January (01)", "February (02)", "March (03)", "April (04)",
-  "May (05)", "June (06)", "July (07)", "August (08)",
-  "September (09)", "October (10)", "November (11)", "December (12)"
-];
-
-const gregorianCalState = {
-  view: "month", // "month" | "year" | "day"
-  year: new Date().getFullYear(),
-  month: new Date().getMonth(), // 0-11
-  selectedDate: getGregorianDateKey(new Date()),
-  periodFilter: "selected_month", // "all" | "selected_day" | "selected_month" | "selected_year"
-  walletFilter: "all", // "all" | "real" | "demo"
-  modeFilter: "all", // "all" | "spot" | "futures" | "options" | "copy" | "bot"
-  sideStatusFilter: "all",
-  searchQuery: ""
-};
-
-function seedInitialGregorianTradeHistoryIfEmpty() {
-  ensureTradeHistoryArray();
-  if (sharedState.tradeHistory.length > 0) return;
-
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const dToday = getGregorianDateKey(now);
-  const dDay2 = `${y}-${m}-02`;
-  const dDay5 = `${y}-${m}-05`;
-  const dDay10 = `${y}-${m}-10`;
-  const dDay15 = `${y}-${m}-15`;
-
-  const initialSamples = [
-    {
-      id: "hist_sample_1",
-      uid: GUEST_DEMO_UID,
-      walletMode: "demo",
-      coin: "BTC",
-      mode: "futures",
-      orderType: "market",
-      side: "LONG",
-      size: 250,
-      fee: 0.125,
-      entryPrice: 90200,
-      exitPrice: 91450,
-      pnlUsd: 34.65,
-      roiPct: 13.86,
-      status: "closed",
-      extra: "10x Leverage • Trend Breakout",
-      openedAt: new Date(`${dDay2}T09:15:00`).getTime(),
-      closedAt: new Date(`${dDay2}T11:30:00`).getTime(),
-      dateKey: dDay2
-    },
-    {
-      id: "hist_sample_2",
-      uid: GUEST_DEMO_UID,
-      walletMode: "demo",
-      coin: "ETH",
-      mode: "spot",
-      orderType: "limit",
-      side: "BUY",
-      size: 150,
-      fee: 0.15,
-      entryPrice: 3450,
-      exitPrice: 3395,
-      pnlUsd: -2.39,
-      roiPct: -1.59,
-      status: "closed",
-      extra: "DEMO Spot Swing",
-      openedAt: new Date(`${dDay5}T14:20:00`).getTime(),
-      closedAt: new Date(`${dDay5}T16:05:00`).getTime(),
-      dateKey: dDay5
-    },
-    {
-      id: "hist_sample_3",
-      uid: GUEST_DEMO_UID,
-      walletMode: "demo",
-      coin: "SOL",
-      mode: "options",
-      orderType: "market",
-      side: "CALL",
-      size: 100,
-      fee: 1.0,
-      entryPrice: 212.0,
-      exitPrice: 218.4,
-      pnlUsd: 30.19,
-      roiPct: 30.19,
-      status: "settled",
-      extra: "Expiry 5m • Auto-Settled",
-      openedAt: new Date(`${dDay10}T19:00:00`).getTime(),
-      closedAt: new Date(`${dDay10}T19:05:00`).getTime(),
-      dateKey: dDay10
-    },
-    {
-      id: "hist_sample_4",
-      uid: GUEST_DEMO_UID,
-      walletMode: "demo",
-      coin: "XRP",
-      mode: "bot",
-      orderType: "market",
-      side: "BOT",
-      size: 120,
-      fee: 0.12,
-      entryPrice: 1.41,
-      exitPrice: 1.48,
-      pnlUsd: 5.96,
-      roiPct: 4.97,
-      status: "closed",
-      extra: "Spot Grid Bot (1.5%)",
-      openedAt: new Date(`${dDay15}T08:10:00`).getTime(),
-      closedAt: new Date(`${dDay15}T18:45:00`).getTime(),
-      dateKey: dDay15
-    },
-    {
-      id: "hist_sample_today",
-      uid: GUEST_DEMO_UID,
-      walletMode: "demo",
-      coin: "BTC",
-      mode: "spot",
-      orderType: "market",
-      side: "BUY",
-      size: 200,
-      fee: 0.2,
-      entryPrice: 90800,
-      exitPrice: 91450,
-      pnlUsd: 1.43,
-      roiPct: 0.72,
-      status: "closed",
-      extra: "Gregorian Calendar Log",
-      openedAt: now.getTime() - 3600000,
-      closedAt: now.getTime() - 1200000,
-      dateKey: dToday
-    }
-  ];
-
-  initialSamples.forEach((item) => recordTradeHistoryEntry(item));
-}
-
-function getAllUserTradeHistory() {
-  ensureTradeHistoryArray();
-  const uid = getAuthenticatedUid();
-  return sharedState.tradeHistory.filter((item) => {
-    if (!item) return false;
-    if (uid) return item.uid === uid;
-    return item.uid === GUEST_DEMO_UID;
-  });
-}
-
-function getBaseFilteredTrades(trades) {
-  return trades.filter((tr) => {
-    if (gregorianCalState.walletFilter !== "all" && tr.walletMode !== gregorianCalState.walletFilter) {
-      return false;
-    }
-    if (gregorianCalState.modeFilter !== "all" && tr.mode !== gregorianCalState.modeFilter) {
-      return false;
-    }
-    if (gregorianCalState.sideStatusFilter && gregorianCalState.sideStatusFilter !== "all") {
-      const [kind, val] = gregorianCalState.sideStatusFilter.split(":");
-      if (kind === "side" && tr.side !== val) return false;
-      if (kind === "status" && tr.status !== val) return false;
-    }
-    if (gregorianCalState.searchQuery) {
-      const q = gregorianCalState.searchQuery.toLowerCase();
-      const hay = `${tr.coin || ""} ${tr.mode || ""} ${tr.side || ""} ${tr.extra || ""} ${tr.dateKey || ""}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-function getPeriodFilteredTrades(baseTrades) {
-  const yStr = String(gregorianCalState.year);
-  const mStr = `${yStr}-${String(gregorianCalState.month + 1).padStart(2, "0")}`;
-  const dStr = gregorianCalState.selectedDate;
-
-  if (gregorianCalState.periodFilter === "selected_day" || gregorianCalState.view === "day") {
-    return baseTrades.filter((tr) => tr.dateKey === dStr);
-  }
-  if (gregorianCalState.periodFilter === "selected_month" || gregorianCalState.view === "month") {
-    return baseTrades.filter((tr) => String(tr.dateKey || "").startsWith(mStr));
-  }
-  if (gregorianCalState.periodFilter === "selected_year" || gregorianCalState.view === "year") {
-    return baseTrades.filter((tr) => String(tr.dateKey || "").startsWith(yStr));
-  }
-  return baseTrades;
-}
-
-function computeTradeSummaryStats(trades) {
-  let netPnl = 0;
-  let totalVolume = 0;
-  let totalFees = 0;
-  let wins = 0;
-  let evaluated = 0;
-
-  trades.forEach((tr) => {
-    const pnl = Number(tr.pnlUsd || 0);
-    const vol = Number(tr.size || 0);
-    const fee = Number(tr.fee || 0);
-    netPnl += pnl;
-    totalVolume += vol;
-    totalFees += fee;
-    if (tr.status === "closed" || tr.status === "settled") {
-      evaluated += 1;
-      if (pnl > 0) wins += 1;
-    }
-  });
-
-  const winRate = evaluated > 0 ? (wins / evaluated) * 100 : 0;
-  return {
-    count: trades.length,
-    netPnl,
-    totalVolume,
-    totalFees,
-    wins,
-    evaluated,
-    winRate
-  };
-}
-
-function populateGregorianSelectors() {
-  const yearSel = document.getElementById("calYearSelect");
-  const monthSel = document.getElementById("calMonthSelect");
-  if (yearSel && !yearSel.options.length) {
-    const currentY = new Date().getFullYear();
-    const opts = [];
-    for (let y = currentY - 5; y <= currentY + 5; y++) {
-      opts.push(`<option value="${y}">${y}</option>`);
-    }
-    yearSel.innerHTML = opts.join("");
-  }
-  if (yearSel) yearSel.value = String(gregorianCalState.year);
-
-  if (monthSel && !monthSel.options.length) {
-    monthSel.innerHTML = GREGORIAN_MONTH_LABELS.map((lbl, idx) => `<option value="${idx}">${lbl}</option>`).join("");
-  }
-  if (monthSel) monthSel.value = String(gregorianCalState.month);
-}
-
-function setGregorianCalendarView(nextView) {
-  if (!["month", "year", "day"].includes(nextView)) return;
-  gregorianCalState.view = nextView;
-  if (nextView === "day") {
-    gregorianCalState.periodFilter = "selected_day";
-  } else if (nextView === "month") {
-    gregorianCalState.periodFilter = "selected_month";
-  } else if (nextView === "year") {
-    gregorianCalState.periodFilter = "selected_year";
-  }
-  const pfEl = document.getElementById("calPeriodFilterSelect");
-  if (pfEl) pfEl.value = gregorianCalState.periodFilter;
-  renderGregorianTradeCalendar();
-}
-
-function stepGregorianCalendar(delta) {
-  if (gregorianCalState.view === "year") {
-    gregorianCalState.year += delta;
-  } else if (gregorianCalState.view === "day") {
-    const cur = new Date(gregorianCalState.selectedDate + "T12:00:00");
-    cur.setDate(cur.getDate() + delta);
-    gregorianCalState.year = cur.getFullYear();
-    gregorianCalState.month = cur.getMonth();
-    gregorianCalState.selectedDate = getGregorianDateKey(cur);
-  } else {
-    let m = gregorianCalState.month + delta;
-    let y = gregorianCalState.year;
-    while (m < 0) {
-      m += 12;
-      y -= 1;
-    }
-    while (m > 11) {
-      m -= 12;
-      y += 1;
-    }
-    gregorianCalState.year = y;
-    gregorianCalState.month = m;
-    const maxDay = new Date(y, m + 1, 0).getDate();
-    const curDay = Math.min(maxDay, Number((gregorianCalState.selectedDate || "").split("-")[2] || 1));
-    gregorianCalState.selectedDate = `${y}-${String(m + 1).padStart(2, "0")}-${String(curDay).padStart(2, "0")}`;
-  }
-  renderGregorianTradeCalendar();
-}
-
-function jumpGregorianCalendarToday() {
-  const now = new Date();
-  gregorianCalState.year = now.getFullYear();
-  gregorianCalState.month = now.getMonth();
-  gregorianCalState.selectedDate = getGregorianDateKey(now);
-  renderGregorianTradeCalendar();
-}
-
-function selectGregorianDate(dateKey) {
-  if (!dateKey) return;
-  gregorianCalState.selectedDate = dateKey;
-  const parts = dateKey.split("-");
-  if (parts.length === 3) {
-    gregorianCalState.year = Number(parts[0]) || gregorianCalState.year;
-    gregorianCalState.month = Math.max(0, Math.min(11, (Number(parts[1]) || 1) - 1));
-  }
-  renderGregorianTradeCalendar();
-}
-
-function renderGregorianTradeCalendar() {
-  seedInitialGregorianTradeHistoryIfEmpty();
-  populateGregorianSelectors();
-
-  const monthBtn = document.getElementById("calViewMonthBtn");
-  const yearBtn = document.getElementById("calViewYearBtn");
-  const dayBtn = document.getElementById("calViewDayBtn");
-  if (monthBtn) monthBtn.classList.toggle("active", gregorianCalState.view === "month");
-  if (yearBtn) yearBtn.classList.toggle("active", gregorianCalState.view === "year");
-  if (dayBtn) dayBtn.classList.toggle("active", gregorianCalState.view === "day");
-
-  const periodLbl = document.getElementById("calCurrentPeriodLabel");
-  const mLabel = GREGORIAN_MONTH_LABELS[gregorianCalState.month] || "";
-  if (periodLbl) {
-    if (gregorianCalState.view === "year") {
-      periodLbl.textContent = `Gregorian Year: ${gregorianCalState.year}`;
-    } else if (gregorianCalState.view === "day") {
-      periodLbl.textContent = `Gregorian Day: ${gregorianCalState.selectedDate}`;
-    } else {
-      periodLbl.textContent = `${mLabel} ${gregorianCalState.year}`;
-    }
-  }
-
-  const allUserTrades = getAllUserTradeHistory();
-  const baseFiltered = getBaseFilteredTrades(allUserTrades);
-  const periodTrades = getPeriodFilteredTrades(baseFiltered);
-
-  const stats = computeTradeSummaryStats(periodTrades);
-  const netEl = document.getElementById("calSummaryNetPnl");
-  const winEl = document.getElementById("calSummaryTradesWin");
-  const volEl = document.getElementById("calSummaryVolume");
-  const feeEl = document.getElementById("calSummaryFees");
-
-  if (netEl) {
-    const s = stats.netPnl >= 0 ? "+" : "";
-    netEl.textContent = `${s}$${stats.netPnl.toFixed(2)}`;
-    netEl.className = "stat-val " + (stats.netPnl >= 0 ? "pnl-pos" : "pnl-neg");
-  }
-  if (winEl) {
-    winEl.textContent = `${stats.count} Trades (${stats.winRate.toFixed(1)}%)`;
-  }
-  if (volEl) {
-    volEl.textContent = `$${stats.totalVolume.toFixed(2)}`;
-  }
-  if (feeEl) {
-    feeEl.textContent = `$${stats.totalFees.toFixed(4)}`;
-  }
-
-  const byDateMap = new Map();
-  baseFiltered.forEach((tr) => {
-    const dk = tr.dateKey || getGregorianDateKey(tr.openedAt);
-    if (!byDateMap.has(dk)) byDateMap.set(dk, []);
-    byDateMap.get(dk).push(tr);
-  });
-
-  const monthContainer = document.getElementById("calMonthContainer");
-  const yearContainer = document.getElementById("calYearContainer");
-  const monthGrid = document.getElementById("calMonthGrid");
-  const yearGrid = document.getElementById("calYearGrid");
-
-  if (gregorianCalState.view === "year") {
-    if (monthContainer) monthContainer.style.display = "none";
-    if (yearContainer) yearContainer.style.display = "block";
-    if (yearGrid) {
-      yearGrid.innerHTML = GREGORIAN_MONTH_LABELS.map((label, mIdx) => {
-        const prefix = `${gregorianCalState.year}-${String(mIdx + 1).padStart(2, "0")}`;
-        const mTrades = baseFiltered.filter((tr) => String(tr.dateKey || "").startsWith(prefix));
-        const mStats = computeTradeSummaryStats(mTrades);
-        const sign = mStats.netPnl >= 0 ? "+" : "";
-        const pnlCls = mStats.netPnl >= 0 ? "pnl-pos" : "pnl-neg";
-        return `
-          <div class="cal-year-card" onclick="gregorianCalState.month=${mIdx};setGregorianCalendarView('month');">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong>${label}</strong>
-              <span class="cal-day-badge">${mStats.count} trades</span>
-            </div>
-            <div class="${pnlCls}" style="font-size:1rem;">${sign}$${mStats.netPnl.toFixed(2)}</div>
-            <div class="cal-day-sub" style="margin-top:4px;">Win Rate: ${mStats.winRate.toFixed(1)}% • Vol: $${mStats.totalVolume.toFixed(0)}</div>
-          </div>
-        `;
-      }).join("");
-    }
-  } else {
-    if (monthContainer) monthContainer.style.display = "block";
-    if (yearContainer) yearContainer.style.display = "none";
-    if (monthGrid) {
-      const y = gregorianCalState.year;
-      const m = gregorianCalState.month;
-      const firstOfMonth = new Date(y, m, 1);
-      // Monday = 0 .. Sunday = 6
-      const startOffset = (firstOfMonth.getDay() + 6) % 7;
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const prevMonthDays = new Date(y, m, 0).getDate();
-      const todayKey = getGregorianDateKey(new Date());
-
-      const cells = [];
-      for (let i = startOffset - 1; i >= 0; i--) {
-        const dNum = prevMonthDays - i;
-        const prevM = m === 0 ? 11 : m - 1;
-        const prevY = m === 0 ? y - 1 : y;
-        const dk = `${prevY}-${String(prevM + 1).padStart(2, "0")}-${String(dNum).padStart(2, "0")}`;
-        cells.push({ dayNum: dNum, dateKey: dk, inMonth: false });
-      }
-      for (let dNum = 1; dNum <= daysInMonth; dNum++) {
-        const dk = `${y}-${String(m + 1).padStart(2, "0")}-${String(dNum).padStart(2, "0")}`;
-        cells.push({ dayNum: dNum, dateKey: dk, inMonth: true });
-      }
-      const rem = (7 - (cells.length % 7)) % 7;
-      for (let i = 1; i <= rem; i++) {
-        const nextM = m === 11 ? 0 : m + 1;
-        const nextY = m === 11 ? y + 1 : y;
-        const dk = `${nextY}-${String(nextM + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`;
-        cells.push({ dayNum: i, dateKey: dk, inMonth: false });
-      }
-
-      monthGrid.innerHTML = cells.map((cell) => {
-        const dTrades = byDateMap.get(cell.dateKey) || [];
-        const dStats = computeTradeSummaryStats(dTrades);
-        const isToday = cell.dateKey === todayKey;
-        const isSelected = cell.dateKey === gregorianCalState.selectedDate;
-        const hasTrades = dTrades.length > 0;
-        const toneCls = hasTrades ? (dStats.netPnl >= 0 ? "has-profit" : "has-loss") : "";
-        const pnlSign = dStats.netPnl >= 0 ? "+" : "";
-        const pnlColor = dStats.netPnl >= 0 ? "#4ade80" : "#f87171";
-
-        return `
-          <button type="button" class="cal-day-cell ${cell.inMonth ? "" : "is-muted-month"} ${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""} ${toneCls}" onclick="selectGregorianDate('${cell.dateKey}')">
-            <div class="cal-day-top">
-              <span>${cell.dayNum}</span>
-              ${hasTrades ? `<span class="cal-day-badge">${dTrades.length}</span>` : ""}
-            </div>
-            ${hasTrades ? `
-              <div>
-                <div class="cal-day-pnl" style="color:${pnlColor};">${pnlSign}$${dStats.netPnl.toFixed(2)}</div>
-                <div class="cal-day-sub">W: ${dStats.winRate.toFixed(0)}% • $${dStats.totalVolume.toFixed(0)}</div>
-              </div>
-            ` : `
-              <div class="cal-day-sub">—</div>
-            `}
-          </button>
-        `;
-      }).join("");
-    }
-  }
-
-  const selKey = gregorianCalState.selectedDate;
-  const selDayTrades = byDateMap.get(selKey) || [];
-  const selDayStats = computeTradeSummaryStats(selDayTrades);
-  const selHeading = document.getElementById("calSelectedDayHeading");
-  const selStatsEl = document.getElementById("calSelectedDayStats");
-  if (selHeading) {
-    selHeading.textContent = `Gregorian Day: ${selKey}`;
-  }
-  if (selStatsEl) {
-    const s = selDayStats.netPnl >= 0 ? "+" : "";
-    selStatsEl.textContent = `${selDayStats.count} trades • Net PnL: ${s}$${selDayStats.netPnl.toFixed(2)} • Win Rate: ${selDayStats.winRate.toFixed(1)}%`;
-  }
-
-  const rowsForTable = (gregorianCalState.periodFilter === "selected_day" || gregorianCalState.view === "day")
-    ? selDayTrades
-    : periodTrades;
-
-  const sortedRows = [...rowsForTable].sort((a, b) => Number(b.openedAt || 0) - Number(a.openedAt || 0));
-  const tbody = document.getElementById("calTradeHistoryBody");
-  if (tbody) {
-    if (!sortedRows.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="hint">${t("emptyText")} (${selKey})</td></tr>`;
-    } else {
-      tbody.innerHTML = sortedRows.map((tr) => {
-        const pnl = Number(tr.pnlUsd || 0);
-        const roi = Number(tr.roiPct || 0);
-        const sign = pnl >= 0 ? "+" : "";
-        const pnlCls = pnl >= 0 ? "pnl-pos" : "pnl-neg";
-        const exitDisp = (tr.exitPrice !== null && tr.exitPrice !== undefined)
-          ? formatCoinPrice(tr.exitPrice)
-          : "<span class='hint'>—</span>";
-        const stCls = (tr.status === "closed" || tr.status === "settled")
-          ? "st-approved"
-          : (tr.status === "pending_limit" ? "st-pending" : "st-approved");
-
-        return `
-          <tr>
-            <td>
-              <div><strong>${tr.dateKey}</strong></div>
-              <div class="hint">${formatTime(tr.openedAt)}</div>
-            </td>
-            <td><strong>${String(tr.walletMode || "real").toUpperCase()}</strong></td>
-            <td><strong>${tr.coin}</strong></td>
-            <td>
-              <div>${String(tr.mode || "").toUpperCase()}</div>
-              <div class="hint">${String(tr.orderType || "market").toUpperCase()}</div>
-            </td>
-            <td><span class="status-pill st-approved">${tr.side}</span></td>
-            <td>$${Number(tr.size || 0).toFixed(2)}</td>
-            <td>
-              <div>In: ${formatCoinPrice(tr.entryPrice)}</div>
-              <div class="hint">Out: ${exitDisp}</div>
-            </td>
-            <td style="color:#fcd34d;">$${Number(tr.fee || 0).toFixed(4)}</td>
-            <td class="${pnlCls}">${sign}$${pnl.toFixed(2)} (${sign}${roi.toFixed(2)}%)</td>
-            <td><span class="status-pill ${stCls}">${tr.status}</span></td>
-            <td class="hint">${tr.extra || ""}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-  }
-}
-
-function openLogTradeModal(presetDateKey = null) {
-  const modal = document.getElementById("logTradeModal");
-  if (!modal) return;
-  const dateInput = document.getElementById("mTradeDate");
-  const walletSel = document.getElementById("mTradeWallet");
-  const coinInput = document.getElementById("mTradeCoin");
-
-  if (dateInput) dateInput.value = presetDateKey || gregorianCalState.selectedDate || getGregorianDateKey(new Date());
-  if (walletSel) walletSel.value = isGuestMode() ? "demo" : (sharedState.walletMode === "demo" ? "demo" : "real");
-  if (coinInput) coinInput.value = selectedGlobalCoin || "BTC";
-
-  modal.classList.add("open");
-}
-
-function closeLogTradeModal() {
-  const modal = document.getElementById("logTradeModal");
-  if (modal) modal.classList.remove("open");
-}
-
-function submitManualTradeLog(e) {
-  e.preventDefault();
-  const dateKey = String(document.getElementById("mTradeDate")?.value || "").trim() || getGregorianDateKey(new Date());
-  const walletMode = isGuestMode() ? "demo" : (document.getElementById("mTradeWallet")?.value === "demo" ? "demo" : "real");
-  const coin = String(document.getElementById("mTradeCoin")?.value || "BTC").trim().toUpperCase();
-  const mode = String(document.getElementById("mTradeMode")?.value || "futures").toLowerCase();
-  const side = String(document.getElementById("mTradeSide")?.value || "LONG").toUpperCase();
-  const size = Math.max(0.01, Number(document.getElementById("mTradeSize")?.value || 100));
-  const entryPrice = Math.max(0.0000001, Number(document.getElementById("mTradeEntry")?.value || 1));
-  const exitPrice = Math.max(0.0000001, Number(document.getElementById("mTradeExit")?.value || entryPrice));
-  const pnlUsd = Number(document.getElementById("mTradePnl")?.value || 0);
-  const fee = Math.max(0, Number(document.getElementById("mTradeFee")?.value || 0));
-  const note = String(document.getElementById("mTradeNote")?.value || "").trim() || "Manual Gregorian Log";
-
-  const roiPct = size > 0 ? Number(((pnlUsd / size) * 100).toFixed(2)) : 0;
-  const uid = ensureGoogleUser(getAuthenticatedUid());
-  const ts = new Date(`${dateKey}T12:00:00`).getTime() || Date.now();
-  const id = "mtrade_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-
-  recordTradeHistoryEntry({
-    id,
-    uid,
-    walletMode,
-    coin,
-    mode,
-    orderType: "market",
-    side,
-    size,
-    fee,
-    entryPrice,
-    exitPrice,
-    pnlUsd,
-    roiPct,
-    status: "closed",
-    extra: note,
-    openedAt: ts,
-    closedAt: ts,
-    dateKey
-  });
-
-  saveSharedState();
-  selectGregorianDate(dateKey);
-  closeLogTradeModal();
-  showToast(`Saved Gregorian trade history on ${dateKey}`);
-}
-
-function exportTradeHistoryCsv() {
-  const rows = getPeriodFilteredTrades(getBaseFilteredTrades(getAllUserTradeHistory()));
-  const headers = [
-    "id", "dateKey", "openedAtISO", "closedAtISO", "uid", "walletMode",
-    "coin", "mode", "orderType", "side", "size", "fee",
-    "entryPrice", "exitPrice", "pnlUsd", "roiPct", "status", "extra"
-  ];
-  const esc = (v) => {
-    const s = String(v ?? "");
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const csvLines = [headers.join(",")];
-  rows.forEach((tr) => {
-    csvLines.push([
-      tr.id,
-      tr.dateKey,
-      new Date(Number(tr.openedAt || Date.now())).toISOString(),
-      tr.closedAt ? new Date(Number(tr.closedAt)).toISOString() : "",
-      tr.uid,
-      tr.walletMode,
-      tr.coin,
-      tr.mode,
-      tr.orderType,
-      tr.side,
-      tr.size,
-      tr.fee,
-      tr.entryPrice,
-      tr.exitPrice ?? "",
-      tr.pnlUsd,
-      tr.roiPct,
-      tr.status,
-      tr.extra
-    ].map(esc).join(","));
-  });
-
-  const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `vongtrade-gregorian-history-${gregorianCalState.year}-${String(gregorianCalState.month + 1).padStart(2, "0")}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast(`Exported ${rows.length} trade history rows to CSV`);
-}
-
-document.getElementById("openLogTradeModalBtn")?.addEventListener("click", () => openLogTradeModal(gregorianCalState.selectedDate));
-document.getElementById("exportTradeCsvBtn")?.addEventListener("click", exportTradeHistoryCsv);
-document.getElementById("logTradeModal")?.addEventListener("click", (e) => {
-  if (e.target && e.target.id === "logTradeModal") closeLogTradeModal();
-});
-document.getElementById("calYearSelect")?.addEventListener("change", (e) => {
-  gregorianCalState.year = Number(e.target.value) || new Date().getFullYear();
-  renderGregorianTradeCalendar();
-});
-document.getElementById("calMonthSelect")?.addEventListener("change", (e) => {
-  gregorianCalState.month = Number(e.target.value) || 0;
-  renderGregorianTradeCalendar();
-});
-document.getElementById("calPeriodFilterSelect")?.addEventListener("change", (e) => {
-  gregorianCalState.periodFilter = e.target.value;
-  renderGregorianTradeCalendar();
-});
-document.getElementById("calWalletFilterSelect")?.addEventListener("change", (e) => {
-  gregorianCalState.walletFilter = e.target.value;
-  renderGregorianTradeCalendar();
-});
-document.getElementById("calModeFilterSelect")?.addEventListener("change", (e) => {
-  gregorianCalState.modeFilter = e.target.value;
-  renderGregorianTradeCalendar();
-});
-document.getElementById("calSideStatusFilterSelect")?.addEventListener("change", (e) => {
-  gregorianCalState.sideStatusFilter = e.target.value;
-  renderGregorianTradeCalendar();
-});
-document.getElementById("calSearchInput")?.addEventListener("input", (e) => {
-  gregorianCalState.searchQuery = String(e.target.value || "").trim();
-  renderGregorianTradeCalendar();
-});
-
-// ============================================================================
-// ON-DEMAND MENU / TAB CONTROLLER (PERSISTED IN LOCALSTORAGE & URL HASH)
-// ============================================================================
-const ACTIVE_MENU_STORAGE_KEY = "vongtrade_active_menu_v1";
 const VALID_MENUS = ["overview", "trade", "wallet", "history"];
-window.VALID_MENUS = VALID_MENUS;
-
-function resolveInitialMenu() {
-  const menuList = Array.isArray(window.VALID_MENUS) ? window.VALID_MENUS : ["overview", "trade", "wallet", "history"];
-  try {
-    const hashMenu = String(window.location.hash || "").replace(/^#menu=/i, "").replace(/^#/, "").trim().toLowerCase();
-    if (menuList.includes(hashMenu)) return hashMenu;
-  } catch (_) {}
-  try {
-    const savedMenu = String(localStorage.getItem(ACTIVE_MENU_STORAGE_KEY) || "").trim().toLowerCase();
-    if (menuList.includes(savedMenu)) return savedMenu;
-  } catch (_) {}
-  return "overview";
-}
-
-function switchVongTradeMenu(menuKey, syncUrl = true) {
-  const menuList = Array.isArray(window.VALID_MENUS) ? window.VALID_MENUS : ["overview", "trade", "wallet", "history"];
-  const target = menuList.includes(String(menuKey || "").toLowerCase())
-    ? String(menuKey).toLowerCase()
-    : "overview";
-
+function switchVongTradeMenu(menuKey) {
+  const target = VALID_MENUS.includes(menuKey) ? menuKey : "overview";
   document.querySelectorAll(".vt-menu-btn[data-menu-target]").forEach((btn) => {
-    const isMatch = btn.getAttribute("data-menu-target") === target;
-    btn.classList.toggle("is-active", isMatch);
-    btn.setAttribute("aria-pressed", String(isMatch));
+    btn.classList.toggle("is-active", btn.getAttribute("data-menu-target") === target);
   });
-
   document.querySelectorAll("[data-menu-panel]").forEach((panel) => {
-    const panelMenu = panel.getAttribute("data-menu-panel");
-    panel.classList.toggle("vt-menu-hidden", panelMenu !== target);
+    panel.classList.toggle("vt-menu-hidden", panel.getAttribute("data-menu-panel") !== target);
   });
-
-  try {
-    localStorage.setItem(ACTIVE_MENU_STORAGE_KEY, target);
-  } catch (_) {}
-
-  if (syncUrl) {
-    try {
-      const nextHash = `#menu=${target}`;
-      if (window.location.hash !== nextHash) {
-        history.replaceState(null, "", nextHash);
-      }
-    } catch (_) {}
-  }
-
-  if (target === "wallet") {
-    requestAnimationFrame(() => {
-      if (typeof renderBalances === "function") renderBalances();
-      if (typeof renderUserTable === "function") renderUserTable();
-      if (typeof updateDepositRatePreview === "function") updateDepositRatePreview();
-      if (typeof window.__renderUnifiedPaymentForm === "function") window.__renderUnifiedPaymentForm();
-    });
-  } else if (target === "trade") {
-    requestAnimationFrame(() => {
-      if (typeof syncGlobalModeControls === "function") syncGlobalModeControls();
-      if (typeof renderCandlestickChart === "function") renderCandlestickChart();
-      if (typeof renderMountainChart === "function") renderMountainChart();
-      if (typeof renderMarketHighLow === "function") renderMarketHighLow();
-      if (typeof renderOrderBook === "function") renderOrderBook();
-      if (typeof renderGlobalPositions === "function") renderGlobalPositions();
-      if (typeof renderTop100Table === "function") renderTop100Table();
-    });
-  } else if (target === "history") {
-    requestAnimationFrame(() => {
-      if (typeof renderGregorianTradeCalendar === "function") renderGregorianTradeCalendar();
-    });
-  }
+  try { localStorage.setItem("vongtrade_active_menu_v1", target); } catch (_) {}
 }
-
 window.switchVongTradeMenu = switchVongTradeMenu;
 
-window.addEventListener("hashchange", () => {
-  switchVongTradeMenu(resolveInitialMenu(), false);
-});
-
-switchVongTradeMenu(resolveInitialMenu(), true);
-if (typeof renderGregorianTradeCalendar === "function") {
-  renderGregorianTradeCalendar();
+if (typeof BroadcastChannel !== "undefined") {
+  realtimeChannel = new BroadcastChannel(REALTIME_CHANNEL_NAME);
+  realtimeChannel.onmessage = (ev) => {
+    const msg = ev.data;
+    if (!msg || msg.type !== "STATE_SYNC" || !msg.payload) return;
+    isApplyingRemoteSync = true;
+    if (msg.payload.users) sharedState.users = { ...sharedState.users, ...msg.payload.users };
+    if (Array.isArray(msg.payload.requests)) sharedState.requests = msg.payload.requests;
+    if (msg.payload.channelRates) sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
+    saveSharedState();
+    renderBalances();
+    renderUserTable();
+    isApplyingRemoteSync = false;
+  };
 }
+
+loadSharedState();
+renderI18n();
+renderGoogleAuthUI();
+renderBalances();
+renderUserTable();
+syncFromGoogleSheets(() => {
+  renderBalances();
+  renderUserTable();
+});
+setInterval(() => syncFromGoogleSheets(() => {
+  renderBalances();
+  renderUserTable();
+}), 3000);
 </script>
 </body>
 </html>
