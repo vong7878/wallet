@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -578,7 +579,26 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     </div>
 
     <div class="card">
-              <div class="grid-2" style="gap:10px;">
+      <h2 class="card-title">
+        <span data-i18n="submitRequestTitle">ສົ່ງຄຳຂໍຝາກ-ຖອນ ພ້ອມແນບບິນ</span>
+        <span class="rate-badge" id="depositHeaderRateBadge">1 USD = 21,900 LAK</span>
+      </h2>
+      <form id="paymentForm" class="form-grid">
+        <div class="grid-2" style="gap:10px;">
+          <label>
+            <span data-i18n="typeLabel">ປະເພດລາຍການ</span>
+            <select id="txType">
+              <option value="deposit" data-i18n="typeDeposit">ຝາກເງິນ (Deposit)</option>
+              <option value="withdraw" data-i18n="typeWithdraw">ຖອນເງິນ (Withdraw)</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="amountLabel">ຈຳນວນເງິນ (USD)</span>
+            <input id="txAmount" type="number" min="0.01" step="0.01" placeholder="10.00" required />
+          </label>
+        </div>
+
+        <div class="grid-2" style="gap:10px;">
           <label>
             <span data-i18n="methodLabel">Channel / Method</span>
             <select id="txMethod">
@@ -3628,301 +3648,70 @@ renderUserAll();
   renderChart();
 })();
 
-        (function bindPaymentFormWithAdminMethods() {
-  const PM_KEY = "vongtrade_payment_methods_v1";
-  const CH_NAME = "vongtrade_realtime_channel_v1";
-
-  const methodSel = document.getElementById("txMethod");
-  const accNameEl = document.getElementById("recvAccountName");
-  const accNumEl = document.getElementById("recvAccountNumber");
-  const netNoteEl = document.getElementById("recvNetworkNote");
-  const qrWrap = document.getElementById("recvQrWrap");
-  const qrImg = document.getElementById("recvQrImg");
-  if (!methodSel) return;
-
-  const FALLBACK_METHODS = [
-    { name: "BCEL / Bank Transfer", account: "010-12-XXXX-XXXX-XXX", holder: "VongTrade Official (LAK) • ໂອນສະກຸນ LAK ແລະ ແນບບິນຫຼັກຖານ", qr: "", active: true },
-    { name: "QR PromptPay / VietQR", account: "08X-XXX-XXXX", holder: "VongTrade Official (THB) • ສະແກນ QR ໂອນເງິນ ແລະ ແນບບິນ", qr: "", active: true },
-    { name: "VietQR / VN Bank (VND)", account: "1903-XXXX-XXXX-XX", holder: "VongTrade Official (VND) • ໂອນສະກຸນ VND ແລະ ແນບບິນ", qr: "", active: true },
-    { name: "USDT (TRC20 / BEP20)", account: "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx", holder: "VongTrade Wallet (USD) • ກວດສອບເຄືອຂ່າຍ TRC20 / BEP20 ກ່ອນໂອນ", qr: "", active: true }
-  ];
-
-  function getActiveMethods() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
-      if (Array.isArray(raw)) {
-        const active = raw.filter((x) => x && x.active && x.name);
-        if (active.length) return active;
-      }
-    } catch (_) {}
-    return FALLBACK_METHODS;
-  }
-
-  function syncReceivingBox() {
-    const list = getActiveMethods();
-    const currentVal = methodSel.value;
-    const chosen = list.find((x) => x.name === currentVal) || list[0];
-    if (!chosen) return;
-
-    if (accNameEl) accNameEl.textContent = chosen.name;
-    if (accNumEl) accNumEl.textContent = chosen.account || "-";
-    if (netNoteEl) netNoteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
-
-    if (qrWrap && qrImg) {
-      if (chosen.qr) {
-        qrImg.src = chosen.qr;
-        qrWrap.style.display = "block";
-      } else {
-        qrImg.removeAttribute("src");
-        qrWrap.style.display = "none";
-      }
-    }
-  }
-
-  function rebuildMethodOptions() {
-    const list = getActiveMethods();
-    const prev = methodSel.value;
-    methodSel.innerHTML = list.map((x) => `<option value="${String(x.name).replace(/"/g, "&quot;")}">${x.name}</option>`).join("");
-    if (list.some((x) => x.name === prev)) {
-      methodSel.value = prev;
-    } else if (list[0]) {
-      methodSel.value = list[0].name;
-    }
-    syncReceivingBox();
-  }
-
-  methodSel.addEventListener("change", syncReceivingBox);
-  window.addEventListener("storage", (e) => { if (e.key === PM_KEY) rebuildMethodOptions(); });
-  if (typeof BroadcastChannel !== "undefined") {
-    const ch = new BroadcastChannel(CH_NAME);
-    ch.onmessage = (ev) => { if (ev.data?.type === "PAYMENT_METHODS_SYNC") rebuildMethodOptions(); };
-  }
-
-  rebuildMethodOptions();
-})();
-       (function syncUserWithAdminPaymentMethods() {
-  const PM_KEY = "vongtrade_payment_methods_v1";
-  const CH_NAME = "vongtrade_realtime_channel_v1";
-
-  function getAdminActiveMethods() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
-      if (Array.isArray(raw)) {
-        return raw.filter((x) => x && x.active && String(x.name || "").trim());
-      }
-    } catch (_) {}
-    return [];
-  }
-
-  function applyAdminPaymentToForm() {
-    const list = getAdminActiveMethods();
-    if (!list.length) return;
-
-    const methodSel = document.getElementById("txMethod");
-    const typeEl = document.getElementById("txType");
-    const boxEl = document.getElementById("paymentReceivingBox");
-    const nameEl = document.getElementById("recvAccountName");
-    const numEl = document.getElementById("recvAccountNumber");
-    const noteEl = document.getElementById("recvNetworkNote");
-    const qrWrap = document.getElementById("recvQrWrap");
-    const qrImg = document.getElementById("recvQrImg");
-    const rateInput = document.getElementById("txRateInput");
-    const badgeEl = document.getElementById("depositHeaderRateBadge");
-    const formulaEl = document.getElementById("txRateFormulaText");
-    const calcEl = document.getElementById("txConvertedAmountText");
-    const amountEl = document.getElementById("txAmount");
-
-    if (methodSel) {
-      const prev = methodSel.value;
-      methodSel.innerHTML = list
-        .map((x) => `<option value="${String(x.name).replace(/"/g, "&quot;")}">${x.name}</option>`)
-        .join("");
-      methodSel.value = list.some((x) => x.name === prev) ? prev : list[0].name;
-    }
-
-    const chosenName = methodSel ? methodSel.value : list[0].name;
-    const chosen = list.find((x) => x.name === chosenName) || list[0];
-    if (!chosen) return;
-
-    const isWithdraw = typeEl && typeEl.value === "withdraw";
-    if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
-    if (nameEl) nameEl.textContent = chosen.name;
-    if (numEl) numEl.textContent = chosen.account || "-";
-    if (noteEl) noteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
-
-    if (qrWrap && qrImg) {
-      if (chosen.qr && !isWithdraw) {
-        qrImg.src = chosen.qr;
-        qrWrap.style.display = "block";
-      } else {
-        qrImg.removeAttribute("src");
-        qrWrap.style.display = "none";
-      }
-    }
-
-    if (rateInput) {
-      const isCrypto = chosen.type === "crypto" || /usdt|crypto|trc20|bep20/i.test(chosen.name || "");
-      let rateVal = 21900;
-      let curr = "LAK";
-
-      if (isCrypto) {
-        rateVal = 1;
-        curr = "USDT";
-      } else if (typeof getRateMetaForMethod === "function") {
-        const meta = getRateMetaForMethod(chosen.name, typeEl ? typeEl.value : "deposit");
-        rateVal = Number(meta.rate || 21900);
-        curr = meta.currency || "LAK";
-      }
-
-      rateInput.value = String(rateVal);
-      const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
-      const conv = usdAmt * rateVal;
-      const fmtRate = (curr === "LAK" || curr === "VND") ? Math.round(rateVal).toLocaleString() : rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
-      const fmtConv = (curr === "LAK" || curr === "VND") ? Math.round(conv).toLocaleString() : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-      if (badgeEl) badgeEl.textContent = `1 USD = ${fmtRate} ${curr}`;
-      if (formulaEl) formulaEl.textContent = `ເລດຈາກ Admin: 1 USD = ${fmtRate} ${curr}`;
-      if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${fmtConv} ${curr}`;
-    }
-  }
-
-  document.getElementById("txMethod")?.addEventListener("change", applyAdminPaymentToForm);
-  document.getElementById("txType")?.addEventListener("change", applyAdminPaymentToForm);
-  document.getElementById("txAmount")?.addEventListener("input", applyAdminPaymentToForm);
-
-  window.addEventListener("storage", (e) => {
-    if (e.key === PM_KEY) applyAdminPaymentToForm();
-  });
-
-  if (typeof BroadcastChannel !== "undefined") {
-    const ch = new BroadcastChannel(CH_NAME);
-    ch.addEventListener("message", (ev) => {
-      if (ev.data?.type === "PAYMENT_METHODS_SYNC") applyAdminPaymentToForm();
-    });
-  }
-
-  applyAdminPaymentToForm();
-  setInterval(applyAdminPaymentToForm, 1500);
-})(); 
-  (function forceSyncAdminPaymentMethods() {
-  const PM_KEY = "vongtrade_payment_methods_v1";
-  const CH_NAME = "vongtrade_realtime_channel_v1";
-
-  function readAdminMethods() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
-      if (Array.isArray(raw)) {
-        return raw.filter((item) => item && item.active && String(item.name || "").trim());
-      }
-    } catch (_) {}
-    return [];
-  }
-
-  function applyNow() {
-    const list = readAdminMethods();
-    const sel = document.getElementById("txMethod");
-    const typeEl = document.getElementById("txType");
-    const boxEl = document.getElementById("paymentReceivingBox");
-    const nameEl = document.getElementById("recvAccountName");
-    const numEl = document.getElementById("recvAccountNumber");
-    const noteEl = document.getElementById("recvNetworkNote");
-    const qrWrap = document.getElementById("recvQrWrap");
-    const qrImg = document.getElementById("recvQrImg");
-
-    if (!list.length || !sel) return;
-
-    const prevVal = sel.value;
-    const htmlOpts = list
-      .map((m) => `<option value="${String(m.name).replace(/"/g, "&quot;")}">${m.name}</option>`)
-      .join("");
-
-    if (sel.innerHTML !== htmlOpts) {
-      sel.innerHTML = htmlOpts;
-    }
-
-    if (list.some((m) => m.name === prevVal)) {
-      sel.value = prevVal;
-    } else {
-      sel.value = list[0].name;
-    }
-
-    const chosen = list.find((m) => m.name === sel.value) || list[0];
-    const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
-
-    if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
-    if (nameEl) nameEl.textContent = chosen.name;
-    if (numEl) numEl.textContent = chosen.account || "-";
-    if (noteEl) noteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
-
-    if (qrWrap && qrImg) {
-      if (chosen.qr && !isWithdraw) {
-        qrImg.src = chosen.qr;
-        qrWrap.style.display = "block";
-      } else {
-        qrImg.removeAttribute("src");
-        qrWrap.style.display = "none";
-      }
-    }
-  }
-
-  document.addEventListener("change", (e) => {
-    if (e.target && (e.target.id === "txMethod" || e.target.id === "txType")) {
-      setTimeout(applyNow, 0);
-    }
-  });
-
-  window.addEventListener("storage", (e) => {
-    if (e.key === PM_KEY) applyNow();
-  });
-
-  if (typeof BroadcastChannel !== "undefined") {
-    const ch = new BroadcastChannel(CH_NAME);
-    ch.addEventListener("message", (ev) => {
-      if (ev.data?.type === "PAYMENT_METHODS_SYNC") applyNow();
-    });
-  }
-
-  applyNow();
-  setInterval(applyNow, 1000);
-})();
-  (function attachUserPaymentMethodsGasPull() {
+(function unifiedPaymentAndQrSync() {
   const GAS_URL = typeof SHEETS_WEB_APP_URL !== "undefined" ? SHEETS_WEB_APP_URL : "";
   const PM_KEY = "vongtrade_payment_methods_v1";
-  if (!GAS_URL) return;
+  const CH_NAME = "vongtrade_realtime_channel_v1";
 
-  async function pullPaymentMethodsFromSheets() {
-    try {
-      const sep = GAS_URL.includes("?") ? "&" : "?";
-      const res = await fetch(`${GAS_URL}${sep}action=syncAll&_t=${Date.now()}`, { cache: "no-store" });
-      const data = await res.json();
-      if (data && data.ok && Array.isArray(data.paymentMethods)) {
-        localStorage.setItem(PM_KEY, JSON.stringify(data.paymentMethods));
-        window.dispatchEvent(new StorageEvent("storage", {
-          key: PM_KEY,
-          newValue: JSON.stringify(data.paymentMethods)
-        }));
-      }
-    } catch (_) {}
+  const FALLBACK_METHODS = [
+    {
+      id: "pm_bcel_lak",
+      name: "BCEL / Bank Transfer",
+      type: "bank",
+      account: "2001212663151",
+      holder: "VONGVILAY SAISATHONE (BCEL LAK)",
+      qr: "https://lh3.googleusercontent.com/d/1W0tUo4JVqIdeGpKdNbkRJZpJR08ZUby5",
+      active: true
+    },
+    {
+      id: "pm_vietqr_vnd",
+      name: "VietQR / VN Bank (VND)",
+      type: "bank",
+      account: "8888582142358",
+      holder: "VONGVILAY SAISATHONE — Agribank (Đà nẵng)",
+      qr: "https://lh3.googleusercontent.com/d/1gJdwxCppU2_vfIZAb3uDkPXBRZ--2U-e",
+      active: true
+    },
+    {
+      id: "pm_usdt_trc20",
+      name: "USDT (TRC20)",
+      type: "crypto",
+      account: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y",
+      holder: "Network: TRON (TRC20)",
+      qr: "",
+      active: true
+    },
+    {
+      id: "pm_usdt_bep20",
+      name: "USDT (BEP20)",
+      type: "crypto",
+      account: "0xb370dccac084bfd3338d573e6477c7b2f1252d97",
+      holder: "Network: BNB Smart Chain (BEP20)",
+      qr: "",
+      active: true
+    }
+  ];
+
+  function toDirectQrUrl(url) {
+    const s = String(url || "").trim();
+    if (!s) return "";
+    const m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=[^&]+&)?id=)([a-zA-Z0-9_-]+)/);
+    return m && m[1] ? `https://lh3.googleusercontent.com/d/${m[1]}` : s;
   }
 
-  pullPaymentMethodsFromSheets();
-  setInterval(pullPaymentMethodsFromSheets, 3000);
-})();
-  (function enableViewQrButtonAndModal() {
   window.pmOpenQr = function (src) {
-    const cleanSrc = String(src || "").trim();
-    if (!cleanSrc) return;
+    const clean = toDirectQrUrl(src);
+    if (!clean) return;
     const modal = document.getElementById("slipModal");
     const img = document.getElementById("modalSlipImg");
-    if (img) img.src = cleanSrc;
+    if (img) img.src = clean;
     if (modal) modal.classList.add("open");
   };
 
-  function ensureQrButton() {
+  function ensureQrViewBtn() {
     const qrWrap = document.getElementById("recvQrWrap");
     const qrImg = document.getElementById("recvQrImg");
-    if (!qrWrap || !qrImg) return;
-
+    if (!qrWrap || !qrImg) return null;
     let btn = document.getElementById("viewQrBtn");
     if (!btn) {
       btn = document.createElement("button");
@@ -3930,20 +3719,159 @@ renderUserAll();
       btn.type = "button";
       btn.className = "btn-copy";
       btn.textContent = "🔍 ເບິ່ງ QR";
-      btn.style.marginTop = "4px";
+      btn.style.marginTop = "6px";
       btn.addEventListener("click", () => {
         const src = qrImg.getAttribute("src") || qrImg.src || "";
         if (src) window.pmOpenQr(src);
       });
       qrWrap.appendChild(btn);
     }
-
-    const hasQr = Boolean((qrImg.getAttribute("src") || "").trim());
-    btn.style.display = hasQr ? "inline-block" : "none";
+    return btn;
   }
 
-  ensureQrButton();
-  setInterval(ensureQrButton, 1000);
+  function getActiveMethods() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+      if (Array.isArray(raw)) {
+        const active = raw.filter((x) => x && x.active !== false && String(x.name || "").trim());
+        if (active.length) return active;
+      }
+    } catch (_) {}
+    return FALLBACK_METHODS;
+  }
+
+  function resolveRateAndCurrency(method, isWithdraw) {
+    const m = String(method || "");
+    const rates = (typeof sharedState !== "undefined" && sharedState.channelRates) || {};
+    let entry = rates[m];
+    if (!entry) {
+      if (/usdt|crypto|trc20|bep20/i.test(m)) entry = rates["USDT (TRC20 / BEP20)"] || { depositRate: 1, withdrawRate: 1, currency: "USDT" };
+      else if (/vnd|vietqr|vn bank/i.test(m)) entry = rates["VietQR / VN Bank (VND)"] || { depositRate: 25500, withdrawRate: 25100, currency: "VND" };
+      else if (/thb|promptpay/i.test(m)) entry = rates["QR PromptPay / VietQR"] || { depositRate: 34.8, withdrawRate: 34.2, currency: "THB" };
+      else entry = rates["BCEL / Bank Transfer"] || { depositRate: 21900, withdrawRate: 21600, currency: "LAK" };
+    }
+    const rate = Math.max(0.0001, Number(isWithdraw ? (entry.withdrawRate ?? entry.rate ?? 1) : (entry.depositRate ?? entry.rate ?? 1)));
+    const currency = entry.currency || (/usdt|trc20|bep20/i.test(m) ? "USDT" : rate < 200 ? "THB" : rate > 23000 ? "VND" : "LAK");
+    return { rate, currency };
+  }
+
+  function renderForm() {
+    const list = getActiveMethods();
+    const sel = document.getElementById("txMethod");
+    const typeEl = document.getElementById("txType");
+    const amountEl = document.getElementById("txAmount");
+    const rateInput = document.getElementById("txRateInput");
+    const boxEl = document.getElementById("paymentReceivingBox");
+    const nameEl = document.getElementById("recvAccountName");
+    const numEl = document.getElementById("recvAccountNumber");
+    const noteEl = document.getElementById("recvNetworkNote");
+    const qrWrap = document.getElementById("recvQrWrap");
+    const qrImg = document.getElementById("recvQrImg");
+    const accInput = document.getElementById("txAccount");
+    const slipInput = document.getElementById("txSlipFile");
+    const badgeEl = document.getElementById("depositHeaderRateBadge");
+    const formulaEl = document.getElementById("txRateFormulaText");
+    const calcEl = document.getElementById("txConvertedAmountText");
+    const btn = ensureQrViewBtn();
+
+    if (!sel || !list.length) return;
+
+    const prev = sel.value;
+    const opts = list.map((m) => `<option value="${String(m.name).replace(/"/g, "&quot;")}">${m.name}</option>`).join("");
+    if (sel.innerHTML !== opts) sel.innerHTML = opts;
+    sel.value = list.some((m) => m.name === prev) ? prev : list[0].name;
+
+    const chosen = list.find((m) => m.name === sel.value) || list[0];
+    const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
+    const qrUrl = toDirectQrUrl(chosen.qr);
+
+    if (boxEl) {
+      boxEl.style.display = isWithdraw ? "none" : "grid";
+    }
+    if (!isWithdraw) {
+      if (nameEl) nameEl.textContent = chosen.name;
+      if (numEl) numEl.textContent = chosen.account || "-";
+      if (noteEl) noteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
+    }
+
+    if (qrWrap && qrImg) {
+      if (qrUrl && !isWithdraw) {
+        qrImg.src = qrUrl;
+        qrWrap.style.display = "block";
+        if (btn) btn.style.display = "inline-block";
+      } else {
+        qrImg.removeAttribute("src");
+        qrWrap.style.display = "none";
+        if (btn) btn.style.display = "none";
+      }
+    }
+
+    if (accInput) {
+      accInput.placeholder = isWithdraw
+        ? "ປ້ອນເລກບັນຊີ / Wallet Address ຂອງທ່ານທີ່ຈະຮັບເງິນຖອນ..."
+        : "ACC-123456 / TXID ຫຼັງໂອນເງິນ...";
+    }
+    if (slipInput) {
+      slipInput.required = !isWithdraw;
+    }
+
+    const { rate, currency } = resolveRateAndCurrency(chosen.name, isWithdraw);
+    if (rateInput) rateInput.value = String(rate);
+
+    const usdAmt = Math.max(0, Number(amountEl?.value || 0) || 0);
+    const conv = usdAmt * rate;
+    const fmtRate = (currency === "LAK" || currency === "VND") ? Math.round(rate).toLocaleString() : rate.toLocaleString(undefined, { maximumFractionDigits: 4 });
+    const fmtConv = (currency === "LAK" || currency === "VND") ? Math.round(conv).toLocaleString() : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    if (badgeEl) badgeEl.textContent = `${isWithdraw ? "ເລດຖອນ" : "ເລດຝາກ"}: 1 USD = ${fmtRate} ${currency}`;
+    if (formulaEl) formulaEl.textContent = `${isWithdraw ? "ອັດຕາຖອນ (Withdraw)" : "ອັດຕາຝາກ (Deposit)"}: 1 USD = ${fmtRate} ${currency}`;
+    if (calcEl) calcEl.textContent = `${isWithdraw ? "ຍອດທີ່ທ່ານຈະໄດ້ຮັບ" : "ຍອດທີ່ຕ້ອງໂອນ"}: ${fmtConv} ${currency}`;
+  }
+
+  async function pullFromGas() {
+    if (!GAS_URL) return;
+    try {
+      const sep = GAS_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${GAS_URL}${sep}action=syncAll&_t=${Date.now()}`, { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.paymentMethods) && data.paymentMethods.length) {
+        localStorage.setItem(PM_KEY, JSON.stringify(data.paymentMethods));
+        renderForm();
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target && ["txMethod", "txType"].includes(e.target.id)) {
+      setTimeout(renderForm, 0);
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "txAmount") {
+      setTimeout(renderForm, 0);
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === PM_KEY) renderForm();
+  });
+
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel(CH_NAME);
+    ch.addEventListener("message", (ev) => {
+      if (ev.data?.type === "PAYMENT_METHODS_SYNC") {
+        if (Array.isArray(ev.data.paymentMethods)) {
+          localStorage.setItem(PM_KEY, JSON.stringify(ev.data.paymentMethods));
+        }
+        renderForm();
+        pullFromGas();
+      }
+    });
+  }
+
+  renderForm();
+  pullFromGas();
+  setInterval(pullFromGas, 3000);
 })();
 </script>
 </body>
