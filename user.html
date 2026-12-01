@@ -3077,32 +3077,6 @@ function renderUserTable() {
   }).join("");
   bodies.forEach((tb) => { tb.innerHTML = html; });
 }
-  const rows = sharedState.requests.filter((r) => r.uid === uid);
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = rows.map((r) => {
-    const meta = getRateMetaForMethod(r.method, r.type);
-    const rateVal = Number(r.rate || meta.rate || 1);
-    const curr = r.currency || meta.currency;
-    return `
-      <tr>
-        <td>${formatTime(r.createdAt)}</td>
-        <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
-        <td>${String(r.walletMode || "real").toUpperCase()}</td>
-        <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-        <td>${formatConvertedCurrency(rateVal, curr)} ${curr}</td>
-        <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
-        <td>${renderSlipCell(r.slipBase64)}</td>
-        <td>
-          <span class="status-pill st-${r.status}">${r.status}</span>
-          ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-        </td>
-      </tr>
-    `;
-  }).join("");
-}
 
 function getSelectedCoinObj() {
   return TOP_100_COINS.find((c) => c.sym === selectedGlobalCoin) || TOP_100_COINS[0];
@@ -4114,6 +4088,21 @@ setInterval(() => {
 
 fetchLiveGlobalMarketPrices();
 setInterval(fetchLiveGlobalMarketPrices, 10000);
+
+function renderUserAll() {
+  renderI18n();
+  renderGoogleAuthUI();
+  syncUserRoomSelect();
+  renderBalances();
+  renderUserTable();
+  populateGlobalCoinSelect();
+  syncGlobalModeControls();
+  renderCandlestickChart();
+  if (typeof renderMountainChart === "function") renderMountainChart();
+  if (typeof renderMarketHighLow === "function") renderMarketHighLow();
+  renderOrderBook();
+  renderGlobalPositions();
+  renderTop100Table();
   if (typeof renderGregorianTradeCalendar === "function") {
     renderGregorianTradeCalendar();
   }
