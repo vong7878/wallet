@@ -1050,7 +1050,135 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     <!-- Dedicated Trade History & International Gregorian Calendar Card -->
     <div class="card" id="gregorianTradeCalendarCard" style="grid-column: 1 / -1;">
       <h2 class="card-title">
-<!-- ... existing ... -->
+        <span data-i18n="gregorianCalendarTitle">ປະຫວັດການເທຣດແຍກຕາມປະຕິທິນສາກົນ (Trade History &amp; Gregorian Calendar)</span>
+        <div class="actions">
+          <button id="openLogTradeModalBtn" class="btn-primary" type="button" data-i18n="logTradeBtn">+ ບັນທຶກປະຫວັດເທຣດ</button>
+          <button id="exportTradeCsvBtn" class="btn-ghost" type="button" data-i18n="exportCsvBtn">⬇ Export CSV</button>
+        </div>
+      </h2>
+
+      <div class="cal-toolbar">
+        <div class="actions">
+          <button id="calViewMonthBtn" class="order-type-btn active" type="button" onclick="setGregorianCalendarView('month')">Month</button>
+          <button id="calViewYearBtn" class="order-type-btn" type="button" onclick="setGregorianCalendarView('year')">Year</button>
+          <button id="calViewDayBtn" class="order-type-btn" type="button" onclick="setGregorianCalendarView('day')">Day</button>
+          <button class="btn-ghost" type="button" onclick="stepGregorianCalendar(-1)">◀</button>
+          <strong id="calCurrentPeriodLabel" style="min-width:150px;text-align:center;">December (12) 2026</strong>
+          <button class="btn-ghost" type="button" onclick="stepGregorianCalendar(1)">▶</button>
+          <button class="btn-copy" type="button" onclick="jumpGregorianCalendarToday()">Today</button>
+        </div>
+        <div class="actions">
+          <select id="calYearSelect" aria-label="Gregorian Year"></select>
+          <select id="calMonthSelect" aria-label="Gregorian Month"></select>
+        </div>
+      </div>
+
+      <div class="cal-filters-bar">
+        <label>
+          <span>Period Filter</span>
+          <select id="calPeriodFilterSelect">
+            <option value="selected_month">Selected Month</option>
+            <option value="selected_day">Selected Day</option>
+            <option value="selected_year">Selected Year</option>
+            <option value="all">All Time</option>
+          </select>
+        </label>
+        <label>
+          <span>Wallet</span>
+          <select id="calWalletFilterSelect">
+            <option value="all">All Wallets</option>
+            <option value="real">REAL</option>
+            <option value="demo">DEMO</option>
+          </select>
+        </label>
+        <label>
+          <span>Trading Mode</span>
+          <select id="calModeFilterSelect">
+            <option value="all">All Modes</option>
+            <option value="spot">Spot</option>
+            <option value="futures">Futures</option>
+            <option value="options">Options</option>
+            <option value="copy">Copy</option>
+            <option value="bot">Bot</option>
+          </select>
+        </label>
+        <label>
+          <span>Side / Status</span>
+          <select id="calSideStatusFilterSelect">
+            <option value="all">All</option>
+            <option value="side:BUY">Side: BUY</option>
+            <option value="side:SELL">Side: SELL</option>
+            <option value="side:LONG">Side: LONG</option>
+            <option value="side:SHORT">Side: SHORT</option>
+            <option value="side:CALL">Side: CALL</option>
+            <option value="side:PUT">Side: PUT</option>
+            <option value="status:closed">Status: Closed</option>
+            <option value="status:settled">Status: Settled</option>
+            <option value="status:open">Status: Open</option>
+          </select>
+        </label>
+        <label>
+          <span>Search Coin / Note</span>
+          <input id="calSearchInput" type="search" placeholder="BTC, Grid, Limit..." />
+        </label>
+      </div>
+
+      <div class="pnl-summary-grid">
+        <div class="pnl-card">
+          <div class="stat-label">Net PnL (USD)</div>
+          <div id="calSummaryNetPnl" class="stat-val pnl-pos">+$0.00</div>
+        </div>
+        <div class="pnl-card">
+          <div class="stat-label">Trades &amp; Win Rate</div>
+          <div id="calSummaryTradesWin" class="stat-val">0 Trades (0.0%)</div>
+        </div>
+        <div class="pnl-card">
+          <div class="stat-label">Total Volume</div>
+          <div id="calSummaryVolume" class="stat-val">$0.00</div>
+        </div>
+        <div class="pnl-card">
+          <div class="stat-label">Total Fees</div>
+          <div id="calSummaryFees" class="stat-val">$0.0000</div>
+        </div>
+      </div>
+
+      <div id="calMonthContainer">
+        <div class="cal-weekdays">
+          <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+        </div>
+        <div id="calMonthGrid" class="cal-month-grid"></div>
+      </div>
+
+      <div id="calYearContainer" style="display:none;">
+        <div id="calYearGrid" class="cal-year-grid"></div>
+      </div>
+
+      <div class="cal-day-drilldown">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <strong id="calSelectedDayHeading">Gregorian Day</strong>
+          <span class="hint" id="calSelectedDayStats">0 trades</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Wallet</th>
+                <th>Coin</th>
+                <th>Mode / Type</th>
+                <th>Side</th>
+                <th>Size</th>
+                <th>Entry / Exit</th>
+                <th>Fee</th>
+                <th>PnL (ROI)</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="calTradeHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1066,7 +1194,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <th data-i18n="colWallet">Wallet</th>
               <th data-i18n="colAmount">Amount</th>
               <th data-i18n="colRate">Rate</th>
-              <th data-i18n="colMethod">Method & Ref</th>
+              <th data-i18n="colMethod">Method &amp; Ref</th>
               <th data-i18n="colSlip">Slip</th>
               <th data-i18n="colStatus">Status</th>
             </tr>
@@ -1079,6 +1207,69 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 </main>
 
 <div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong data-i18n="slipModalTitle">Transfer Slip Preview</strong>
+      <button id="closeModalBtn" class="btn-ghost" type="button">✕</button>
+    </div>
+    <img id="modalSlipImg" src="" alt="Slip" />
+  </div>
+</div>
+
+<div id="logTradeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>Log Gregorian Trade History</strong>
+      <button class="btn-ghost" type="button" onclick="closeLogTradeModal()">✕</button>
+    </div>
+    <form id="manualTradeLogForm" class="form-grid" onsubmit="submitManualTradeLog(event)">
+      <div class="grid-2" style="gap:10px;">
+        <label>
+          <span>Gregorian Date (YYYY-MM-DD)</span>
+          <input id="mTradeDate" type="date" required />
+        </label>
+        <label>
+          <span>Wallet</span>
+          <select id="mTradeWallet">
+            <option value="real">REAL</option>
+            <option value="demo">DEMO</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <label>
+          <span>Coin Symbol</span>
+          <input id="mTradeCoin" type="text" value="BTC" required />
+        </label>
+        <label>
+          <span>Mode</span>
+          <select id="mTradeMode">
+            <option value="spot">Spot</option>
+            <option value="futures">Futures</option>
+            <option value="options">Options</option>
+            <option value="copy">Copy</option>
+            <option value="bot">Bot</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <label>
+          <span>Side</span>
+          <select id="mTradeSide">
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+            <option value="LONG">LONG</option>
+            <option value="SHORT">SHORT</option>
+            <option value="CALL">CALL</option>
+            <option value="PUT">PUT</option>
+          </select>
+        </label>
+        <label>
+          <span>Order / Margin Size (USD)</span>
+          <input id="mTradeSize" type="number" min="0.01" step="0.01" value="100" required />
+        </label>
       </div>
 
       <div class="grid-2" style="gap:10px;">
@@ -1119,17 +1310,50 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script>
-const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyN-r6ATlw0hGRAA8rpVptvurfNJ7O5KILpVQTt5zwQpc7d8fbz3w7rgcJ6R9vRkJk/exec";
-const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
-const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
+// Core calendar date, trade history storage, and live PnL helpers
+function getGregorianDateKey(input) {
+  const d = input instanceof Date ? input : new Date(Number(input) || Date.now());
+  if (Number.isNaN(d.getTime())) {
+    const fallback = new Date();
+    return `${fallback.getFullYear()}-${String(fallback.getMonth() + 1).padStart(2, "0")}-${String(fallback.getDate()).padStart(2, "0")}`;
+  }
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
-const DEFAULT_CHANNEL_RATES = {
-  "BCEL / Bank Transfer": { depositRate: 21900, withdrawRate: 21600, rate: 21800, currency: "LAK" },
-  "QR PromptPay / VietQR": { depositRate: 34.8, withdrawRate: 34.2, rate: 34.5, currency: "THB" },
-  "VietQR / VN Bank (VND)": { depositRate: 25500, withdrawRate: 25100, rate: 25300, currency: "VND" },
-  "USDT (TRC20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" },
-  "USDT (BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" },
-  "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" }
+function ensureTradeHistoryArray() {
+  if (!Array.isArray(sharedState.tradeHistory)) {
+    sharedState.tradeHistory = [];
+  }
+}
+
+function computePositionPnL(pos) {
+  const size = Number(pos?.size || 0);
+  const entryPrice = Number(pos?.entryPrice || 0);
+  const coin = typeof getCoinObjBySym === "function" ? getCoinObjBySym(pos?.coin) : null;
+  const currentPrice = Number(coin?.price || entryPrice || 1);
+
+  if (!size || !entryPrice || pos?.status === "pending_limit") {
+    return { currentPrice, pnlUsd: 0, roiPct: 0 };
+  }
+
+  const side = String(pos?.side || "BUY").toUpperCase();
+  const mode = String(pos?.mode || "spot").toLowerCase();
+  let lev = 1;
+  const levMatch = String(pos?.extra || "").match(/([0-9]+(?:\.[0-9]+)?)\s*x\s*Leverage/i);
+  if (levMatch) {
+    lev = Math.max(1, Number(levMatch[1]) || 1);
+  }
+
+  let rawRatio = (currentPrice - entryPrice) / entryPrice;
+  if (side === "SELL" || side === "SHORT" || side === "PUT") {
+    rawRatio = (entryPrice - currentPrice) / entryPrice;
+  }
+
+  const effectiveMult = mode === "futures" ? lev : 1;
+  const roiPct = Number((rawRatio * effectiveMult * 100).toFixed(2));
+  const pnlUsd = Number((size * rawRatio * effectiveMult).toFixed(4));
+  return { currentPrice, pnlUsd, roiPct };
+}
 };
 
 const DEFAULT_RECEIVING_ACCOUNTS = {
@@ -2858,10 +3082,15 @@ function syncGlobalModeControls() {
     setOrderExecutionType("market");
   }
 
-  document.getElementById("gmLeverageWrap").style.display = mode === "futures" ? "grid" : "none";
-  document.getElementById("gmOptionsWrap").style.display = mode === "options" ? "grid" : "none";
-  document.getElementById("gmCopyWrap").style.display = mode === "copy" ? "grid" : "none";
-  document.getElementById("gmBotWrap").style.display = mode === "bot" ? "grid" : "none";
+  const levWrap = document.getElementById("gmLeverageWrap");
+  const optWrap = document.getElementById("gmOptionsWrap");
+  const copyWrap = document.getElementById("gmCopyWrap");
+  const botWrap = document.getElementById("gmBotWrap");
+
+  if (levWrap) levWrap.style.display = mode === "futures" ? "grid" : "none";
+  if (optWrap) optWrap.style.display = mode === "options" ? "grid" : "none";
+  if (copyWrap) copyWrap.style.display = mode === "copy" ? "grid" : "none";
+  if (botWrap) botWrap.style.display = mode === "bot" ? "grid" : "none";
   updateFeeAndBudgetPreview();
 }
 
@@ -3226,10 +3455,11 @@ function renderGlobalPositions() {
   const invEl = document.getElementById("pfTotalInvestedVal");
   const valEl = document.getElementById("pfCurrentValueVal");
   const pnlEl = document.getElementById("pfTotalPnlVal");
+  if (!tbody) return;
 
   const uid = getAuthenticatedUid();
   if (!uid) {
-    cntEl.textContent = "0";
+    if (cntEl) cntEl.textContent = "0";
     if (invEl) invEl.textContent = "$0.00";
     if (valEl) valEl.textContent = "$0.00";
     if (pnlEl) {
@@ -3241,7 +3471,7 @@ function renderGlobalPositions() {
   }
 
   const list = (sharedState.globalPositions || []).filter((p) => p.uid === uid);
-  cntEl.textContent = String(list.length);
+  if (cntEl) cntEl.textContent = String(list.length);
 
   let totalInvested = 0;
   let totalPnl = 0;
@@ -3302,7 +3532,9 @@ function renderGlobalPositions() {
 
 function renderTop100Table() {
   const tbody = document.getElementById("top100Body");
-  const q = (document.getElementById("top100SearchInput").value || "").trim().toLowerCase();
+  if (!tbody) return;
+  const searchEl = document.getElementById("top100SearchInput");
+  const q = (searchEl && typeof searchEl.value === "string" ? searchEl.value : "").trim().toLowerCase();
   const filtered = TOP_100_COINS.filter((c) => !q || c.sym.toLowerCase().includes(q) || c.name.toLowerCase().includes(q));
   tbody.innerHTML = filtered.map((c) => {
     const pos = c.change24h >= 0;
@@ -3411,24 +3643,26 @@ fetchLiveGlobalMarketPrices();
 setInterval(fetchLiveGlobalMarketPrices, 30000);
 
 const chartCanvasEl = document.getElementById("globalPriceCanvas");
-chartCanvasEl.addEventListener("mousemove", (e) => {
-  const coin = getSelectedCoinObj();
-  const candles = coin.candles || [];
-  if (!candles.length) return;
-  const rect = chartCanvasEl.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const padLeft = 14;
-  const rightAxisW = 84;
-  const plotW = Math.max(80, rect.width - padLeft - rightAxisW);
-  const slotW = plotW / candles.length;
-  const idx = Math.floor((x - padLeft) / slotW);
-  hoverCandleIndex = (idx >= 0 && idx < candles.length) ? idx : -1;
-  renderCandlestickChart();
-});
-chartCanvasEl.addEventListener("mouseleave", () => {
-  hoverCandleIndex = -1;
-  renderCandlestickChart();
-});
+if (chartCanvasEl) {
+  chartCanvasEl.addEventListener("mousemove", (e) => {
+    const coin = getSelectedCoinObj();
+    const candles = coin.candles || [];
+    if (!candles.length) return;
+    const rect = chartCanvasEl.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const padLeft = 14;
+    const rightAxisW = 84;
+    const plotW = Math.max(80, rect.width - padLeft - rightAxisW);
+    const slotW = plotW / candles.length;
+    const idx = Math.floor((x - padLeft) / slotW);
+    hoverCandleIndex = (idx >= 0 && idx < candles.length) ? idx : -1;
+    renderCandlestickChart();
+  });
+  chartCanvasEl.addEventListener("mouseleave", () => {
+    hoverCandleIndex = -1;
+    renderCandlestickChart();
+  });
+}
 window.addEventListener("resize", renderCandlestickChart);
 
 function renderUserAll() {
@@ -3558,24 +3792,16 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
   sharedState.requests.unshift(reqItem);
   saveSharedState();
   await sheetsPost({
-    action: "addRequest",
-    request: reqItem
-  });
-
-  showToast(t("sentToast"));
-  renderUserAll();
-}
-
-document.getElementById("langSelect").addEventListener("change", (e) => {
+document.getElementById("langSelect")?.addEventListener("change", (e) => {
   sharedState.lang = e.target.value;
   saveSharedState();
   renderUserAll();
 });
 
-document.getElementById("googleSignInBtn").addEventListener("click", signInWithGoogle);
-document.getElementById("googleSignOutBtn").addEventListener("click", signOutGoogle);
+document.getElementById("googleSignInBtn")?.addEventListener("click", signInWithGoogle);
+document.getElementById("googleSignOutBtn")?.addEventListener("click", signOutGoogle);
 
-document.getElementById("walletModeSelect").addEventListener("change", (e) => {
+document.getElementById("walletModeSelect")?.addEventListener("change", (e) => {
   if (isGuestMode() && e.target.value !== "demo") {
     e.target.value = "demo";
     sharedState.walletMode = "demo";
@@ -3588,32 +3814,36 @@ document.getElementById("walletModeSelect").addEventListener("change", (e) => {
   renderUserAll();
 });
 
-document.getElementById("txType").addEventListener("change", () => {
+document.getElementById("txType")?.addEventListener("change", () => {
   updateDepositRatePreview();
   syncWithdrawAccountInputForCurrentUser(false);
 });
-document.getElementById("txMethod").addEventListener("change", () => {
+document.getElementById("txMethod")?.addEventListener("change", () => {
   handleDepositMethodChange();
   syncWithdrawAccountInputForCurrentUser(true);
 });
-document.getElementById("txAmount").addEventListener("input", updateDepositRatePreview);
+document.getElementById("txAmount")?.addEventListener("input", updateDepositRatePreview);
 
-document.getElementById("txSlipFile").addEventListener("change", async (e) => {
+document.getElementById("txSlipFile")?.addEventListener("change", async (e) => {
   if (!requireGoogleLogin()) return;
   const file = e.target.files && e.target.files[0];
   const preview = document.getElementById("slipPreview");
   if (!file) {
     currentSlipBase64 = "";
-    preview.style.display = "none";
-    preview.src = "";
+    if (preview) {
+      preview.style.display = "none";
+      preview.src = "";
+    }
     return;
   }
   currentSlipBase64 = await compressSlipFile(file);
-  preview.src = currentSlipBase64;
-  preview.style.display = "block";
+  if (preview) {
+    preview.src = currentSlipBase64;
+    preview.style.display = "block";
+  }
 });
 
-document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+document.getElementById("paymentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!requireGoogleLogin()) return;
   await createPaymentRequest({
@@ -3635,11 +3865,13 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
   syncWithdrawAccountInputForCurrentUser(true);
   currentSlipBase64 = "";
   const preview = document.getElementById("slipPreview");
-  preview.style.display = "none";
-  preview.src = "";
+  if (preview) {
+    preview.style.display = "none";
+    preview.src = "";
+  }
 });
 
-document.getElementById("gmCoinSelect").addEventListener("change", (e) => {
+document.getElementById("gmCoinSelect")?.addEventListener("change", (e) => {
   selectedGlobalCoin = e.target.value;
   if (orderExecutionType === "limit") {
     const coin = getSelectedCoinObj();
@@ -3653,44 +3885,46 @@ document.getElementById("gmCoinSelect").addEventListener("change", (e) => {
   updateFeeAndBudgetPreview();
 });
 
-document.getElementById("gmOrderSizeInput").addEventListener("input", updateFeeAndBudgetPreview);
-document.getElementById("gmLimitPriceInput").addEventListener("input", updateFeeAndBudgetPreview);
+document.getElementById("gmOrderSizeInput")?.addEventListener("input", updateFeeAndBudgetPreview);
+document.getElementById("gmLimitPriceInput")?.addEventListener("input", updateFeeAndBudgetPreview);
 
-document.getElementById("gmTimeframeSelect").addEventListener("change", () => {
+document.getElementById("gmTimeframeSelect")?.addEventListener("change", () => {
   const coin = getSelectedCoinObj();
   coin.candles = buildCandlesAroundPrice(coin.price, 36, coin.rank);
   renderCandlestickChart();
 });
 
-document.getElementById("gmModeSelect").addEventListener("change", syncGlobalModeControls);
+document.getElementById("gmModeSelect")?.addEventListener("change", syncGlobalModeControls);
 
-document.getElementById("gmPrimaryActionBtn").addEventListener("click", () => {
+document.getElementById("gmPrimaryActionBtn")?.addEventListener("click", () => {
   const mode = document.getElementById("gmModeSelect").value;
   if (mode === "futures") executeGlobalModeOrder("LONG");
   else if (mode === "options") executeGlobalModeOrder("CALL");
   else executeGlobalModeOrder("BUY");
 });
 
-document.getElementById("gmSecondaryActionBtn").addEventListener("click", () => {
+document.getElementById("gmSecondaryActionBtn")?.addEventListener("click", () => {
   const mode = document.getElementById("gmModeSelect").value;
   if (mode === "futures") executeGlobalModeOrder("SHORT");
   else if (mode === "options") executeGlobalModeOrder("PUT");
   else executeGlobalModeOrder("SELL");
 });
 
-document.getElementById("top100SearchInput").addEventListener("input", renderTop100Table);
+document.getElementById("top100SearchInput")?.addEventListener("input", renderTop100Table);
 
-document.getElementById("closeModalBtn").addEventListener("click", () => {
-  document.getElementById("slipModal").classList.remove("open");
+document.getElementById("closeModalBtn")?.addEventListener("click", () => {
+  document.getElementById("slipModal")?.classList.remove("open");
 });
 
-document.getElementById("slipModal").addEventListener("click", (e) => {
+document.getElementById("slipModal")?.addEventListener("click", (e) => {
   if (e.target.id === "slipModal") e.currentTarget.classList.remove("open");
 });
 
 loadSharedState();
-document.getElementById("langSelect").value = sharedState.lang;
-document.getElementById("walletModeSelect").value = sharedState.walletMode;
+const langSelInit = document.getElementById("langSelect");
+if (langSelInit) langSelInit.value = sharedState.lang;
+const walletSelInit = document.getElementById("walletModeSelect");
+if (walletSelInit) walletSelInit.value = sharedState.walletMode;
 handleDepositMethodChange();
 initSheetsSync(renderUserAll);
 renderUserAll();
@@ -4641,6 +4875,16 @@ renderUserAll();
     "1h": 60 * 60 * 1000
   };
 
+  function getSafePositions() {
+    if (typeof sharedState !== "undefined" && sharedState && Array.isArray(sharedState.globalPositions)) {
+      return sharedState.globalPositions;
+    }
+    if (typeof window.sharedState !== "undefined" && window.sharedState && Array.isArray(window.sharedState.globalPositions)) {
+      return window.sharedState.globalPositions;
+    }
+    return null;
+  }
+
   function parseExpiryMs(pos) {
     if (pos && Number(pos.expiresAt) > 0) {
       return Number(pos.expiresAt);
@@ -4666,9 +4910,10 @@ renderUserAll();
   }
 
   function ensureExpiresAtOnPositions() {
-    if (!Array.isArray(sharedState.globalPositions)) return;
+    const positions = getSafePositions();
+    if (!positions) return;
     let mutated = false;
-    sharedState.globalPositions.forEach((p) => {
+    positions.forEach((p) => {
       if (p && p.mode === "options" && p.status !== "pending_limit") {
         if (!Number(p.expiresAt)) {
           p.expiresAt = parseExpiryMs(p);
@@ -4684,9 +4929,10 @@ renderUserAll();
   function decorateOptionsRowsWithCountdown() {
     const tbody = document.getElementById("gmPositionsBody");
     const uid = typeof getAuthenticatedUid === "function" ? getAuthenticatedUid() : "";
-    if (!tbody || !uid || !Array.isArray(sharedState.globalPositions)) return;
+    const positions = getSafePositions();
+    if (!tbody || !uid || !positions) return;
 
-    const userPositions = sharedState.globalPositions.filter((p) => p && p.uid === uid);
+    const userPositions = positions.filter((p) => p && p.uid === uid);
     const trList = tbody.querySelectorAll("tr");
     if (!trList.length || trList.length !== userPositions.length) return;
 
@@ -4714,18 +4960,20 @@ renderUserAll();
   }
 
   async function settleExpiredOptionsPositions() {
-    if (!Array.isArray(sharedState.globalPositions) || !sharedState.globalPositions.length) return;
+    const positions = getSafePositions();
+    if (!positions || !positions.length) return;
     if (typeof isSubmittingOrder !== "undefined" && isSubmittingOrder) return;
 
     const now = Date.now();
-    const expiredOptions = sharedState.globalPositions.filter(
+    const expiredOptions = positions.filter(
       (p) => p && p.mode === "options" && p.status !== "pending_limit" && now >= (Number(p.expiresAt) || parseExpiryMs(p))
     );
 
     if (!expiredOptions.length) return;
 
     for (const optPos of expiredOptions) {
-      if (!sharedState.globalPositions.some((p) => p && p.id === optPos.id)) continue;
+      const curPositions = getSafePositions();
+      if (!curPositions || !curPositions.some((p) => p && p.id === optPos.id)) continue;
       if (typeof recentlyClosedIds !== "undefined" && recentlyClosedIds.has(optPos.id)) continue;
 
       const calc = typeof computePositionPnL === "function"
@@ -5451,22 +5699,24 @@ document.getElementById("calSearchInput")?.addEventListener("input", (e) => {
 // ON-DEMAND MENU / TAB CONTROLLER (PERSISTED IN LOCALSTORAGE & URL HASH)
 // ============================================================================
 const ACTIVE_MENU_STORAGE_KEY = "vongtrade_active_menu_v1";
-const VALID_MENUS = ["overview", "trade", "wallet", "history"];
+var VALID_MENUS = ["overview", "trade", "wallet", "history"];
 
 function resolveInitialMenu() {
+  const menuList = Array.isArray(window.VALID_MENUS) ? window.VALID_MENUS : ["overview", "trade", "wallet", "history"];
   try {
     const hashMenu = String(window.location.hash || "").replace(/^#menu=/i, "").replace(/^#/, "").trim().toLowerCase();
-    if (VALID_MENUS.includes(hashMenu)) return hashMenu;
+    if (menuList.includes(hashMenu)) return hashMenu;
   } catch (_) {}
   try {
     const savedMenu = String(localStorage.getItem(ACTIVE_MENU_STORAGE_KEY) || "").trim().toLowerCase();
-    if (VALID_MENUS.includes(savedMenu)) return savedMenu;
+    if (menuList.includes(savedMenu)) return savedMenu;
   } catch (_) {}
   return "overview";
 }
 
 function switchVongTradeMenu(menuKey, syncUrl = true) {
-  const target = VALID_MENUS.includes(String(menuKey || "").toLowerCase())
+  const menuList = Array.isArray(window.VALID_MENUS) ? window.VALID_MENUS : ["overview", "trade", "wallet", "history"];
+  const target = menuList.includes(String(menuKey || "").toLowerCase())
     ? String(menuKey).toLowerCase()
     : "overview";
 
