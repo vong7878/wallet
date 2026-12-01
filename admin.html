@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VongTrade Global — Admin Access</title>
+<title>VongTrade Global — Admin Approval & Rate Control</title>
 <style>
   :root {
     --bg: #0b101b;
@@ -23,57 +23,10 @@
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Lao", "Noto Sans Thai", sans-serif;
-    background: radial-gradient(circle at top left, rgba(129, 140, 248, 0.14), transparent 45%), var(--bg);
+    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%), var(--bg);
     color: var(--text);
     line-height: 1.5;
   }
-  .lock-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .lock-card {
-    width: 100%;
-    max-width: 390px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    display: grid;
-    gap: 14px;
-  }
-  .lock-title {
-    margin: 0;
-    font-size: 1.15rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .pass-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .pass-wrap input {
-    width: 100%;
-    padding-right: 44px;
-  }
-  .eye-btn {
-    position: absolute;
-    right: 6px;
-    background: transparent;
-    border: none;
-    color: var(--muted);
-    padding: 6px 8px;
-    font-size: 0.9rem;
-  }
-  .eye-btn:hover { color: var(--text); }
-  #adminAppShell { display: none; }
-
   header {
     position: sticky;
     top: 0;
@@ -99,8 +52,8 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent-2), var(--warn));
-    box-shadow: 0 0 12px var(--accent-2);
+    background: linear-gradient(135deg, var(--accent), var(--ok));
+    box-shadow: 0 0 12px var(--accent);
   }
   .controls {
     display: flex;
@@ -108,7 +61,7 @@
     gap: 10px;
     align-items: center;
   }
-  select, input, textarea, button {
+  select, input, button {
     font-family: inherit;
     color: var(--text);
     background: var(--panel-2);
@@ -117,7 +70,7 @@
     padding: 9px 12px;
     font-size: 0.92rem;
   }
-  select:focus, input:focus, textarea:focus {
+  select:focus, input:focus {
     outline: none;
     border-color: var(--accent);
   }
@@ -173,19 +126,6 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .kpi-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-  }
-  .stat {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .stat-label { font-size: 0.8rem; color: var(--muted); }
-  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
   .form-grid {
     display: grid;
     gap: 12px;
@@ -195,6 +135,19 @@
     gap: 6px;
     font-size: 0.86rem;
     color: var(--muted);
+  }
+  .rate-channel-box {
+    background: rgba(9, 14, 24, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .rate-pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
   table {
     width: 100%;
@@ -270,214 +223,185 @@
     border-radius: 10px;
   }
   .hint { font-size: 0.8rem; color: var(--muted); }
-  .err-msg { font-size: 0.84rem; color: #fca5a5; min-height: 18px; }
 </style>
 </head>
 <body>
-<div id="adminLockScreen" class="lock-screen">
-  <form id="adminPinForm" class="lock-card" autocomplete="off">
-    <h1 class="lock-title">
-      <span data-i18n="lockTitle">Admin Password Login</span>
-      <select id="lockLangSelect" aria-label="Language">
-        <option value="lo">🇱🇦 ລາວ</option>
-        <option value="th">🇹🇭 ไทย</option>
-        <option value="vi">🇻🇳 Tiếng Việt</option>
-        <option value="en">🇺🇸 English</option>
-        <option value="zh">🇨🇳 中文</option>
-        <option value="ko">🇰🇷 한국어</option>
-      </select>
-    </h1>
-    <p class="hint" data-i18n="lockSubtitle">Enter admin password to unlock management tools.</p>
-    <label>
-      <span data-i18n="passwordLabel">Password</span>
-      <div class="pass-wrap">
-        <input
-          id="adminPassInput"
-          type="password"
-          inputmode="numeric"
-          autocomplete="new-password"
-          placeholder="••••••••"
-          required
-        />
-        <button id="togglePassVisBtn" class="eye-btn" type="button" aria-label="Show/Hide Password">👁</button>
-      </div>
-    </label>
-    <div id="lockErrorMsg" class="err-msg"></div>
-    <button class="btn-primary" type="submit" data-i18n="unlockBtn">Unlock Admin</button>
-    <a href="user.html" style="text-align:center;"><button class="btn-ghost" type="button" style="width:100%;">← User Web</button></a>
-  </form>
-</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCZXmqa-gfyUJzQz9WCLP3u_cZbetX5rMo",
+  authDomain: "vongtrade-app.firebaseapp.com",
+  projectId: "vongtrade-app",
+  storageBucket: "vongtrade-app.firebasestorage.app",
+  messagingSenderId: "869414169215",
+  appId: "1:869414169215:web:f84e6f8bd8f29f4d106d4a",
+  measurementId: "G-FCXR8GXMYE"
+};
+const FIREBASE_CONFIG = firebaseConfig;
 
-<div id="adminAppShell">
-  <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>VongTrade Global — <span data-i18n="roleAdmin">Admin View</span></span>
-    </div>
-    <div class="controls">
-      <select id="langSelect" aria-label="Language">
-        <option value="lo">🇱🇦 ລາວ</option>
-        <option value="th">🇹🇭 ไทย</option>
-        <option value="vi">🇻🇳 Tiếng Việt</option>
-        <option value="en">🇺🇸 English</option>
-        <option value="zh">🇨🇳 中文</option>
-        <option value="ko">🇰🇷 한국어</option>
-      </select>
-      <button id="lockAdminBtn" class="btn-ghost" type="button" data-i18n="lockNowBtn">Lock</button>
-      <a href="user.html"><button class="btn-primary" type="button">User Web ↗</button></a>
-    </div>
-  </header>
+if (typeof firebase !== "undefined" && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+</script>
 
-  <main class="container">
-    <section class="card">
+<header>
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>VongTrade Global — <span data-i18n="roleAdmin">Admin Panel</span></span>
+  </div>
+  <div class="controls">
+    <select id="langSelect" aria-label="Language">
+      <option value="lo">🇱🇦 ລາວ</option>
+      <option value="th">🇹🇭 ไทย</option>
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+      <option value="en">🇺🇸 English</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ko">🇰🇷 한국어</option>
+    </select>
+    <button id="googleSignInBtn" class="btn-primary" type="button" data-i18n="googleSignInBtn">Sign in with Google</button>
+    <button id="googleSignOutBtn" class="btn-ghost" type="button" style="display:none;" data-i18n="googleSignOutBtn">Sign out</button>
+    <a href="user (2).html"><button class="btn-ghost" type="button">User Web ↗</button></a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="grid-2">
+    <div class="card">
       <h2 class="card-title">
-        <span data-i18n="adminOverviewTitle">Admin Overview & Real-Time Queue</span>
+        <span data-i18n="adminControlTitle">Admin Control & Live Sync</span>
+        <span class="hint" id="googleUserBadge">Not signed in with Google</span>
         <span class="hint" id="syncStatusText">Google Sheets Sync</span>
       </h2>
-      <div class="kpi-row">
-        <div class="stat">
-          <div class="stat-label" data-i18n="pendingCountLabel">Pending Requests</div>
-          <div class="stat-val" id="kpiPending">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="approvedVolumeLabel">Approved Volume (USD)</div>
-          <div class="stat-val" id="kpiApprovedVol">$0.00</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="trackedUsersLabel">Tracked Users</div>
-          <div class="stat-val" id="kpiUsers">0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="activeGlobalPosLabel">Active Global Positions / Bots</div>
-          <div class="stat-val" id="kpiPositions">0</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="card-title">
-        <span>ແກ້ໄຂເລດຊ່ອງທາງຝາກ-ຖອນ (Edit Channel Exchange Rates)</span>
-        <span class="hint" id="rateSyncBadge">ຊິ້ງໄປຫາ User & Google Sheets</span>
-      </h2>
-      <div class="grid-2" style="gap:12px;">
-        <label>
-          <span>BCEL / Bank Transfer (LAK per 1 USD)</span>
-          <input id="rateLakInput" type="number" min="0.0001" step="1" value="21800" />
-        </label>
-        <label>
-          <span>QR PromptPay / VietQR (THB per 1 USD)</span>
-          <input id="rateThbInput" type="number" min="0.0001" step="0.01" value="34.5" />
-        </label>
-        <label>
-          <span>USDT (TRC20 / BEP20) (USD per 1 USD)</span>
-          <input id="rateUsdtInput" type="number" min="0.0001" step="0.0001" value="1" />
-        </label>
-      </div>
-      <div class="hint" id="activeRatesSummary" style="margin-top:10px;"></div>
-      <div class="actions" style="margin-top:12px;">
-        <button id="saveRatesBtn" class="btn-primary" type="button">ບັນທຶກ & ຊິ້ງເລດໄປ User</button>
-        <button id="resetRatesBtn" class="btn-ghost" type="button">ຄືນຄ່າເລດເລີ່ມຕົ້ນ</button>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <div class="card">
-        <h2 class="card-title" data-i18n="manualWalletTitle">Manual User Wallet Adjustment</h2>
-        <div class="form-grid">
-          <label>
-            <span data-i18n="targetUserLabel">Target User ID</span>
-            <input id="adjUserId" type="text" value="user_saisathone" />
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <label style="flex:1;">
+            <span data-i18n="adminRoomLabel">Admin Session</span>
+            <select id="adminRoomSelect" disabled></select>
           </label>
-          <div class="grid-2" style="gap:10px;">
+          <button id="addAdminRoomBtn" class="btn-ghost" type="button" style="display:none;" data-i18n="addRoomBtn">+ Add Room</button>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <label>
+            <span data-i18n="targetUserLabel">Target Google Account (Google UID)</span>
+            <select id="targetUserSelect"></select>
+          </label>
+          <label>
+            <span data-i18n="targetWalletLabel">Target Wallet</span>
+            <select id="targetWalletSelect">
+              <option value="real">REAL Wallet</option>
+              <option value="demo">DEMO Wallet</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span data-i18n="manualAdjustLabel">Manual Balance Adjustment (USD, +/-)</span>
+          <div style="display:flex;gap:8px;">
+            <input id="manualAdjustInput" type="number" step="0.01" placeholder="e.g. 50 or -20" style="flex:1;" />
+            <button id="manualAdjustBtn" class="btn-primary" type="button" data-i18n="applyAdjustBtn">Apply</button>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <span data-i18n="rateManagerTitle">Exchange Rate Control (Deposit High / Withdraw Low)</span>
+        <span class="hint">Per 1 USD</span>
+      </h2>
+      <div class="form-grid">
+        <div class="rate-channel-box">
+          <strong>BCEL / Bank Transfer (LAK)</strong>
+          <div class="rate-pair-grid">
             <label>
-              <span data-i18n="adjWalletLabel">Wallet</span>
-              <select id="adjWalletMode">
-                <option value="real">REAL</option>
-                <option value="demo">DEMO</option>
-              </select>
+              <span>Deposit Rate (ຝາກສູງ — LAK)</span>
+              <input id="rateLakDepositInput" type="number" min="0.0001" step="0.01" value="21900" />
             </label>
             <label>
-              <span data-i18n="adjDeltaLabel">Delta Amount (+/- USD)</span>
-              <input id="adjDelta" type="number" step="0.01" placeholder="50 or -20" />
+              <span>Withdraw Rate (ຖອນຕ່ຳ — LAK)</span>
+              <input id="rateLakWithdrawInput" type="number" min="0.0001" step="0.01" value="21600" />
             </label>
           </div>
-          <button id="applyAdjBtn" class="btn-primary" type="button" data-i18n="applyAdjBtn">Apply Balance Adjustment</button>
         </div>
-      </div>
 
-      <div class="card">
-        <h2 class="card-title" data-i18n="userBalancesListTitle">User Wallets (Real-Time)</h2>
-        <div style="overflow-x:auto;max-height:240px;overflow-y:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="colUser">User</th>
-                <th data-i18n="realBalanceLabel">REAL</th>
-                <th data-i18n="demoBalanceLabel">DEMO</th>
-              </tr>
-            </thead>
-            <tbody id="adminWalletsBody"></tbody>
-          </table>
+        <div class="rate-channel-box">
+          <strong>QR PromptPay / VietQR (THB)</strong>
+          <div class="rate-pair-grid">
+            <label>
+              <span>Deposit Rate (ຝາກສູງ — THB)</span>
+              <input id="rateThbDepositInput" type="number" min="0.0001" step="0.01" value="34.8" />
+            </label>
+            <label>
+              <span>Withdraw Rate (ຖອນຕ່ຳ — THB)</span>
+              <input id="rateThbWithdrawInput" type="number" min="0.0001" step="0.01" value="34.2" />
+            </label>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card">
-      <h2 class="card-title">
-        <span data-i18n="queueTitle">Deposit / Withdraw Approval Queue</span>
-        <div class="actions">
-          <select id="filterStatus" aria-label="Filter Status">
-            <option value="all" data-i18n="filterAll">All</option>
-            <option value="pending" data-i18n="filterPending">Pending</option>
-            <option value="approved" data-i18n="filterApproved">Approved</option>
-            <option value="rejected" data-i18n="filterRejected">Rejected</option>
-          </select>
-          <input id="searchUser" type="search" placeholder="Search User ID..." />
+        <div class="rate-channel-box">
+          <strong>VietQR / VN Bank (VND)</strong>
+          <div class="rate-pair-grid">
+            <label>
+              <span>Deposit Rate (ຝາກສູງ — VND)</span>
+              <input id="rateVndDepositInput" type="number" min="0.0001" step="0.01" value="25500" />
+            </label>
+            <label>
+              <span>Withdraw Rate (ຖອນຕ່ຳ — VND)</span>
+              <input id="rateVndWithdrawInput" type="number" min="0.0001" step="0.01" value="25100" />
+            </label>
+          </div>
         </div>
-      </h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colTime">Time</th>
-              <th data-i18n="colUser">User</th>
-              <th data-i18n="colType">Type</th>
-              <th data-i18n="colWallet">Wallet</th>
-              <th data-i18n="colAmount">Amount</th>
-              <th data-i18n="colRate">Rate & Converted</th>
-              <th data-i18n="colMethod">Method & Ref</th>
-              <th data-i18n="colSlip">Slip</th>
-              <th data-i18n="colStatus">Status</th>
-              <th data-i18n="colActions">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="adminRequestsBody"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <section class="card">
-      <h2 class="card-title" data-i18n="globalPositionsMonitorTitle">Live Global Positions, Copy & Bots</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colTime">Time</th>
-              <th data-i18n="colUser">User</th>
-              <th data-i18n="colMode">Mode</th>
-              <th data-i18n="colCoin">Coin</th>
-              <th data-i18n="colSide">Side</th>
-              <th data-i18n="colSize">Size</th>
-              <th data-i18n="colEntry">Entry</th>
-              <th data-i18n="colExtra">Details</th>
-            </tr>
-          </thead>
-          <tbody id="adminGlobalPosBody"></tbody>
-        </table>
+        <div class="rate-channel-box">
+          <strong>USDT (TRC20 / BEP20) (USD)</strong>
+          <div class="rate-pair-grid">
+            <label>
+              <span>Deposit Rate (USD)</span>
+              <input id="rateUsdtDepositInput" type="number" min="0.0001" step="0.0001" value="1" />
+            </label>
+            <label>
+              <span>Withdraw Rate (USD)</span>
+              <input id="rateUsdtWithdrawInput" type="number" min="0.0001" step="0.0001" value="1" />
+            </label>
+          </div>
+        </div>
+
+        <button id="saveRatesBtn" class="btn-primary" type="button" data-i18n="saveRatesBtn">Save & Sync Rates</button>
       </div>
-    </section>
-  </main>
-</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span data-i18n="adminQueueTitle">Deposit / Withdraw Approval Queue</span>
+      <select id="filterStatusSelect">
+        <option value="all">All Status</option>
+        <option value="pending" selected>PENDING</option>
+        <option value="approved">APPROVED</option>
+        <option value="rejected">REJECTED</option>
+      </select>
+    </h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="colTime">Time</th>
+            <th data-i18n="colUser">User</th>
+            <th data-i18n="colType">Type</th>
+            <th data-i18n="colWallet">Wallet</th>
+            <th data-i18n="colAmount">Amount</th>
+            <th data-i18n="colRate">Rate</th>
+            <th data-i18n="colMethod">Method & Ref</th>
+            <th data-i18n="colSlip">Slip</th>
+            <th data-i18n="colStatus">Status</th>
+            <th data-i18n="colActions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminRequestsBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
 
 <div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-card">
@@ -495,254 +419,123 @@
 const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyN-r6ATlw0hGRAA8rpVptvurfNJ7O5KILpVQTt5zwQpc7d8fbz3w7rgcJ6R9vRkJk/exec";
 const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
 const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
-const ADMIN_SESSION_KEY = "vongtrade_admin_unlocked_session_v1";
-// SHA-256 digest of the configured admin passcode
-const ADMIN_PASS_SHA256 = "46545bc681049901359e5cf1088f95757e097d0dd5c52022a091846ec5670e1d";
+const ADMIN_GOOGLE_EMAILS = [];
 
 const DEFAULT_CHANNEL_RATES = {
-  "BCEL / Bank Transfer": { rate: 21800, currency: "LAK" },
-  "QR PromptPay / VietQR": { rate: 34.5, currency: "THB" },
-  "USDT (TRC20 / BEP20)": { rate: 1, currency: "USD" }
+  "BCEL / Bank Transfer": { depositRate: 21900, withdrawRate: 21600, rate: 21800, currency: "LAK" },
+  "QR PromptPay / VietQR": { depositRate: 34.8, withdrawRate: 34.2, rate: 34.5, currency: "THB" },
+  "VietQR / VN Bank (VND)": { depositRate: 25500, withdrawRate: 25100, rate: 25300, currency: "VND" },
+  "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USD" }
 };
 
 const I18N = {
   lo: {
-    lockTitle: "ເຂົ້າສູ່ລະບົບ Admin",
-    lockSubtitle: "ກະລຸນາປ້ອນລະຫັດຜ່ານເພື່ອເຂົ້າໃຊ້ງານໜ້າ Admin.",
-    passwordLabel: "ລະຫັດຜ່ານ",
-    unlockBtn: "ເຂົ້າສູ່ລະບົບ",
-    invalidPassMsg: "ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ",
-    lockNowBtn: "ລັອກໜ້າຈໍ",
     roleAdmin: "ໜ້າຜູ້ດູແລລະບົບ (Admin)",
-    adminOverviewTitle: "ພາບລວມ & ຄິວກວດສອບແບບ Real-Time",
-    pendingCountLabel: "ລາຍການລໍຖ້າກວດສອບ",
-    approvedVolumeLabel: "ຍອດອະນຸມັດແລ້ວ (USD)",
-    trackedUsersLabel: "ຈຳນວນຜູ້ໃຊ້ໃນລະບົບ",
-    activeGlobalPosLabel: "ອໍເດີ / Copy / Bot ທີ່ເປີດຢູ່",
-    manualWalletTitle: "ປັບຍອດເງິນຜູ້ໃຊ້ດ້ວຍຕົນເອງ",
-    targetUserLabel: "ລະຫັດຜູ້ໃຊ້ເປົ້າໝາຍ (User ID)",
-    adjWalletLabel: "ກະເປົາ",
-    adjDeltaLabel: "ຍອດເພີ່ມ / ຫຼຸດ (+/- USD)",
-    applyAdjBtn: "ບັນທຶກການປັບຍອດເງິນ",
-    userBalancesListTitle: "ລາຍຊື່ກະເປົາຜູ້ໃຊ້ (Real-Time)",
-    queueTitle: "ຄິວອະນຸມັດຝາກ-ຖອນ & ກວດສອບບິນ",
-    globalPositionsMonitorTitle: "ລາຍການ Spot / Futures / Options / Copy / Bot ແບບສົດ",
-    filterAll: "ທັງໝົດ",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
+    adminControlTitle: "ຄວບຄຸມລະບົບ Admin & ຊິ້ງສົດ",
+    adminRoomLabel: "ບັນຊີ Admin",
+    addRoomBtn: "+ ເພີ່ມຫ້ອງ",
+    roomBadgePrefix: "ບັນຊີ: ",
+    targetUserLabel: "ບັນຊີຜູ້ໃຊ້ເປົ້າໝາຍ (Google UID)",
+    targetWalletLabel: "ກະເປົາເປົ້າໝາຍ",
+    manualAdjustLabel: "ປັບຍອດເງິນດ້ວຍມື (USD, +/-)",
+    applyAdjustBtn: "ບັນທຶກຍອດ",
+    rateManagerTitle: "ຕັ້ງຄ່າເລດ (ຝາກສູງ ຖອນຕ່ຳ)",
+    saveRatesBtn: "ບັນທຶກ & ຊິ້ງເລດ",
+    ratesSavedToast: "ບັນທຶກເລດຝາກ-ຖອນ (LAK / THB / VND / USD) ແລະ ຊິ້ງໄປຫາ User ແລ້ວ",
+    adminQueueTitle: "ຄິວອະນຸມັດລາຍການຝາກ-ຖອນ",
     colTime: "ເວລາ",
     colUser: "ຜູ້ໃຊ້",
     colType: "ປະເພດ",
     colWallet: "ກະເປົາ",
     colAmount: "ຈຳນວນ",
-    colRate: "ເລດ & ຍອດແປງ",
+    colRate: "ເລດ",
     colMethod: "ຊ່ອງທາງ & ຂໍ້ມູນ",
     colSlip: "ບິນ",
     colStatus: "ສະຖານະ",
     colActions: "ຈັດການ",
-    colMode: "ຮູບແບບ",
-    colCoin: "ຫຼຽນ",
-    colSide: "ຝັ່ງ",
-    colSize: "ຂະໜາດ",
-    colEntry: "ລາຄາເຂົ້າ",
-    colExtra: "ລາຍລະອຽດ",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
+    slipModalTitle: "ຮູບບິນຫຼັກຖານການໂອນ",
     approveBtn: "ອະນຸມັດ",
     rejectBtn: "ປະຕິເສດ",
-    rejectPrompt: "ລະບຸເຫດຜົນທີ່ປະຕິເສດ (ຖ້າມີ):",
-    slipModalTitle: "ຮູບບິນຫຼັກຖານການໂອນ",
     noSlip: "ບໍ່ມີບິນ",
-    emptyText: "ຍັງບໍ່ມີລາຍການ",
+    emptyText: "ບໍ່ມີລາຍການ",
     approvedToast: "ອະນຸມັດລາຍການແລະອັບເດດຍອດເງິນແລ້ວ",
     rejectedToast: "ປະຕິເສດລາຍການແລ້ວ",
-    insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ",
-    adjSuccessToast: "ປັບຍອດເງິນສຳເລັດແລ້ວ",
-    ratesSavedToast: "ບັນທຶກແລະຊິ້ງເລດໄປຫາຝັ່ງ User ແລ້ວ",
-    ratesResetToast: "ຄືນຄ່າເລດເລີ່ມຕົ້ນແລ້ວ"
-  },
-  th: {
-    lockTitle: "เข้าสู่ระบบ Admin",
-    lockSubtitle: "กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานหน้าผู้ดูแลระบบ",
-    passwordLabel: "รหัสผ่าน",
-    unlockBtn: "เข้าสู่ระบบ",
-    invalidPassMsg: "รหัสผ่านไม่ถูกต้อง",
-    lockNowBtn: "ล็อกหน้าจอ",
-    roleAdmin: "ฝั่งผู้ดูแลระบบ (Admin)",
-    adminOverviewTitle: "ภาพรวมและคิวตรวจสอบแบบ Real-Time",
-    pendingCountLabel: "รายการรออนุมัติ",
-    approvedVolumeLabel: "ยอดอนุมัติแล้ว (USD)",
-    trackedUsersLabel: "จำนวนผู้ใช้ในระบบ",
-    activeGlobalPosLabel: "สถานะ / Copy / Bot ที่เปิดอยู่",
-    manualWalletTitle: "ปรับยอดเงินผู้ใช้ด้วยตนเอง",
-    targetUserLabel: "รหัสผู้ใช้เป้าหมาย (User ID)",
-    adjWalletLabel: "กระเป๋า",
-    adjDeltaLabel: "ยอดเพิ่ม / ลด (+/- USD)",
-    applyAdjBtn: "บันทึกการปรับยอดเงิน",
-    userBalancesListTitle: "รายชื่อกระเป๋าผู้ใช้ (Real-Time)",
-    queueTitle: "คิวอนุมัติฝาก-ถอน & ตรวจสลิป",
-    globalPositionsMonitorTitle: "รายการ Spot / Futures / Options / Copy / Bot แบบสด",
-    filterAll: "ทั้งหมด",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
-    colTime: "เวลา",
-    colUser: "ผู้ใช้",
-    colType: "ประเภท",
-    colWallet: "กระเป๋า",
-    colAmount: "จำนวน",
-    colRate: "เรท & ยอดแปลง",
-    colMethod: "ช่องทาง & รายละเอียด",
-    colSlip: "สลิป",
-    colStatus: "สถานะ",
-    colActions: "จัดการ",
-    colMode: "โหมด",
-    colCoin: "เหรียญ",
-    colSide: "ฝั่ง",
-    colSize: "ขนาด",
-    colEntry: "ราคาเข้า",
-    colExtra: "รายละเอียด",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
-    approveBtn: "อนุมัติ",
-    rejectBtn: "ปฏิเสธ",
-    rejectPrompt: "ระบุเหตุผลที่ปฏิเสธ (ถ้ามี):",
-    slipModalTitle: "รูปสลิปหลักฐานการโอน",
-    noSlip: "ไม่มีสลิป",
-    emptyText: "ยังไม่มีรายการ",
-    approvedToast: "อนุมัติรายการและอัปเดตยอดเงินแล้ว",
-    rejectedToast: "ปฏิเสธรายการแล้ว",
-    insufficientToast: "ยอดเงินไม่เพียงพอ",
-    adjSuccessToast: "ปรับยอดเงินเรียบร้อยแล้ว",
-    ratesSavedToast: "บันทึกและซิงก์เรทไปฝั่ง User แล้ว",
-    ratesResetToast: "คืนค่าเรทเริ่มต้นแล้ว"
+    insufficientToast: "ຍອດເງິນ REAL ຂອງຜູ້ໃຊ້ບໍ່ພຽງພໍສຳລັບການຖອນ",
+    adjustedToast: "ປັບຍອດເງິນສຳເລັດແລ້ວ",
+    googleSignInBtn: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google",
+    googleSignOutBtn: "ອອກຈາກລະບົບ",
+    notSignedIn: "ກະລຸນາເຂົ້າສູ່ລະບົບດ້ວຍ Google Admin ກ່ອນ",
+    signedInAs: "ເຂົ້າສູ່ລະບົບແລ້ວ: ",
+    googleLoginSuccess: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google ສຳເລັດແລ້ວ",
+    googleLoginFail: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google ບໍ່ສຳເລັດ",
+    googleNotAdmin: "ບັນຊີ Google ນີ້ບໍ່ມີສິດ Admin",
+    firebaseNotConfigured: "ກະລຸນາຕັ້ງຄ່າ FIREBASE_CONFIG ກ່ອນ"
   },
   en: {
-    lockTitle: "Admin Password Login",
-    lockSubtitle: "Enter admin password to unlock management tools.",
-    passwordLabel: "Password",
-    unlockBtn: "Unlock Admin",
-    invalidPassMsg: "Invalid password",
-    lockNowBtn: "Lock",
-    roleAdmin: "Admin View",
-    adminOverviewTitle: "Admin Overview & Real-Time Queue",
-    pendingCountLabel: "Pending Requests",
-    approvedVolumeLabel: "Approved Volume (USD)",
-    trackedUsersLabel: "Tracked Users",
-    activeGlobalPosLabel: "Active Global Positions / Bots",
-    manualWalletTitle: "Manual User Wallet Adjustment",
-    targetUserLabel: "Target User ID",
-    adjWalletLabel: "Wallet",
-    adjDeltaLabel: "Delta Amount (+/- USD)",
-    applyAdjBtn: "Apply Balance Adjustment",
-    userBalancesListTitle: "User Wallets (Real-Time)",
-    queueTitle: "Deposit / Withdraw Approval Queue",
-    globalPositionsMonitorTitle: "Live Spot / Futures / Options / Copy / Bot Positions",
-    filterAll: "All",
-    filterPending: "Pending",
-    filterApproved: "Approved",
-    filterRejected: "Rejected",
+    roleAdmin: "Admin Panel",
+    adminControlTitle: "Admin Control & Live Sync",
+    adminRoomLabel: "Admin Session",
+    addRoomBtn: "+ Add Room",
+    roomBadgePrefix: "Account: ",
+    targetUserLabel: "Target Google Account (Google UID)",
+    targetWalletLabel: "Target Wallet",
+    manualAdjustLabel: "Manual Balance Adjustment (USD, +/-)",
+    applyAdjustBtn: "Apply",
+    rateManagerTitle: "Exchange Rate Control (Deposit High / Withdraw Low)",
+    saveRatesBtn: "Save & Sync Rates",
+    ratesSavedToast: "Deposit/Withdraw rates saved and synced to User",
+    adminQueueTitle: "Deposit / Withdraw Approval Queue",
     colTime: "Time",
     colUser: "User",
     colType: "Type",
     colWallet: "Wallet",
     colAmount: "Amount",
-    colRate: "Rate & Converted",
+    colRate: "Rate",
     colMethod: "Method & Ref",
     colSlip: "Slip",
     colStatus: "Status",
     colActions: "Actions",
-    colMode: "Mode",
-    colCoin: "Coin",
-    colSide: "Side",
-    colSize: "Size",
-    colEntry: "Entry",
-    colExtra: "Details",
-    realBalanceLabel: "REAL (USD)",
-    demoBalanceLabel: "DEMO (USD)",
+    slipModalTitle: "Transfer Slip Preview",
     approveBtn: "Approve",
     rejectBtn: "Reject",
-    rejectPrompt: "Optional rejection reason:",
-    slipModalTitle: "Transfer Slip Preview",
     noSlip: "No slip",
-    emptyText: "No requests yet",
-    approvedToast: "Request approved and balance updated",
-    rejectedToast: "Request rejected",
-    insufficientToast: "Insufficient balance",
-    adjSuccessToast: "Balance adjusted",
-    ratesSavedToast: "Exchange rates saved & synced to User",
-    ratesResetToast: "Default exchange rates restored"
+    emptyText: "No requests",
+    approvedToast: "Approved and updated balance",
+    rejectedToast: "Rejected request",
+    insufficientToast: "Insufficient user REAL balance for withdrawal",
+    adjustedToast: "Balance adjusted",
+    googleSignInBtn: "Sign in with Google",
+    googleSignOutBtn: "Sign out",
+    notSignedIn: "Please sign in with a Google Admin account first",
+    signedInAs: "Signed in: ",
+    googleLoginSuccess: "Signed in with Google",
+    googleLoginFail: "Google Sign-In failed",
+    googleNotAdmin: "This Google account is not authorized as Admin",
+    firebaseNotConfigured: "Please configure FIREBASE_CONFIG first"
   }
 };
-I18N.vi = { ...I18N.en, colRate: "Tỷ giá & Quy đổi" };
-I18N.zh = { ...I18N.en, colRate: "汇率与折算" };
-I18N.ko = { ...I18N.en, colRate: "환율 및 환산" };
+I18N.th = { ...I18N.en, roleAdmin: "ฝั่งผู้ดูแลระบบ (Admin)", saveRatesBtn: "บันทึก & ซิงก์เรท", approveBtn: "อนุมัติ", rejectBtn: "ปฏิเสธ" };
+I18N.vi = { ...I18N.en, roleAdmin: "Quản trị viên (Admin)", saveRatesBtn: "Lưu & Đồng bộ tỷ giá", approveBtn: "Duyệt", rejectBtn: "Từ chối" };
+I18N.zh = { ...I18N.en, roleAdmin: "管理员后台 (Admin)", saveRatesBtn: "保存并同步汇率", approveBtn: "批准", rejectBtn: "拒绝" };
+I18N.ko = { ...I18N.en, roleAdmin: "관리자 화면 (Admin)", saveRatesBtn: "환율 저장 및 동기화", approveBtn: "승인", rejectBtn: "거절" };
 
 const sharedState = {
   lang: "lo",
   walletMode: "real",
-  users: {
-    user_saisathone: { real: 250.0, demo: 10000.0 }
-  },
+  users: {},
   requests: [],
   globalPositions: [],
   channelRates: { ...DEFAULT_CHANNEL_RATES }
 };
 
+let currentGoogleUser = null;
 let realtimeChannel = null;
 let sheetsPollTimer = null;
 let isApplyingRemoteSync = false;
 
-async function sha256Hex(plainText) {
-  const enc = new TextEncoder().encode(String(plainText || ""));
-  const buf = await crypto.subtle.digest("SHA-256", enc);
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function setAdminUnlocked(unlocked) {
-  const lockEl = document.getElementById("adminLockScreen");
-  const appEl = document.getElementById("adminAppShell");
-  if (unlocked) {
-    sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-    lockEl.style.display = "none";
-    appEl.style.display = "block";
-    renderAdminAll();
-    syncFromGoogleSheets(renderAdminAll);
-  } else {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    lockEl.style.display = "flex";
-    appEl.style.display = "none";
-    const passInput = document.getElementById("adminPassInput");
-    if (passInput) {
-      passInput.value = "";
-      passInput.type = "password";
-    }
-  }
-}
-
-document.getElementById("togglePassVisBtn").addEventListener("click", () => {
-  const inp = document.getElementById("adminPassInput");
-  inp.type = inp.type === "password" ? "text" : "password";
-});
-
-document.getElementById("adminPinForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const inp = document.getElementById("adminPassInput");
-  const errEl = document.getElementById("lockErrorMsg");
-  const digest = await sha256Hex(inp.value.trim());
-  inp.value = "";
-  if (digest === ADMIN_PASS_SHA256) {
-    errEl.textContent = "";
-    setAdminUnlocked(true);
-  } else {
-    errEl.textContent = t("invalidPassMsg");
-  }
-});
-
-document.getElementById("lockAdminBtn").addEventListener("click", () => {
-  setAdminUnlocked(false);
-});
+const auth = (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length)
+  ? firebase.auth()
+  : null;
 
 function t(key) {
   return (I18N[sharedState.lang] && I18N[sharedState.lang][key]) || I18N.en[key] || key;
@@ -758,12 +551,46 @@ function showToast(msg) {
   setTimeout(() => el.remove(), 4200);
 }
 
-function ensureUser(uid) {
-  const clean = (uid || "guest_user").trim();
+function isGoogleAdminUser(gUser) {
+  if (!gUser || !gUser.uid) return false;
+  if (!Array.isArray(ADMIN_GOOGLE_EMAILS) || ADMIN_GOOGLE_EMAILS.length === 0) return true;
+  const email = String(gUser.email || "").trim().toLowerCase();
+  return ADMIN_GOOGLE_EMAILS.map((e) => String(e).trim().toLowerCase()).includes(email);
+}
+
+function getAuthenticatedAdminUid() {
+  if (!currentGoogleUser || !currentGoogleUser.uid || !isGoogleAdminUser(currentGoogleUser)) return "";
+  return "google_" + String(currentGoogleUser.uid).trim();
+}
+
+function ensureGoogleUser(uid) {
+  const clean = String(uid || "").trim();
+  if (!clean.startsWith("google_")) return "";
   if (!sharedState.users[clean]) {
     sharedState.users[clean] = { real: 0, demo: 10000 };
   }
   return clean;
+}
+
+function requireAdminGoogleLogin() {
+  const adminUid = getAuthenticatedAdminUid();
+  if (!adminUid) {
+    showToast(t("notSignedIn"));
+    return false;
+  }
+  return true;
+}
+
+function setAdminLockedByGoogleAuth(isAuthorizedAdmin) {
+  const mainEl = document.querySelector("main.container");
+  const adminSel = document.getElementById("adminRoomSelect");
+  const addBtn = document.getElementById("addAdminRoomBtn");
+  if (mainEl) {
+    mainEl.style.opacity = isAuthorizedAdmin ? "1" : "0.35";
+    mainEl.style.pointerEvents = isAuthorizedAdmin ? "auto" : "none";
+  }
+  if (adminSel) adminSel.disabled = true;
+  if (addBtn) addBtn.style.display = "none";
 }
 
 function broadcastLocalStateSync() {
@@ -807,32 +634,23 @@ function loadSharedState() {
     const parsed = JSON.parse(raw);
     if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
     if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
-    if (parsed.users) sharedState.users = parsed.users;
-    if (Array.isArray(parsed.requests)) sharedState.requests = parsed.requests;
-    if (Array.isArray(parsed.globalPositions)) sharedState.globalPositions = parsed.globalPositions;
     if (parsed.channelRates && typeof parsed.channelRates === "object") {
       sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
     }
+    if (parsed.users) {
+      const cleanUsers = {};
+      Object.keys(parsed.users).forEach((k) => {
+        if (String(k).startsWith("google_")) cleanUsers[k] = parsed.users[k];
+      });
+      sharedState.users = cleanUsers;
+    }
+    if (Array.isArray(parsed.requests)) {
+      sharedState.requests = parsed.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
+    }
+    if (Array.isArray(parsed.globalPositions)) {
+      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
+    }
   } catch (_) {}
-}
-
-function renderRateInputs() {
-  const rates = sharedState.channelRates || DEFAULT_CHANNEL_RATES;
-  const lak = Number(rates["BCEL / Bank Transfer"]?.rate ?? 21800);
-  const thb = Number(rates["QR PromptPay / VietQR"]?.rate ?? 34.5);
-  const usdt = Number(rates["USDT (TRC20 / BEP20)"]?.rate ?? 1);
-
-  const lakEl = document.getElementById("rateLakInput");
-  const thbEl = document.getElementById("rateThbInput");
-  const usdtEl = document.getElementById("rateUsdtInput");
-  const summaryEl = document.getElementById("activeRatesSummary");
-
-  if (lakEl) lakEl.value = String(lak);
-  if (thbEl) thbEl.value = String(thb);
-  if (usdtEl) usdtEl.value = String(usdt);
-  if (summaryEl) {
-    summaryEl.textContent = `ເລດປັດຈຸບັນ: 1 USD = ${lak.toLocaleString()} LAK | ${thb.toLocaleString()} THB | ${usdt.toLocaleString()} USDT`;
-  }
 }
 
 function setSyncBadge(text, isLive = false) {
@@ -852,11 +670,21 @@ function initBroadcastRealtimeSync(onUpdate) {
       isApplyingRemoteSync = true;
       if (msg.payload.lang && I18N[msg.payload.lang]) sharedState.lang = msg.payload.lang;
       if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
-      if (msg.payload.users) sharedState.users = msg.payload.users;
-      if (Array.isArray(msg.payload.requests)) sharedState.requests = msg.payload.requests;
-      if (Array.isArray(msg.payload.globalPositions)) sharedState.globalPositions = msg.payload.globalPositions;
       if (msg.payload.channelRates && typeof msg.payload.channelRates === "object") {
         sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
+      }
+      if (msg.payload.users) {
+        const cleanUsers = {};
+        Object.keys(msg.payload.users).forEach((k) => {
+          if (String(k).startsWith("google_")) cleanUsers[k] = msg.payload.users[k];
+        });
+        sharedState.users = cleanUsers;
+      }
+      if (Array.isArray(msg.payload.requests)) {
+        sharedState.requests = msg.payload.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
+      }
+      if (Array.isArray(msg.payload.globalPositions)) {
+        sharedState.globalPositions = msg.payload.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
       }
       saveSharedState();
       if (typeof onUpdate === "function") onUpdate();
@@ -881,15 +709,35 @@ async function sheetsPost(payload) {
 }
 
 async function syncUserWalletToSheets(uid, walletObj) {
-  if (!uid) return;
+  const cleanUid = ensureGoogleUser(uid);
+  if (!cleanUid) return;
   await sheetsPost({
     action: "upsertWallet",
     wallet: {
-      uid,
+      uid: cleanUid,
       real: Number(walletObj.real || 0),
       demo: Number(walletObj.demo || 0),
       updatedAt: Date.now()
     }
+  });
+}
+
+async function syncRequestDecisionToSheets(reqItem) {
+  if (!reqItem || !reqItem.id) return;
+  await sheetsPost({
+    action: "updateRequestStatus",
+    id: reqItem.id,
+    status: reqItem.status,
+    rejectReason: reqItem.rejectReason || "",
+    updatedAt: reqItem.updatedAt || Date.now()
+  });
+}
+
+async function syncChannelRatesToSheets(ratesObj) {
+  if (!ratesObj) return;
+  await sheetsPost({
+    action: "saveRates",
+    channelRates: ratesObj
   });
 }
 
@@ -909,7 +757,7 @@ async function syncFromGoogleSheets(onUpdate) {
     }
     if (Array.isArray(data.requests)) {
       sharedState.requests = data.requests
-        .filter((r) => r && r.id)
+        .filter((r) => r && r.id && String(r.uid || "").startsWith("google_"))
         .map((r) => ({
           ...r,
           amount: Number(r.amount || 0),
@@ -924,6 +772,7 @@ async function syncFromGoogleSheets(onUpdate) {
       data.wallets.forEach((w) => {
         if (!w || !w.uid) return;
         const uid = String(w.uid).trim();
+        if (!uid.startsWith("google_")) return;
         sharedState.users[uid] = {
           real: Number(w.real ?? 0),
           demo: Number(w.demo ?? 10000)
@@ -932,14 +781,14 @@ async function syncFromGoogleSheets(onUpdate) {
     }
     if (Array.isArray(data.positions)) {
       sharedState.globalPositions = data.positions
-        .filter((p) => p && (p.id || p.coin))
+        .filter((p) => p && (p.id || p.coin) && String(p.uid || "").startsWith("google_"))
         .map((p) => ({
           ...p,
           size: Number(p.size || 0),
+          fee: Number(p.fee || 0),
           entryPrice: Number(p.entryPrice || 0),
           createdAt: Number(p.createdAt || Date.now())
-        }))
-        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        }));
     }
     saveSharedState();
     setSyncBadge("● Google Sheets Sync Live", true);
@@ -959,7 +808,14 @@ function initSheetsSync(onUpdate) {
   if (sheetsPollTimer) clearInterval(sheetsPollTimer);
   sheetsPollTimer = setInterval(() => {
     syncFromGoogleSheets(onUpdate);
-  }, 5000);
+  }, 3000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncFromGoogleSheets(onUpdate);
+  });
+  window.addEventListener("focus", () => {
+    syncFromGoogleSheets(onUpdate);
+  });
 }
 
 window.addEventListener("storage", (e) => {
@@ -979,10 +835,12 @@ function formatTime(ts) {
   }
 }
 
-function formatCoinPrice(p) {
-  if (p < 0.001) return "$" + Number(p).toFixed(7);
-  if (p < 1) return "$" + Number(p).toFixed(5);
-  return "$" + Number(p).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function formatRateValue(val, currency) {
+  const curr = String(currency || "LAK");
+  if (curr === "LAK" || curr === "VND") {
+    return Math.round(Number(val || 0)).toLocaleString();
+  }
+  return Number(val || 0).toLocaleString(undefined, { maximumFractionDigits: 4 });
 }
 
 function openSlipModal(src) {
@@ -998,34 +856,177 @@ function renderI18n() {
   });
 }
 
-function renderKpis() {
-  const pending = sharedState.requests.filter((r) => r.status === "pending").length;
-  const approvedVol = sharedState.requests
-    .filter((r) => r.status === "approved")
-    .reduce((acc, r) => acc + Number(r.amount || 0), 0);
-  document.getElementById("kpiPending").textContent = String(pending);
-  document.getElementById("kpiApprovedVol").textContent = "$" + approvedVol.toFixed(2);
-  document.getElementById("kpiUsers").textContent = String(Object.keys(sharedState.users).length);
-  document.getElementById("kpiPositions").textContent = String((sharedState.globalPositions || []).length);
+function renderGoogleAuthUI() {
+  const inBtn = document.getElementById("googleSignInBtn");
+  const outBtn = document.getElementById("googleSignOutBtn");
+  const badge = document.getElementById("googleUserBadge");
+  const adminSel = document.getElementById("adminRoomSelect");
+
+  const hasUser = Boolean(currentGoogleUser && currentGoogleUser.uid);
+  const authorized = hasUser && isGoogleAdminUser(currentGoogleUser);
+
+  if (hasUser) {
+    if (inBtn) inBtn.style.display = "none";
+    if (outBtn) outBtn.style.display = "inline-block";
+    if (badge) {
+      badge.textContent = authorized
+        ? (t("signedInAs") + (currentGoogleUser.email || currentGoogleUser.displayName || currentGoogleUser.uid))
+        : t("googleNotAdmin");
+    }
+    if (adminSel) {
+      const uid = "google_" + currentGoogleUser.uid;
+      adminSel.innerHTML = `<option value="${uid}">${t("roomBadgePrefix")}${uid}</option>`;
+      adminSel.value = uid;
+    }
+  } else {
+    if (inBtn) inBtn.style.display = "inline-block";
+    if (outBtn) outBtn.style.display = "none";
+    if (badge) badge.textContent = t("notSignedIn");
+    if (adminSel) adminSel.innerHTML = `<option value="">${t("notSignedIn")}</option>`;
+  }
+
+  setAdminLockedByGoogleAuth(authorized);
 }
 
-function renderWalletsTable() {
-  const tbody = document.getElementById("adminWalletsBody");
-  const uids = Object.keys(sharedState.users);
-  if (!uids.length) {
-    tbody.innerHTML = `<tr><td colspan="3" class="hint">${t("emptyText")}</td></tr>`;
+async function signInWithGoogle() {
+  if (!auth) {
+    showToast(t("firebaseNotConfigured"));
     return;
   }
-  tbody.innerHTML = uids.map((uid) => {
-    const u = sharedState.users[uid] || { real: 0, demo: 0 };
-    return `
-      <tr>
-        <td><strong>${uid}</strong></td>
-        <td>$${Number(u.real || 0).toFixed(2)}</td>
-        <td>$${Number(u.demo || 0).toFixed(2)}</td>
-      </tr>
-    `;
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const result = await auth.signInWithPopup(provider);
+    const gUser = result.user;
+    if (gUser) {
+      if (!isGoogleAdminUser(gUser)) {
+        await auth.signOut();
+        currentGoogleUser = null;
+        showToast(t("googleNotAdmin"));
+        renderAdminAll();
+        return;
+      }
+      currentGoogleUser = gUser;
+      await syncFromGoogleSheets(renderAdminAll);
+      showToast(t("googleLoginSuccess") + ": " + (gUser.email || gUser.displayName || ""));
+      renderAdminAll();
+    }
+  } catch (err) {
+    console.warn("Google Sign-In failed:", err);
+    showToast(t("googleLoginFail"));
+  }
+}
+
+async function signOutGoogle() {
+  if (!auth) return;
+  await auth.signOut();
+  currentGoogleUser = null;
+  renderAdminAll();
+}
+
+if (auth) {
+  auth.onAuthStateChanged((user) => {
+    if (user && !isGoogleAdminUser(user)) {
+      currentGoogleUser = null;
+      showToast(t("googleNotAdmin"));
+      renderAdminAll();
+      return;
+    }
+    currentGoogleUser = user || null;
+    if (user) syncFromGoogleSheets(renderAdminAll);
+    renderAdminAll();
+  });
+}
+
+function populateRateInputsFromState() {
+  const lak = sharedState.channelRates["BCEL / Bank Transfer"] || DEFAULT_CHANNEL_RATES["BCEL / Bank Transfer"];
+  const thb = sharedState.channelRates["QR PromptPay / VietQR"] || DEFAULT_CHANNEL_RATES["QR PromptPay / VietQR"];
+  const vnd = sharedState.channelRates["VietQR / VN Bank (VND)"] || DEFAULT_CHANNEL_RATES["VietQR / VN Bank (VND)"];
+  const usdt = sharedState.channelRates["USDT (TRC20 / BEP20)"] || DEFAULT_CHANNEL_RATES["USDT (TRC20 / BEP20)"];
+
+  document.getElementById("rateLakDepositInput").value = Number(lak.depositRate ?? lak.rate ?? 21900);
+  document.getElementById("rateLakWithdrawInput").value = Number(lak.withdrawRate ?? lak.rate ?? 21600);
+
+  document.getElementById("rateThbDepositInput").value = Number(thb.depositRate ?? thb.rate ?? 34.8);
+  document.getElementById("rateThbWithdrawInput").value = Number(thb.withdrawRate ?? thb.rate ?? 34.2);
+
+  document.getElementById("rateVndDepositInput").value = Number(vnd.depositRate ?? vnd.rate ?? 25500);
+  document.getElementById("rateVndWithdrawInput").value = Number(vnd.withdrawRate ?? vnd.rate ?? 25100);
+
+  document.getElementById("rateUsdtDepositInput").value = Number(usdt.depositRate ?? usdt.rate ?? 1);
+  document.getElementById("rateUsdtWithdrawInput").value = Number(usdt.withdrawRate ?? usdt.rate ?? 1);
+}
+
+async function saveRatesFromAdmin() {
+  if (!requireAdminGoogleLogin()) return;
+
+  const lakDep = Math.max(0.0001, Number(document.getElementById("rateLakDepositInput").value) || 21900);
+  const lakWit = Math.max(0.0001, Number(document.getElementById("rateLakWithdrawInput").value) || 21600);
+
+  const thbDep = Math.max(0.0001, Number(document.getElementById("rateThbDepositInput").value) || 34.8);
+  const thbWit = Math.max(0.0001, Number(document.getElementById("rateThbWithdrawInput").value) || 34.2);
+
+  const vndDep = Math.max(0.0001, Number(document.getElementById("rateVndDepositInput").value) || 25500);
+  const vndWit = Math.max(0.0001, Number(document.getElementById("rateVndWithdrawInput").value) || 25100);
+
+  const usdtDep = Math.max(0.0001, Number(document.getElementById("rateUsdtDepositInput").value) || 1);
+  const usdtWit = Math.max(0.0001, Number(document.getElementById("rateUsdtWithdrawInput").value) || 1);
+
+  sharedState.channelRates = {
+    "BCEL / Bank Transfer": {
+      depositRate: lakDep,
+      withdrawRate: lakWit,
+      rate: lakDep,
+      currency: "LAK"
+    },
+    "QR PromptPay / VietQR": {
+      depositRate: thbDep,
+      withdrawRate: thbWit,
+      rate: thbDep,
+      currency: "THB"
+    },
+    "VietQR / VN Bank (VND)": {
+      depositRate: vndDep,
+      withdrawRate: vndWit,
+      rate: vndDep,
+      currency: "VND"
+    },
+    "USDT (TRC20 / BEP20)": {
+      depositRate: usdtDep,
+      withdrawRate: usdtWit,
+      rate: usdtDep,
+      currency: "USD"
+    }
+  };
+
+  saveSharedState();
+  await syncChannelRatesToSheets(sharedState.channelRates);
+  showToast(t("ratesSavedToast"));
+  renderAdminAll();
+}
+
+function syncTargetUserSelect() {
+  const sel = document.getElementById("targetUserSelect");
+  const uidSet = new Set(
+    Object.keys(sharedState.users || {}).filter((u) => String(u).startsWith("google_"))
+  );
+  (sharedState.requests || []).forEach((r) => {
+    if (r && String(r.uid || "").startsWith("google_")) uidSet.add(r.uid);
+  });
+  const list = Array.from(uidSet);
+  const prev = sel.value;
+
+  if (!list.length) {
+    sel.innerHTML = `<option value="">No Google user yet</option>`;
+    return;
+  }
+
+  sel.innerHTML = list.map((uid) => {
+    const u = sharedState.users[uid] || { real: 0, demo: 10000 };
+    return `<option value="${uid}">${uid} (REAL $${Number(u.real || 0).toFixed(2)} | DEMO $${Number(u.demo || 0).toFixed(2)})</option>`;
   }).join("");
+
+  if (prev && list.includes(prev)) sel.value = prev;
 }
 
 function renderSlipCell(slipBase64) {
@@ -1033,213 +1034,135 @@ function renderSlipCell(slipBase64) {
   return `<img class="thumb" src="${slipBase64}" alt="slip" onclick="openSlipModal('${slipBase64.replace(/'/g, "")}')" />`;
 }
 
-function getRequestRateSummary(r) {
-  const fallback = sharedState.channelRates?.[r.method] || DEFAULT_CHANNEL_RATES["BCEL / Bank Transfer"];
-  const rateVal = Number(r.rate || fallback.rate || 1);
-  const curr = r.currency || fallback.currency || "LAK";
-  const conv = Number(r.amount || 0) * rateVal;
-  const convText = curr === "LAK"
-    ? Math.round(conv).toLocaleString()
-    : conv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `<div>${rateVal.toLocaleString()} ${curr}</div><div class="hint">≈ ${convText} ${curr}</div>`;
-}
-
-async function setRequestStatus(reqId, nextStatus, rejectReason = "") {
-  const req = sharedState.requests.find((r) => r.id === reqId);
-  if (!req || req.status !== "pending") return;
-
-  const uid = ensureUser(req.uid);
-  const walletKey = req.walletMode === "demo" ? "demo" : "real";
-  const amt = Number(req.amount || 0);
-
-  if (nextStatus === "approved") {
-    const currentBal = Number(sharedState.users[uid][walletKey] || 0);
-    if (req.type === "deposit") {
-      sharedState.users[uid][walletKey] = Number((currentBal + amt).toFixed(2));
-    } else if (req.type === "withdraw") {
-      if (currentBal < amt) {
-        showToast(t("insufficientToast"));
-        return;
-      }
-      sharedState.users[uid][walletKey] = Number((currentBal - amt).toFixed(2));
-    }
-    await syncUserWalletToSheets(uid, sharedState.users[uid]);
-  }
-
-  req.status = nextStatus;
-  req.rejectReason = rejectReason;
-  req.updatedAt = Date.now();
-
-  saveSharedState();
-  await sheetsPost({
-    action: "updateRequest",
-    id: reqId,
-    status: nextStatus,
-    rejectReason,
-    updatedAt: req.updatedAt
-  });
-
-  broadcastLocalStateSync();
-  showToast(nextStatus === "approved" ? t("approvedToast") : t("rejectedToast"));
-  renderAdminAll();
-}
-
-function renderAdminRequestsTable() {
-  const statusFilter = document.getElementById("filterStatus").value;
-  const searchQuery = (document.getElementById("searchUser").value || "").trim().toLowerCase();
+function renderAdminTable() {
   const tbody = document.getElementById("adminRequestsBody");
-
-  const rows = sharedState.requests.filter((r) => {
-    const matchesStatus = statusFilter === "all" || r.status === statusFilter;
-    const matchesUser = !searchQuery || String(r.uid || "").toLowerCase().includes(searchQuery);
-    return matchesStatus && matchesUser;
-  });
-
+  const filter = document.getElementById("filterStatusSelect").value;
+  const rows = sharedState.requests.filter((r) => filter === "all" || r.status === filter);
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="10" class="hint">${t("emptyText")}</td></tr>`;
     return;
   }
-
-  tbody.innerHTML = rows.map((r) => `
-    <tr>
-      <td>${formatTime(r.createdAt)}</td>
-      <td><strong>${r.uid}</strong></td>
-      <td>${r.type}</td>
-      <td>${String(r.walletMode || "real").toUpperCase()}</td>
-      <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-      <td>${getRequestRateSummary(r)}</td>
-      <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
-      <td>${renderSlipCell(r.slipBase64)}</td>
-      <td>
-        <span class="status-pill st-${r.status}">${r.status}</span>
-        ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-      </td>
-      <td>
-        <div class="actions">
-          ${r.status === "pending" ? `
-            <button class="btn-ok" type="button" onclick="setRequestStatus('${r.id}', 'approved')">${t("approveBtn")}</button>
-            <button class="btn-bad" type="button" onclick="onRejectClick('${r.id}')">${t("rejectBtn")}</button>
-          ` : `<span class="hint">—</span>`}
-        </div>
-      </td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = rows.map((r) => {
+    const u = sharedState.users[ensureGoogleUser(r.uid)] || { real: 0, demo: 10000 };
+    const curr = r.currency || "LAK";
+    const rateNum = Number(r.rate || 0);
+    return `
+      <tr>
+        <td>${formatTime(r.createdAt)}</td>
+        <td>
+          <div><strong>${r.uid}</strong></div>
+          <div class="hint">REAL: $${Number(u.real || 0).toFixed(2)} | DEMO: $${Number(u.demo || 0).toFixed(2)}</div>
+        </td>
+        <td>${r.type === "deposit" ? "Deposit" : "Withdraw"}</td>
+        <td>${String(r.walletMode || "real").toUpperCase()}</td>
+        <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
+        <td>${rateNum > 0 ? `${formatRateValue(rateNum, curr)} ${curr}` : "-"}</td>
+        <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
+        <td>${renderSlipCell(r.slipBase64)}</td>
+        <td>
+          <span class="status-pill st-${r.status}">${r.status}</span>
+          ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
+        </td>
+        <td>
+          <div class="actions">
+            <button class="btn-ok" type="button" onclick="approveRequest('${r.id}')">${t("approveBtn")}</button>
+            <button class="btn-bad" type="button" onclick="rejectRequest('${r.id}')">${t("rejectBtn")}</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
-function onRejectClick(reqId) {
-  const reason = window.prompt(t("rejectPrompt"), "") || "";
-  setRequestStatus(reqId, "rejected", reason.trim());
-}
+async function approveRequest(id) {
+  if (!requireAdminGoogleLogin()) return;
+  const reqItem = sharedState.requests.find((r) => r.id === id);
+  if (!reqItem) return;
+  const uid = ensureGoogleUser(reqItem.uid);
+  const wKey = reqItem.walletMode === "demo" ? "demo" : "real";
+  const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
+  const amt = Number(reqItem.amount || 0);
 
-function renderAdminGlobalPositions() {
-  const tbody = document.getElementById("adminGlobalPosBody");
-  const list = sharedState.globalPositions || [];
-  if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
-    return;
+  if (reqItem.status !== "approved") {
+    if (reqItem.type === "deposit") {
+      sharedState.users[uid][wKey] = Number((curBal + amt).toFixed(4));
+    } else if (reqItem.type === "withdraw") {
+      if (wKey === "real" && curBal < amt) {
+        showToast(t("insufficientToast"));
+        return;
+      }
+      sharedState.users[uid][wKey] = Number(Math.max(0, curBal - amt).toFixed(4));
+    }
   }
-  tbody.innerHTML = list.map((p) => `
-    <tr>
-      <td>${formatTime(p.createdAt)}</td>
-      <td><strong>${p.uid}</strong></td>
-      <td><strong>${String(p.mode || "").toUpperCase()}</strong></td>
-      <td><strong>${p.coin}</strong></td>
-      <td><span class="status-pill st-approved">${p.side}</span></td>
-      <td>$${Number(p.size || 0).toFixed(2)}</td>
-      <td>${formatCoinPrice(p.entryPrice)}</td>
-      <td class="hint">${p.extra || ""}</td>
-    </tr>
-  `).join("");
-}
 
-function renderAdminAll() {
-  renderI18n();
-  renderRateInputs();
-  renderKpis();
-  renderWalletsTable();
-  renderAdminRequestsTable();
-  renderAdminGlobalPositions();
-}
-
-function bindLangSelector(elId) {
-  document.getElementById(elId).addEventListener("change", (e) => {
-    sharedState.lang = e.target.value;
-    document.getElementById("langSelect").value = sharedState.lang;
-    document.getElementById("lockLangSelect").value = sharedState.lang;
-    saveSharedState();
-    renderI18n();
-    renderAdminAll();
-  });
-}
-
-bindLangSelector("langSelect");
-bindLangSelector("lockLangSelect");
-
-async function commitChannelRates(nextRates, toastKey) {
-  sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...nextRates };
-  saveSharedState();
-  renderRateInputs();
-  renderAdminRequestsTable();
-  await sheetsPost({
-    action: "updateRates",
-    channelRates: sharedState.channelRates,
-    updatedAt: Date.now()
-  });
-
-  const badge = document.getElementById("rateSyncBadge");
-  if (badge) {
-    badge.textContent = "ຊິ້ງເລດແລ້ວ: " + new Date().toLocaleTimeString();
-    badge.style.color = "#86efac";
-  }
-  showToast(t(toastKey));
-}
-
-document.getElementById("saveRatesBtn").addEventListener("click", async () => {
-  const lak = Math.max(0.0001, Number(document.getElementById("rateLakInput").value) || 21800);
-  const thb = Math.max(0.0001, Number(document.getElementById("rateThbInput").value) || 34.5);
-  const usdt = Math.max(0.0001, Number(document.getElementById("rateUsdtInput").value) || 1);
-
-  await commitChannelRates({
-    "BCEL / Bank Transfer": { rate: lak, currency: "LAK" },
-    "QR PromptPay / VietQR": { rate: thb, currency: "THB" },
-    "USDT (TRC20 / BEP20)": { rate: usdt, currency: "USD" }
-  }, "ratesSavedToast");
-});
-
-document.getElementById("resetRatesBtn").addEventListener("click", async () => {
-  await commitChannelRates({ ...DEFAULT_CHANNEL_RATES }, "ratesResetToast");
-});
-
-document.getElementById("applyAdjBtn").addEventListener("click", async () => {
-  const uid = ensureUser(document.getElementById("adjUserId").value);
-  const walletKey = document.getElementById("adjWalletMode").value === "demo" ? "demo" : "real";
-  const delta = Number(document.getElementById("adjDelta").value);
-  if (isNaN(delta) || delta === 0) return;
-  const nextVal = Math.max(0, Number((sharedState.users[uid][walletKey] + delta).toFixed(2)));
-  sharedState.users[uid][walletKey] = nextVal;
+  reqItem.status = "approved";
+  reqItem.rejectReason = "";
+  reqItem.updatedAt = Date.now();
   saveSharedState();
   await syncUserWalletToSheets(uid, sharedState.users[uid]);
-  showToast(t("adjSuccessToast"));
+  await syncRequestDecisionToSheets(reqItem);
+  showToast(t("approvedToast"));
+  renderAdminAll();
+}
+
+async function rejectRequest(id) {
+  if (!requireAdminGoogleLogin()) return;
+  const reqItem = sharedState.requests.find((r) => r.id === id);
+  if (!reqItem) return;
+  const reason = prompt("Reason for rejection (optional):") || "";
+  reqItem.status = "rejected";
+  reqItem.rejectReason = reason;
+  reqItem.updatedAt = Date.now();
+  saveSharedState();
+  await syncRequestDecisionToSheets(reqItem);
+  showToast(t("rejectedToast"));
+  renderAdminAll();
+}
+
+document.getElementById("manualAdjustBtn").addEventListener("click", async () => {
+  if (!requireAdminGoogleLogin()) return;
+  const targetUid = ensureGoogleUser(document.getElementById("targetUserSelect").value);
+  if (!targetUid) return;
+  const wKey = document.getElementById("targetWalletSelect").value;
+  const delta = Number(document.getElementById("manualAdjustInput").value);
+  if (isNaN(delta) || delta === 0) return;
+  const cur = Number(sharedState.users[targetUid][wKey] || 0);
+  sharedState.users[targetUid][wKey] = Number(Math.max(0, cur + delta).toFixed(4));
+  document.getElementById("manualAdjustInput").value = "";
+  saveSharedState();
+  await syncUserWalletToSheets(targetUid, sharedState.users[targetUid]);
+  showToast(t("adjustedToast"));
   renderAdminAll();
 });
 
-document.getElementById("filterStatus").addEventListener("change", renderAdminRequestsTable);
-document.getElementById("searchUser").addEventListener("input", renderAdminRequestsTable);
-
+document.getElementById("saveRatesBtn").addEventListener("click", saveRatesFromAdmin);
+document.getElementById("langSelect").addEventListener("change", (e) => {
+  sharedState.lang = e.target.value;
+  saveSharedState();
+  renderAdminAll();
+});
+document.getElementById("googleSignInBtn").addEventListener("click", signInWithGoogle);
+document.getElementById("googleSignOutBtn").addEventListener("click", signOutGoogle);
+document.getElementById("filterStatusSelect").addEventListener("change", renderAdminTable);
 document.getElementById("closeModalBtn").addEventListener("click", () => {
   document.getElementById("slipModal").classList.remove("open");
 });
-
 document.getElementById("slipModal").addEventListener("click", (e) => {
   if (e.target.id === "slipModal") e.currentTarget.classList.remove("open");
 });
 
+function renderAdminAll() {
+  renderI18n();
+  renderGoogleAuthUI();
+  syncTargetUserSelect();
+  populateRateInputsFromState();
+  renderAdminTable();
+}
+
 loadSharedState();
 document.getElementById("langSelect").value = sharedState.lang;
-document.getElementById("lockLangSelect").value = sharedState.lang;
-renderI18n();
 initSheetsSync(renderAdminAll);
-setAdminUnlocked(sessionStorage.getItem(ADMIN_SESSION_KEY) === "1");
+renderAdminAll();
 </script>
 </body>
 </html>
