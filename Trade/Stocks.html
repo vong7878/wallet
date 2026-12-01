@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ການຊື້ຂາຍ & ຖືຄອງຊັບສິນ • JUP/USDT, Convert, NVDA</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter + Noto Sans Lao for crisp Lao and numeric legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Lao"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              yellow: '#F0B90B',
+              yellowHover: '#D9A406',
+              green: '#0ECB81',
+              greenDark: '#0AA86B',
+              red: '#F6465D',
+              redDark: '#D9364B',
+              surface: '#F7F8FA',
+            }
+          },
+          boxShadow: {
+            card: '0 2px 12px rgba(17, 24, 39, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Hide scrollbars on horizontal pill strips while keeping smooth scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom range slider styling matching mobile trading UI */
+    input[type="range"].trade-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].trade-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      background: #FFFFFF;
+      border: 2px solid #111827;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+    input[type="range"].trade-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      background: #FFFFFF;
+      border: 2px solid #111827;
+      border-radius: 2px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Slide-over drawer animation */
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0.7;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    .animate-slide-in-right {
+      animation: slideInRight 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-brand-surface text-gray-900 min-h-screen flex flex-col selection:bg-amber-200 selection:text-gray-900">
+
+  <!-- ======================================================================= -->
+  <!-- TOP NAVIGATION BAR: ຊື້/ຂາຍ | Spot | ຫຸ້ນ | ການຄາດຄະເນ | ຄັດລອກ | ☰ -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-2.5 pb-2">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Primary Navigation Items -->
+        <nav aria-label="Main Top Navigation" class="flex items-center gap-3.5 sm:gap-6 overflow-x-auto no-scrollbar py-0.5">
+          <button id="top-nav-buy-sell" type="button" data-top-tab="buy-sell" class="top-tab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-1 border-b-2 border-transparent whitespace-nowrap transition shrink-0">
+            ຊື້/ຂາຍ
+          </button>
+          <button id="top-nav-spot" type="button" data-top-tab="spot" class="top-tab-btn text-base sm:text-lg font-bold text-gray-900 pb-1 border-b-2 border-brand-yellow whitespace-nowrap transition shrink-0">
+            Spot
+          </button>
+          <button id="top-nav-stocks" type="button" data-top-tab="stocks" class="top-tab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-1 border-b-2 border-transparent whitespace-nowrap transition shrink-0">
+            ຫຸ້ນ
+          </button>
+          <button id="top-nav-forecast" type="button" data-top-tab="forecast" class="top-tab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-1 border-b-2 border-transparent whitespace-nowrap transition shrink-0">
+            ການຄາດຄະເນ
+          </button>
+          <button id="top-nav-copy" type="button" data-top-tab="copy" class="top-tab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-1 border-b-2 border-transparent whitespace-nowrap transition shrink-0">
+            ຄັດລອກ
+          </button>
+        </nav>
+
+        <!-- Right Controls: Feed Status + Hamburger Drawer (☰) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="live-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
+            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="live-status-text">ຂໍ້ມູນອ້າງອີງ</span>
+          </span>
+
+          <button id="open-drawer-btn" type="button" aria-label="ເປີດເມນູເພີ່ມເຕີມ" class="p-2 rounded-xl text-gray-800 hover:bg-gray-100 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- View Switcher Bar for All 4 Views in One Page -->
+      <div class="mt-2 pt-2 border-t border-gray-100/90 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="view-tab-spot" type="button" data-view="spot" class="view-switcher-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/20 text-gray-900 border border-amber-400/60 whitespace-nowrap transition">
+            Spot (JUP/USDT)
+          </button>
+          <button id="view-tab-convert" type="button" data-view="convert" class="view-switcher-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-white border border-transparent whitespace-nowrap transition">
+            ແປງຫຼຽນ
+          </button>
+          <button id="view-tab-stocks" type="button" data-view="stocks" class="view-switcher-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-white border border-transparent whitespace-nowrap transition">
+            ຫຸ້ນ (NVDA)
+          </button>
+          <button id="view-tab-holdings" type="button" data-view="holdings" class="view-switcher-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-white border border-transparent whitespace-nowrap transition">
+            ຖືຄອງຊັບສິນ
+          </button>
+        </div>
+
+        <button id="reset-demo-btn" type="button" class="text-xs font-semibold text-gray-500 hover:text-gray-900 px-2.5 py-1 rounded-lg hover:bg-gray-100 whitespace-nowrap transition shrink-0">
+          ຣີເຊັດຄ່າ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                                  -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 pb-24">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: SPOT TRADING (JUP/USDT)                                       -->
+    <!-- ===================================================================== -->
+    <section id="view-spot" class="space-y-4 tabular-nums">
+      <!-- Pair Header Row: JUP/USDT +2.59% | Chart, Candle, More Icons -->
+      <div class="bg-white rounded-2xl px-4 py-3 shadow-card border border-gray-100 flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <button id="spot-pair-selector-btn" type="button" class="inline-flex items-center gap-1.5 text-lg sm:text-xl font-extrabold text-gray-900 hover:text-amber-600 transition">
+              <span id="spot-pair-label">JUP/USDT</span>
+              <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Spot</span>
+          </div>
+          <div id="spot-change-badge" class="text-xs sm:text-sm font-bold text-brand-green mt-0.5">
+            +2.59%
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 text-gray-700">
+          <button id="toggle-chart-btn" type="button" title="ສະແດງ/ເຊື່ອງ ກາຟລາຄາ" class="p-2 rounded-xl hover:bg-gray-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+            </svg>
+          </button>
+          <button id="candle-info-btn" type="button" title="ຂໍ້ມູນແທ່ງທຽນ" class="p-2 rounded-xl hover:bg-gray-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5v14M9 8h2v6H9zM15 3v18M15 10h2v7h-2z"/>
+            </svg>
+          </button>
+          <button id="spot-more-btn" type="button" title="ຕົວເລືອກເພີ່ມເຕີມ" class="p-2 rounded-xl hover:bg-gray-100 transition relative">
+            <span class="w-2 h-2 rounded-full bg-amber-400 absolute top-1.5 right-1.5"></span>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <circle cx="19" cy="12" r="2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Collapsible Mini Chart -->
+      <div id="spot-chart-panel" class="hidden bg-white rounded-2xl p-4 shadow-card border border-gray-100">
+        <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
+          <span class="font-bold text-gray-800">ກາຟລາຄາ <span id="chart-pair-name">JUP/USDT</span> (ແນວໂນ້ມຫຼ້າສຸດ)</span>
+          <span id="chart-last-price" class="font-bold text-brand-green">0.2501 USDT</span>
+        </div>
+        <canvas id="spot-sparkline-canvas" class="w-full h-32 rounded-xl bg-gray-50"></canvas>
+      </div>
+
+      <!-- Main 2-Column Spot Grid: Left Order Form (7 cols) | Right Order Book (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT: Order Form Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-3.5 sm:p-5 shadow-card border border-gray-100 space-y-3.5">
+          <!-- Buy / Sell Toggle + Margin Switch -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex-1 grid grid-cols-2 bg-gray-100 p-1 rounded-xl">
+              <button id="tab-buy" type="button" class="py-1.5 px-3 rounded-lg text-sm font-bold bg-brand-green text-white shadow-sm transition">
+                ຊື້
+              </button>
+              <button id="tab-sell" type="button" class="py-1.5 px-3 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition">
+                ຂາຍ
+              </button>
+            </div>
+
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none pl-1">
+              <span class="text-xs font-bold text-gray-700">Margin</span>
+              <input id="margin-toggle" type="checkbox" class="sr-only peer" />
+              <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-brand-yellow relative transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+          <!-- Order Type Selector: ຕະຫຼາດ -->
+          <div class="relative flex items-center justify-between bg-gray-100/90 rounded-xl px-3.5 py-2.5 border border-gray-200/60">
+            <div class="flex items-center gap-1.5">
+              <select id="order-type-select" aria-label="ປະເພດຄຳສັ່ງ" class="bg-transparent text-sm font-bold text-gray-800 focus:outline-none cursor-pointer pr-2">
+                <option value="MARKET" selected>ຕະຫຼາດ</option>
+                <option value="LIMIT">ຈຳກັດ</option>
+              </select>
+              <button id="market-info-btn" type="button" title="ຄຳສັ່ງຕະຫຼາດ (Market Order)" class="w-4 h-4 rounded-full border border-gray-400 text-gray-500 text-[10px] font-bold inline-flex items-center justify-center hover:text-gray-800">
+                i
+              </button>
+            </div>
+            <svg class="w-4 h-4 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+
+          <!-- Optional Limit Price Input (shown only when LIMIT is selected) -->
+          <div id="limit-price-box" class="hidden bg-gray-100/80 rounded-xl px-3.5 py-2.5 border border-gray-200/60 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-gray-500">ລາຄາ (USDT)</span>
+            <input id="limit-price-input" type="number" step="0.0001" min="0" placeholder="0.2501" class="w-36 text-right bg-transparent text-sm font-bold text-gray-900 focus:outline-none" />
+          </div>
+
+          <!-- Main Amount Box: ທັງໝົດ | [Input] | USDT ▾ -->
+          <div class="bg-gray-100/80 focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-green/40 rounded-xl px-3.5 py-2.5 border border-gray-200/60 transition flex items-center justify-between gap-2">
+            <span id="amount-label" class="text-sm font-semibold text-gray-500 shrink-0">ທັງໝົດ</span>
+            <input id="order-amount-input" type="number" step="any" min="0" placeholder="0.00" class="w-full text-right bg-transparent text-base font-bold text-gray-900 placeholder:text-gray-300 focus:outline-none min-w-0" />
+            <div class="flex items-center gap-1 shrink-0 pl-1">
+              <span id="quote-asset-label" class="text-sm font-bold text-gray-800">USDT</span>
+              <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Diamond Slider + Quick Percentage Buttons -->
+          <div class="space-y-1.5 px-0.5">
+            <input id="balance-slider" type="range" min="0" max="100" value="0" step="1" aria-label="ເປີເຊັນຍອດເງິນ" class="trade-slider" />
+            <div class="flex items-center justify-between text-[11px] font-semibold text-gray-400">
+              <button type="button" data-pct="25" class="pct-btn hover:text-gray-800 px-1.5 py-0.5 rounded hover:bg-gray-100 transition">25%</button>
+              <button type="button" data-pct="50" class="pct-btn hover:text-gray-800 px-1.5 py-0.5 rounded hover:bg-gray-100 transition">50%</button>
+              <button type="button" data-pct="75" class="pct-btn hover:text-gray-800 px-1.5 py-0.5 rounded hover:bg-gray-100 transition">75%</button>
+              <button type="button" data-pct="100" class="pct-btn hover:text-gray-800 px-1.5 py-0.5 rounded hover:bg-gray-100 transition">100%</button>
+            </div>
+          </div>
+
+          <!-- Checkbox: ຄ່າຜິດດ່ຽງທີ່ອະນຸຍາດໄດ້ -->
+          <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+            <input id="allow-slippage-checkbox" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-brand-yellow focus:ring-brand-yellow cursor-pointer" />
+            <span class="text-xs sm:text-sm font-medium text-gray-800 underline decoration-dotted underline-offset-4">
+              ຄ່າຜິດດ່ຽງທີ່ອະນຸຍາດໄດ້
+            </span>
+          </label>
+
+          <!-- Summary Metrics: ມີຢູ່ | ຊື້ສູງສຸດ | ຄາດຄະເນຄ່າທຳນຽມ -->
+          <div class="space-y-1.5 text-xs sm:text-sm pt-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <button id="available-source-btn" type="button" class="inline-flex items-center gap-1 text-gray-500 hover:text-gray-800 font-medium">
+                <span>ມີຢູ່</span>
+                <span class="text-[10px]">▾</span>
+              </button>
+              <div class="flex items-center gap-1.5 font-bold text-gray-900">
+                <span id="available-balance-text">0.00252612 USDT</span>
+                <button id="quick-topup-usdt-btn" type="button" title="ເພີ່ມຍອດ USDT ທົດລອງ" class="w-4 h-4 rounded-full bg-brand-yellow text-gray-900 text-[11px] font-extrabold inline-flex items-center justify-center hover:bg-brand-yellowHover transition">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span id="max-label" class="text-gray-500 font-medium">ຊື້ສູງສຸດ</span>
+              <span id="max-buy-text" class="font-bold text-gray-900">0 JUP</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-gray-500 font-medium underline decoration-dotted underline-offset-4">ຄາດຄະເນຄ່າທຳນຽມ</span>
+              <span id="est-fee-text" class="font-bold text-gray-900">-- JUP</span>
+            </div>
+          </div>
+
+          <!-- Primary Green Action Button: ຊື້ JUP -->
+          <button id="spot-submit-btn" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-brand-green hover:bg-brand-greenDark active:scale-[0.99] shadow-sm transition">
+            ຊື້ JUP
+          </button>
+        </div>
+
+        <!-- RIGHT: Order Book Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-3.5 sm:p-4 shadow-card border border-gray-100 space-y-2">
+          <!-- Column Headers: ລາຄາ (USDT) | ຈຳນວນ ⇄ (JUP) -->
+          <div class="flex items-end justify-between text-[11px] text-gray-400 font-medium pb-1">
+            <div class="leading-tight">
+              <div>ລາຄາ</div>
+              <div>(<span id="ob-quote-label">USDT</span>)</div>
+            </div>
+            <div class="text-right leading-tight">
+              <button id="ob-toggle-unit-btn" type="button" class="inline-flex items-center gap-1 hover:text-gray-700 transition">
+                <span>ຈຳນວນ</span>
+                <span class="text-gray-500">⇄</span>
+              </button>
+              <div>(<span id="ob-base-label">JUP</span>)</div>
+            </div>
+          </div>
+
+          <!-- Asks (Sell Orders - Red) -->
+          <div id="orderbook-asks" class="space-y-0.5"></div>
+
+          <!-- Mid-Market Price Banner: 0.2501 / ≈ $0.2501 -->
+          <div class="py-1.5 px-1 text-center border-y border-gray-50">
+            <div id="ob-mid-price" class="text-lg sm:text-xl font-extrabold text-brand-green leading-tight">
+              0.2501
+            </div>
+            <div id="ob-mid-usd" class="text-[11px] text-gray-400 font-medium">
+              ≈ $0.2501
+            </div>
+          </div>
+
+          <!-- Bids (Buy Orders - Green) -->
+          <div id="orderbook-bids" class="space-y-0.5"></div>
+
+          <!-- Ratio Bar: 61.34% [Green | Red] 38.66% -->
+          <div class="pt-1 space-y-2">
+            <div class="flex items-center gap-2 text-[11px] font-bold">
+              <span id="ob-bid-ratio-text" class="text-brand-green">61.34%</span>
+              <div class="flex-1 h-1.5 rounded-full overflow-hidden flex bg-gray-100 gap-0.5">
+                <div id="ob-bid-ratio-bar" class="bg-brand-green h-full transition-all duration-300" style="width: 61.34%"></div>
+                <div id="ob-ask-ratio-bar" class="bg-brand-red h-full transition-all duration-300" style="width: 38.66%"></div>
+              </div>
+              <span id="ob-ask-ratio-text" class="text-brand-red">38.66%</span>
+            </div>
+
+            <!-- Step Selector (0.0001) + Depth Mode Icon -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex-1 flex items-center justify-between bg-gray-100/90 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-700">
+                <select id="ob-step-select" aria-label="ລະດັບທົດສະນິຍົມ Order Book" class="w-full bg-transparent focus:outline-none cursor-pointer">
+                  <option value="0.0001" selected>0.0001</option>
+                  <option value="0.001">0.001</option>
+                  <option value="0.01">0.01</option>
+                </select>
+              </div>
+              <button id="ob-depth-toggle-btn" type="button" title="ສະຫຼັບມຸມມອງ Order Book" class="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
+                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                  <rect x="2" y="3" width="7" height="6" rx="1" class="text-brand-green"/>
+                  <rect x="2" y="11" width="7" height="6" rx="1" class="text-brand-red"/>
+                  <rect x="11" y="3" width="7" height="3" rx="0.5" class="text-gray-600"/>
+                  <rect x="11" y="8" width="7" height="3" rx="0.5" class="text-gray-600"/>
+                  <rect x="11" y="13" width="7" height="4" rx="0.5" class="text-gray-600"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Spot Sub-Tabs: ຄຳສັ່ງເປີດ (0) | ຖືຄອງ (3) | ບອດ -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-card border border-gray-100 space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+          <div class="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar">
+            <button id="spot-subtab-open" type="button" data-spot-sub="open" class="spot-subtab-btn text-sm sm:text-base font-bold text-gray-900 pb-2.5 -mb-3 border-b-2 border-brand-yellow whitespace-nowrap transition">
+              ຄຳສັ່ງເປີດ (<span id="open-orders-count">0</span>)
+            </button>
+            <button id="spot-subtab-holdings" type="button" data-spot-sub="holdings" class="spot-subtab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-2.5 -mb-3 border-b-2 border-transparent whitespace-nowrap transition">
+              ຖືຄອງ (<span id="holdings-badge-count">3</span>)
+            </button>
+            <button id="spot-subtab-bots" type="button" data-spot-sub="bots" class="spot-subtab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-2.5 -mb-3 border-b-2 border-transparent whitespace-nowrap transition">
+              ບອດ
+            </button>
+          </div>
+
+          <button id="spot-history-btn" type="button" title="ປະຫວັດຄຳສັ່ງ" class="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="spot-subtab-panel" class="space-y-2 text-xs sm:text-sm">
+          <div id="spot-empty-orders" class="py-4 text-center text-gray-400">
+            ຍັງບໍ່ມີຄຳສັ່ງເປີດໃນຕອນນີ້
+          </div>
+          <div id="spot-orders-list" class="space-y-2"></div>
+        </div>
+
+        <!-- USDⓈ-M Futures Recommendation Card -->
+        <div id="futures-promo-section" class="pt-2 border-t border-gray-100 space-y-2.5">
+          <div class="text-xs sm:text-sm font-bold text-gray-800 flex items-center gap-1.5">
+            <span>ທ່ານອາດຈະສົນໃຈໃນ - USDⓈ-M Futures</span>
+          </div>
+
+          <button id="futures-perp-card" type="button" class="w-full text-left bg-gray-50 hover:bg-gray-100/80 rounded-2xl p-3.5 border border-gray-100 transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-gray-950 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M5 10c4-2 10-2 14 0M5 14c4-2 10-2 14 0" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-sm sm:text-base text-gray-900">JUPUSDT</span>
+                  <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-gray-200/80 text-gray-700">Perp</span>
+                </div>
+                <div id="futures-volume-text" class="text-xs text-gray-500 mt-0.5">
+                  ປະລິມານ 17.12M
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div id="futures-price-text" class="font-extrabold text-sm sm:text-base text-gray-900">
+                0.2500
+              </div>
+              <div id="futures-change-text" class="text-xs font-bold text-brand-green mt-0.5">
+                +2.84%
+              </div>
+            </div>
+          </button>
+
+          <button id="hide-futures-promo-btn" type="button" class="text-xs font-semibold text-amber-500 hover:text-amber-600 transition">
+            ບໍ່ສະແດງອີກ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: CONVERT (ແປງຫຼຽນ: ທັນທີ BTC -> BNB)                          -->
+    <!-- ===================================================================== -->
+    <section id="view-convert" class="hidden max-w-xl mx-auto space-y-4 tabular-nums">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-card border border-gray-100 space-y-3.5">
+        <!-- Convert Mode Header: ທັນທີ ▾ + History Icon -->
+        <div class="flex items-center justify-between">
+          <div class="inline-flex items-center gap-1.5 text-base sm:text-lg font-bold text-gray-900">
+            <select id="convert-mode-select" aria-label="ໂໝດແປງຫຼຽນ" class="bg-transparent font-bold text-gray-900 focus:outline-none cursor-pointer">
+              <option value="INSTANT" selected>ທັນທີ</option>
+              <option value="LIMIT">ລາຄາຈຳກັດ</option>
+            </select>
+          </div>
+
+          <button id="convert-history-btn" type="button" title="ປະຫວັດການແປງຫຼຽນ" class="p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- FROM Box: ຈາກ | 0,00299492 BTC | > 0,00000017 | ສູງສຸດ -->
+        <div class="bg-gray-100/80 rounded-2xl p-3.5 sm:p-4 border border-gray-200/60 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span class="font-semibold">ຈາກ</span>
+            <button id="convert-from-balance-btn" type="button" class="inline-flex items-center gap-1 font-semibold text-gray-700 hover:text-gray-900">
+              <span class="px-1.5 py-0.5 rounded bg-gray-200/80 text-[10px] font-bold text-gray-700">3</span>
+              <span id="convert-from-balance-text">0,00299492 BTC</span>
+              <span class="w-4 h-4 rounded-full border border-gray-400 text-gray-600 text-[10px] font-bold inline-flex items-center justify-center">+</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="convert-from-icon" class="w-7 h-7 rounded-full bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+                ₿
+              </div>
+              <select id="convert-from-asset" aria-label="ຫຼຽນຕົ້ນທາງ" class="bg-transparent text-base sm:text-lg font-extrabold text-gray-900 focus:outline-none cursor-pointer">
+                <option value="BTC" selected>BTC</option>
+                <option value="BNB">BNB</option>
+                <option value="USDT">USDT</option>
+                <option value="JUP">JUP</option>
+              </select>
+            </div>
+
+            <div class="flex-1 text-right min-w-0">
+              <input id="convert-from-amount" type="number" step="any" min="0" placeholder="> 0,00000017" class="w-full text-right bg-transparent text-lg sm:text-xl font-bold text-gray-900 placeholder:text-gray-300 focus:outline-none" />
+              <div class="mt-0.5 flex items-center justify-end">
+                <button id="convert-max-btn" type="button" class="text-xs font-bold text-amber-500 hover:text-amber-600 transition">
+                  ສູງສຸດ
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Swap Button (⇅) -->
+        <div class="relative h-2 flex items-center justify-center z-10">
+          <button id="convert-swap-btn" type="button" aria-label="ສະຫຼັບຫຼຽນ" class="w-9 h-9 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-700 hover:bg-gray-50 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- TO Box: ໄປທີ່ | BNB | > 0,000018 -->
+        <div class="bg-gray-100/80 rounded-2xl p-3.5 sm:p-4 border border-gray-200/60 space-y-2">
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span class="font-semibold">ໄປທີ່</span>
+            <span id="convert-rate-hint" class="text-[11px] font-medium text-gray-400">ອັດຕາໂດຍປະມານ</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="convert-to-icon" class="w-7 h-7 rounded-full bg-brand-yellow text-gray-950 font-extrabold text-xs flex items-center justify-center shadow-sm">
+                ◆
+              </div>
+              <select id="convert-to-asset" aria-label="ຫຼຽນປາຍທາງ" class="bg-transparent text-base sm:text-lg font-extrabold text-gray-900 focus:outline-none cursor-pointer">
+                <option value="BNB" selected>BNB</option>
+                <option value="BTC">BTC</option>
+                <option value="USDT">USDT</option>
+                <option value="JUP">JUP</option>
+              </select>
+            </div>
+
+            <div class="flex-1 text-right min-w-0">
+              <div id="convert-to-output" class="text-lg sm:text-xl font-bold text-gray-300 truncate">
+                &gt; 0,000018
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Promo Banner -->
+        <button id="convert-promo-btn" type="button" class="w-full bg-amber-50/90 hover:bg-amber-100/70 rounded-xl px-3.5 py-2.5 border border-amber-200/50 flex items-center justify-between gap-2 text-left transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-amber-600 text-sm shrink-0">🎁</span>
+            <span class="text-xs font-semibold text-gray-800 truncate">
+              Deposit/Buy Now for $45,000 ANTB Vouchers!
+            </span>
+          </div>
+          <span class="text-gray-400 text-sm shrink-0">›</span>
+        </button>
+
+        <!-- Primary Convert Button: ເບິ່ງຕົວຢ່າງຄຳສັ່ງ -->
+        <button id="convert-preview-btn" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-gray-900 bg-amber-200/90 hover:bg-brand-yellow active:scale-[0.99] transition">
+          ເບິ່ງຕົວຢ່າງຄຳສັ່ງ
+        </button>
+
+        <!-- Recent Convert Log -->
+        <div id="convert-recent-log" class="hidden pt-2 border-t border-gray-100 space-y-1.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ຫຸ້ນ (STOCKS: NVDA $156.322 +2.47%, Min 5.17 USDC)         -->
+    <!-- ===================================================================== -->
+    <section id="view-stocks" class="hidden max-w-xl mx-auto space-y-4 tabular-nums">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-card border border-gray-100 space-y-4">
+        <!-- Stock Header: NVDA | ຕະຫຼາດເປີດ $156.322 +2.47% -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-gray-950 flex items-center justify-center text-lime-400 font-extrabold text-xs shadow-sm shrink-0">
+              NV
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <button id="stock-ticker-btn" type="button" class="inline-flex items-center gap-1 text-lg sm:text-xl font-bold text-gray-900 hover:text-amber-600 transition">
+                  <span id="stock-symbol-label">NVDA</span>
+                  <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="text-xs text-gray-500 flex items-center gap-1.5 flex-wrap">
+                <span id="stock-market-status">ຕະຫຼາດເປີດ</span>
+                <span id="stock-price-text" class="font-bold text-gray-900">$156.322</span>
+                <span id="stock-change-text" class="font-bold text-brand-green">+2.47%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 text-gray-700">
+            <button id="stock-chart-btn" type="button" title="ກາຟຫຸ້ນ" class="p-2 rounded-xl hover:bg-gray-100 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+              </svg>
+            </button>
+            <button id="stock-more-btn" type="button" title="ລາຍລະອຽດຫຸ້ນ" class="p-2 rounded-xl hover:bg-gray-100 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Buy / Sell Switch + ຕະຫຼາດ Selector -->
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-7 grid grid-cols-2 bg-gray-100 p-1 rounded-xl">
+            <button id="stock-tab-buy" type="button" class="py-1.5 px-3 rounded-lg text-sm font-bold bg-brand-green text-white shadow-sm transition">
+              ຊື້
+            </button>
+            <button id="stock-tab-sell" type="button" class="py-1.5 px-3 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition">
+              ຂາຍ
+            </button>
+          </div>
+
+          <div class="col-span-5 relative flex items-center bg-gray-100/90 rounded-xl px-3 py-2 border border-gray-200/60">
+            <select id="stock-order-mode" aria-label="ປະເພດຄຳສັ່ງຫຸ້ນ" class="w-full bg-transparent text-xs sm:text-sm font-bold text-gray-800 focus:outline-none appearance-none cursor-pointer pr-4">
+              <option value="MARKET" selected>ຕະຫຼາດ</option>
+              <option value="LIMIT">ຈຳກັດ</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Amount Input Row: ທັງໝົດ | 5.17 ຕ່ຳສຸດ USDC -->
+        <div class="bg-gray-100/80 focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-green/40 rounded-xl px-3.5 py-3 border border-gray-200/60 transition flex items-center justify-between gap-2">
+          <span class="text-sm font-bold text-gray-900 shrink-0">ທັງໝົດ</span>
+          <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0">
+            <input id="stock-amount-input" type="number" step="any" min="0" placeholder="5.17 ຕ່ຳສຸດ" class="w-full text-right bg-transparent text-base sm:text-lg font-bold text-gray-900 placeholder:text-gray-300 placeholder:font-semibold focus:outline-none" />
+            <span class="text-sm sm:text-base font-bold text-gray-900 shrink-0">USDC</span>
+          </div>
+        </div>
+
+        <!-- Payment Source Row: ຈ່າຍຈາກ ▾ | 0 USDC > -->
+        <button id="stock-pay-source-btn" type="button" class="w-full flex items-center justify-between py-1.5 px-1 text-xs sm:text-sm hover:bg-gray-50 rounded-xl transition">
+          <span class="font-semibold text-gray-500 inline-flex items-center gap-1">
+            <span>ຈ່າຍຈາກ</span>
+            <span class="text-[10px]">▾</span>
+          </span>
+          <span class="font-bold text-gray-900 inline-flex items-center gap-1">
+            <span id="stock-usdc-balance">0 USDC</span>
+            <span class="text-gray-400">›</span>
+          </span>
+        </button>
+
+        <!-- Primary Action Button: ເບິ່ງຕົວຢ່າງ -->
+        <button id="stock-preview-btn" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-brand-green hover:bg-brand-greenDark active:scale-[0.99] shadow-sm transition">
+          ເບິ່ງຕົວຢ່າງ
+        </button>
+
+        <!-- Cash Dividend Notice: ປັບຜົນເປັນເງິນສົດ ທີ່ຈະມາເຖິງ ລາຍລະອຽດເພີ່ມເຕີມ -->
+        <div id="stock-dividend-banner" class="bg-gray-100/80 rounded-xl px-3.5 py-3 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-start gap-2 text-gray-700 leading-relaxed">
+            <span class="w-4 h-4 rounded-full border border-gray-600 text-gray-800 font-bold text-[10px] inline-flex items-center justify-center shrink-0 mt-0.5">!</span>
+            <span>
+              <strong>ປັບຜົນເປັນເງິນສົດ</strong> ທີ່ຈະມາເຖິງ
+              <button id="stock-dividend-details-btn" type="button" class="text-amber-600 hover:text-amber-700 font-semibold underline ml-0.5">
+                ລາຍລະອຽດເພີ່ມເຕີມ
+              </button>
+            </span>
+          </div>
+          <button id="stock-dismiss-dividend-btn" type="button" aria-label="ປິດແຈ້ງເຕືອນ" class="text-gray-400 hover:text-gray-700 font-bold px-1">✕</button>
+        </div>
+
+        <!-- Bottom Stock Sub-Tabs: ຄຳສັ່ງເປີດ | ຕຳແໜ່ງ (0) | ການລົງທຶນແບບຊ້ຳ (0) -->
+        <div class="pt-2 border-t border-gray-100 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+            <div class="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar">
+              <button type="button" data-stock-sub="open" class="stock-subtab-btn text-xs sm:text-sm font-bold text-gray-900 pb-2.5 -mb-3 border-b-2 border-brand-yellow whitespace-nowrap transition">
+                ຄຳສັ່ງເປີດ
+              </button>
+              <button type="button" data-stock-sub="positions" class="stock-subtab-btn text-xs sm:text-sm font-bold text-gray-500 hover:text-gray-900 pb-2.5 -mb-3 border-b-2 border-transparent whitespace-nowrap transition">
+                ຕຳແໜ່ງ (<span id="stock-positions-count">0</span>)
+              </button>
+              <button type="button" data-stock-sub="recurring" class="stock-subtab-btn text-xs sm:text-sm font-bold text-gray-500 hover:text-gray-900 pb-2.5 -mb-3 border-b-2 border-transparent whitespace-nowrap transition">
+                ການລົງທຶນແບບຊ້ຳ (<span id="stock-recurring-count">0</span>)
+              </button>
+            </div>
+
+            <button id="stock-history-icon-btn" type="button" title="ປະຫວັດຄຳສັ່ງຫຸ້ນ" class="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Empty State: ບໍ່ມີຄຳສັ່ງເປີດ + ສຳຫຼວດ -->
+          <div id="stock-subtab-content" class="py-7 text-center space-y-3">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-gray-100 text-gray-400 flex items-center justify-center relative">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-gray-400 text-white text-[10px] font-bold flex items-center justify-center">!</span>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-gray-400">
+              ບໍ່ມີຄຳສັ່ງເປີດ
+            </div>
+            <button id="stock-explore-btn" type="button" class="px-5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs sm:text-sm font-semibold text-gray-800 transition">
+              ສຳຫຼວດ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: ຖືຄອງຊັບສິນ (HOLDINGS: JUP, USDT, NVDAB, STORJ)              -->
+    <!-- ===================================================================== -->
+    <section id="view-holdings" class="hidden space-y-4 tabular-nums">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-card border border-gray-100 space-y-4">
+        <!-- Sub-tabs Row -->
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div class="flex items-center gap-5 sm:gap-7">
+            <button type="button" class="text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900">
+              ຄຳສັ່ງເປີດ (0)
+            </button>
+            <button type="button" class="text-sm sm:text-base font-extrabold text-gray-900 pb-3 -mb-3.5 border-b-2 border-brand-yellow">
+              ຖືຄອງ (<span id="holdings-tab-count">3</span>)
+            </button>
+            <button type="button" class="text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900">
+              ບອດ
+            </button>
+          </div>
+
+          <button id="holdings-history-icon" type="button" title="ປະຫວັດການຖືຄອງ" class="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Filter Row: Hide other assets + Filter sliders icon -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="hide-zero-assets-checkbox" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-brand-yellow focus:ring-brand-yellow cursor-pointer" />
+            <span class="text-xs sm:text-sm font-medium text-gray-700">Hide other assets</span>
+          </label>
+
+          <button id="filter-assets-btn" type="button" title="ກັ່ນຕອງຊັບສິນ" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Holdings Cards Container -->
+        <div id="holdings-list" class="divide-y divide-gray-100"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM NAVIGATION BAR: ໜ້າຫຼັກ | ຕະຫຼາດ | ການຊື້ຂາຍ | Futures | ຊັບສິນ -->
+  <!-- ======================================================================= -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-gray-200/80">
+    <nav aria-label="Bottom Navigation" class="max-w-6xl mx-auto grid grid-cols-5 py-1.5 px-1 sm:px-6 text-center">
+      <button id="bottom-nav-home" type="button" data-bottom="home" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500 hover:text-gray-900 transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L20.5 10.5L12 19L3.5 10.5L12 2ZM12 7.2L8.7 10.5L12 13.8L15.3 10.5L12 7.2Z"/>
+        </svg>
+        <span class="text-[11px] font-medium">ໜ້າຫຼັກ</span>
+      </button>
+
+      <button id="bottom-nav-markets" type="button" data-bottom="markets" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500 hover:text-gray-900 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+        </svg>
+        <span class="text-[11px] font-medium">ຕະຫຼາດ</span>
+      </button>
+
+      <button id="bottom-nav-trade" type="button" data-bottom="trade" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-900 font-bold transition">
+        <div class="w-6 h-6 rounded-full bg-amber-400/20 text-brand-yellow flex items-center justify-center mb-0.5">
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-bold">ການຊື້ຂາຍ</span>
+      </button>
+
+      <button id="bottom-nav-futures" type="button" data-bottom="futures" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500 hover:text-gray-900 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span class="text-[11px] font-medium">Futures</span>
+      </button>
+
+      <button id="bottom-nav-assets" type="button" data-bottom="assets" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500 hover:text-gray-900 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+        </svg>
+        <span class="text-[11px] font-medium">ຊັບສິນ</span>
+      </button>
+    </nav>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- HAMBURGER DRAWER (☰) & MODALS FOR ການຄາດຄະເນ / ຄັດລອກ / ORDERS      -->
+  <!-- ======================================================================= -->
+  <div id="menu-drawer" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex justify-end">
+    <div class="bg-white w-full max-w-xs h-full p-5 shadow-2xl flex flex-col justify-between animate-slide-in-right">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div>
+            <div class="text-base font-extrabold text-gray-900">ເມນູທັງໝົດ</div>
+            <div class="text-xs text-gray-500">ສະຫຼັບໜ້າເທຣດ ແລະ ຊັບສິນ</div>
+          </div>
+          <button id="close-drawer-btn" type="button" aria-label="ປິດເມນູ" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <button type="button" data-drawer-target="convert" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-50 transition">
+            <span>ຊື້/ຂາຍ • ແປງຫຼຽນ (BTC → BNB)</span>
+            <span class="text-xs text-amber-600 font-bold">ທັນທີ</span>
+          </button>
+          <button type="button" data-drawer-target="spot" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-50 transition">
+            <span>Spot (JUP/USDT)</span>
+            <span id="drawer-spot-price" class="text-xs font-bold text-brand-green tabular-nums">0.2501</span>
+          </button>
+          <button type="button" data-drawer-target="stocks" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-50 transition">
+            <span>ຫຸ້ນ (NVDA)</span>
+            <span class="text-xs font-bold text-brand-green tabular-nums">$156.322</span>
+          </button>
+          <button type="button" data-drawer-target="holdings" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-50 transition">
+            <span>ຖືຄອງຊັບສິນ (JUP, USDT, NVDAB)</span>
+            <span class="text-xs font-semibold text-gray-400">3</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-gray-100 space-y-2">
+          <div class="text-xs font-bold text-gray-400 uppercase">ເຄື່ອງມືເພີ່ມເຕີມ</div>
+          <button id="drawer-open-forecast-btn" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-50 transition">
+            ການຄາດຄະເນ (Forecast)
+          </button>
+          <button id="drawer-open-copy-btn" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-gray-800 hover:bg-gray-50 transition">
+            ຄັດລອກ (Copy Trading)
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-gray-100 text-[11px] text-gray-400 leading-relaxed">
+        ຮອງຮັບການດຶງລາຄາສາທາລະນະຈາກ Binance ແລະ ຄ່າອ້າງອີງຕາມຮູບພາບແບບອອບໄລນ໌.
+      </div>
+    </div>
+  </div>
+
+  <!-- Forecast Modal (ການຄາດຄະເນ) -->
+  <div id="forecast-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-100 space-y-4 tabular-nums">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-gray-900">ການຄາດຄະເນລາຄາ (Forecast)</h3>
+        <button id="close-forecast-modal" type="button" class="text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-900">JUP/USDT (Spot)</div>
+            <div class="text-xs text-gray-500">ແນວຮັບ 0.2496 • ແນວຕ້ານ 0.2506</div>
+          </div>
+          <span class="font-bold text-brand-green">+2.59%</span>
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-900">NVDA (ຫຸ້ນ • ຕະຫຼາດເປີດ)</div>
+            <div class="text-xs text-gray-500">ຂັ້ນຕ່ຳຊື້ 5.17 USDC</div>
+          </div>
+          <span class="font-bold text-brand-green">$156.322 (+2.47%)</span>
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-900">NVDAB (NVIDIA bStocks)</div>
+            <div class="text-xs text-gray-500">ລາຄາຕົ້ນທຶນ $208.76</div>
+          </div>
+          <span class="font-bold text-brand-red">-$0.03 / -25.18%</span>
+        </div>
+      </div>
+      <button id="ok-forecast-btn" type="button" class="w-full py-2.5 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-sm font-bold text-gray-900 transition">
+        ຕົກລົງ
+      </button>
+    </div>
+  </div>
+
+  <!-- Copy Trading Modal (ຄັດລອກ) -->
+  <div id="copy-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-100 space-y-4 tabular-nums">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-gray-900">ຄັດລອກການເທຣດ (Copy Trading)</h3>
+        <button id="close-copy-modal" type="button" class="text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-900">LaoAlpha_Spot</div>
+            <div class="text-xs text-gray-500">ຄູ່ຫຼັກ: JUP/USDT • Win Rate 74.2%</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-brand-green/10 text-brand-green font-bold text-xs">+38.4%</span>
+        </div>
+        <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-900">MekongSwing_NVDA</div>
+            <div class="text-xs text-gray-500">ຄູ່ຫຼັກ: NVDA / NVDAB • 30D ROI</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-brand-green/10 text-brand-green font-bold text-xs">+19.8%</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="copy-summary-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 transition">
+          ຄັດລອກສະຫຼຸບ
+        </button>
+        <button id="ok-copy-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-sm font-bold text-gray-900 transition">
+          ປິດໜ້າต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Convert Order Preview Modal (ເບິ່ງຕົວຢ່າງຄຳສັ່ງ) -->
+  <div id="convert-preview-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-100 tabular-nums">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-gray-900">ຕົວຢ່າງຄຳສັ່ງແປງຫຼຽນ</h3>
+        <button id="close-convert-preview-modal" type="button" class="text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
+      </div>
+      <div id="convert-preview-body" class="space-y-2 text-xs sm:text-sm bg-gray-50 p-3.5 rounded-xl border border-gray-100 mb-4"></div>
+      <div class="flex gap-2">
+        <button id="confirm-convert-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-sm font-bold text-gray-900 transition">
+          ຢືນຢັນການແປງ
+        </button>
+        <button id="cancel-convert-preview-btn" type="button" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-700 transition">
+          ຍົກເລີກ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Order Preview Modal (ເບິ່ງຕົວຢ່າງ NVDA) -->
+  <div id="stock-preview-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-100 tabular-nums">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="stock-preview-title" class="text-base font-extrabold text-gray-900">ຕົວຢ່າງຄຳສັ່ງຊື້ NVDA</h3>
+        <button id="close-stock-preview-modal" type="button" class="text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
+      </div>
+      <div id="stock-preview-body" class="space-y-2 text-xs sm:text-sm bg-gray-50 p-3.5 rounded-xl border border-gray-100 mb-4"></div>
+      <div class="flex gap-2">
+        <button id="confirm-stock-order-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-green hover:bg-brand-greenDark text-sm font-bold text-white transition">
+          ຢືນຢັນຄຳສັ່ງ
+        </button>
+        <button id="cancel-stock-preview-btn" type="button" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-700 transition">
+          ຍົກເລີກ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Capital / Top-Up Modal (ເພີ່ມເງິນທຶນ) -->
+  <div id="capital-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-100 tabular-nums">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="capital-modal-title" class="text-base font-extrabold text-gray-900">ເພີ່ມເງິນທຶນ</h3>
+        <button id="close-capital-modal" type="button" class="text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
+      </div>
+      <p id="capital-modal-desc" class="text-xs text-gray-500 mb-3">
+        ເພີ່ມຍອດເງິນທົດລອງເຂົ້າກະເປົາເພື່ອທົດສອບການຄຳນວນ ແລະ ການສັ່ງຊື້/ຂາຍ.
+      </p>
+      <label class="block text-xs font-semibold text-gray-600 mb-1">ຈຳນວນທີ່ຕ້ອງການເພີ່ມ</label>
+      <input id="capital-amount-input" type="number" step="any" min="0" value="25" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-yellow mb-3" />
+      <div class="flex gap-1.5 mb-4">
+        <button type="button" data-add-cap="10" class="cap-preset flex-1 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">+10</button>
+        <button type="button" data-add-cap="50" class="cap-preset flex-1 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">+50</button>
+        <button type="button" data-add-cap="250" class="cap-preset flex-1 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700">+250</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="confirm-capital-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-yellow hover:bg-brand-yellowHover text-sm font-bold text-gray-900 transition">
+          ຢືນຢັນເພີ່ມເງິນທຶນ
+        </button>
+        <button id="cancel-capital-btn" type="button" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-700 transition">
+          ຍົກເລີກ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spot Order Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-100 tabular-nums">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-title" class="text-base font-extrabold text-gray-900">ຢືນຢັນຄຳສັ່ງ Spot</h3>
+        <button id="close-confirm-modal" type="button" class="text-gray-400 hover:text-gray-700 text-lg leading-none">✕</button>
+      </div>
+      <div id="modal-order-summary" class="space-y-2 text-xs sm:text-sm bg-gray-50 p-3.5 rounded-xl border border-gray-100 mb-4"></div>
+      <div class="flex gap-2">
+        <button id="modal-confirm-btn" type="button" class="flex-1 py-2.5 rounded-xl font-bold text-sm text-white bg-brand-green hover:bg-brand-greenDark transition">
+          ຢືນຢັນຄຳສັ່ງ
+        </button>
+        <button id="modal-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl font-bold text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 transition">
+          ຍົກເລີກ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Message Box (replaces alert/confirm) -->
+  <div id="toast-box" class="hidden fixed top-16 right-4 z-50 max-w-xs sm:max-w-sm bg-gray-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-xl border border-gray-800 flex items-center gap-2.5">
+    <span id="toast-icon" class="text-brand-yellow font-bold">●</span>
+    <span id="toast-message" class="leading-snug"></span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                                  -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * Central application state initialized with exact screenshot values so
+     * every view works cleanly offline or before live market messages arrive.
+     */
+    const appState = {
+      activeView: 'spot', // 'spot' | 'convert' | 'stocks' | 'holdings'
+      pair: {
+        symbol: 'JUPUSDT',
+        base: 'JUP',
+        quote: 'USDT',
+        display: 'JUP/USDT',
+        price: 0.2501,
+        changePercent: 2.59,
+        feeRate: 0.001,
+        futuresPrice: 0.2500,
+        futuresChangePercent: 2.84,
+        futuresVolume: '17.12M'
+      },
+      side: 'BUY', // 'BUY' | 'SELL'
+      orderType: 'MARKET', // 'MARKET' | 'LIMIT'
+      limitPrice: 0.2501,
+      marginEnabled: false,
+      allowSlippage: false,
+      showQtyInQuote: false,
+      obStep: 0.0001,
+      obDepthMode: 'BOTH',
+      asks: [
+        { price: 0.2506, qty: 11210, label: '11.21K' },
+        { price: 0.2505, qty: 7780,  label: '7.78K' },
+        { price: 0.2504, qty: 19100, label: '19.10K' },
+        { price: 0.2503, qty: 17900, label: '17.90K' },
+        { price: 0.2502, qty: 3940,  label: '3.94K' }
+      ],
+      bids: [
+        { price: 0.2500, qty: 5350,  label: '5.35K' },
+        { price: 0.2499, qty: 12650, label: '12.65K' },
+        { price: 0.2498, qty: 32830, label: '32.83K' },
+        { price: 0.2497, qty: 21750, label: '21.75K' },
+        { price: 0.2496, qty: 39090, label: '39.09K' }
+      ],
+      bidRatio: 61.34,
+      askRatio: 38.66,
+      balances: {
+        USDT: 0.00252612,
+        USDC: 0,
+        JUP: 0,
+        BTC: 0.00299492,
+        BNB: 0,
+        SOL: 0,
+        NVDA: 0
+      },
+      convertRates: {
+        'BTC->BNB': 0.000018 / 0.00000017,
+        'BNB->BTC': 0.00000017 / 0.000018,
+        'BTC->USDT': 88500,
+        'USDT->BTC': 1 / 88500,
+        'BNB->USDT': 625,
+        'USDT->BNB': 1 / 625,
+        'JUP->USDT': 0.2501,
+        'USDT->JUP': 1 / 0.2501,
+        'BTC->JUP': 88500 / 0.2501,
+        'JUP->BTC': 0.2501 / 88500,
+        'BNB->JUP': 625 / 0.2501,
+        'JUP->BNB': 0.2501 / 625
+      },
+      convertHistory: [],
+      stockState: {
+        symbol: 'NVDA',
+        price: 156.322,
+        changePercent: 2.47,
+        minUsdc: 5.17,
+        side: 'BUY',
+        orderMode: 'MARKET',
+        activeSubtab: 'open',
+        positions: [],
+        orders: [],
+        recurring: []
+      },
+      holdings: [
+        {
+          id: 'JUP',
+          symbol: 'JUP',
+          name: 'Jupiter',
+          badgeType: 'JUP',
+          available: 0.00,
+          unavailable: 0,
+          ready: 0,
+          pnlText: null,
+          pnlPositive: null,
+          costBasisText: null,
+          usdSubtext: null,
+          delisted: false
+        },
+        {
+          id: 'USDT',
+          symbol: 'USDT',
+          name: 'TetherUS',
+          badgeType: 'USDT',
+          available: 0.00,
+          unavailable: 0,
+          ready: 0,
+          pnlText: null,
+          pnlPositive: null,
+          costBasisText: null,
+          usdSubtext: null,
+          delisted: false
+        },
+        {
+          id: 'NVDAB',
+          symbol: 'NVDAB',
+          name: 'NVIDIA (bStocks)',
+          badgeType: 'NVDAB',
+          available: 0.00,
+          unavailable: 0,
+          ready: 0.00058545,
+          pnlText: '-$0.03/-25.18%',
+          pnlPositive: false,
+          costBasisText: '$208.76',
+          usdSubtext: '$0.09139459',
+          delisted: false
+        },
+        {
+          id: 'STORJ',
+          symbol: 'STORJ',
+          name: '',
+          badgeType: 'STORJ',
+          available: 0,
+          unavailable: 0,
+          ready: 0,
+          pnlText: null,
+          pnlPositive: null,
+          costBasisText: null,
+          usdSubtext: null,
+          delisted: true
+        }
+      ],
+      openOrders: [],
+      tradeHistory: [],
+      capitalTargetAsset: 'USDT',
+      priceHistory: [0.2442, 0.2455, 0.2468, 0.2461, 0.2480, 0.2492, 0.2489, 0.2497, 0.2504, 0.2501],
+      ws: null,
+      liveTimer: null
+    };
+
+    /**
+     * Helper formatting utilities
+     */
+    function formatNum(value, decimals = 2) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return '0';
+      return n.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatCompactQty(qty) {
+      const n = Number(qty);
+      if (!Number.isFinite(n)) return '0';
+      if (n >= 1000000) return `${(n / 1000000).toFixed(2)}M`;
+      if (n >= 1000) return `${(n / 1000).toFixed(2)}K`;
+      return n.toFixed(2);
+    }
+
+    function formatCommaDecimals(num, maxDecimals = 8) {
+      const n = Number(num);
+      if (!Number.isFinite(n)) return '0';
+      const fixed = n.toFixed(maxDecimals).replace(/\.?0+$/, '');
+      const parts = fixed.split('.');
+      parts[0] = Number(parts[0]).toLocaleString('en-US').replace(/,/g, ',');
+      return parts.join(',');
+    }
+
+    function parseCommaOrDotNumber(raw) {
+      if (typeof raw !== 'string') return Number(raw);
+      const cleaned = raw.trim().replace(/\s+/g, '');
+      if (!cleaned) return NaN;
+      if (cleaned.includes(',') && !cleaned.includes('.')) {
+        return parseFloat(cleaned.replace(/,/g, '.'));
+      }
+      return parseFloat(cleaned.replace(/,/g, ''));
+    }
+
+    function showToast(message, type = 'info') {
+      try {
+        const box = document.getElementById('toast-box');
+        const msgEl = document.getElementById('toast-message');
+        const iconEl = document.getElementById('toast-icon');
+        if (!box || !msgEl || !iconEl) return;
+
+        msgEl.textContent = message;
+        iconEl.className =
+          type === 'success' ? 'text-brand-green font-bold' :
+          type === 'error'   ? 'text-brand-red font-bold' :
+                               'text-brand-yellow font-bold';
+
+        box.classList.remove('hidden');
+        clearTimeout(window.__toastTimeout);
+        window.__toastTimeout = setTimeout(() => {
+          box.classList.add('hidden');
+        }, 3200);
+      } catch (err) {
+        console.error('Toast error:', err);
+      }
+    }
+
+    /**
+     * Navigation & View Switcher
+     */
+    function switchViewTab(viewName) {
+      appState.activeView = viewName;
+
+      document.getElementById('view-spot').classList.toggle('hidden', viewName !== 'spot');
+      document.getElementById('view-convert').classList.toggle('hidden', viewName !== 'convert');
+      document.getElementById('view-stocks').classList.toggle('hidden', viewName !== 'stocks');
+      document.getElementById('view-holdings').classList.toggle('hidden', viewName !== 'holdings');
+
+      document.querySelectorAll('.view-switcher-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-view') === viewName;
+        btn.className = active
+          ? 'view-switcher-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/20 text-gray-900 border border-amber-400/60 whitespace-nowrap transition'
+          : 'view-switcher-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-white border border-transparent whitespace-nowrap transition';
+      });
+
+      document.querySelectorAll('.top-tab-btn').forEach((btn) => {
+        const tab = btn.getAttribute('data-top-tab');
+        const isHighlighted =
+          (viewName === 'spot' && tab === 'spot') ||
+          (viewName === 'convert' && tab === 'buy-sell') ||
+          ((viewName === 'stocks' || viewName === 'holdings') && tab === 'stocks');
+
+        btn.className = isHighlighted
+          ? 'top-tab-btn text-base sm:text-lg font-bold text-gray-900 pb-1 border-b-2 border-brand-yellow whitespace-nowrap transition shrink-0'
+          : 'top-tab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-1 border-b-2 border-transparent whitespace-nowrap transition shrink-0';
+      });
+
+      setBottomActive(viewName === 'holdings' ? 'assets' : 'trade');
+
+      if (viewName === 'spot') {
+        drawSparkline();
+      } else if (viewName === 'convert') {
+        updateConvertUI();
+      } else if (viewName === 'stocks') {
+        updateStocksUI();
+      } else if (viewName === 'holdings') {
+        renderHoldingsList();
+      }
+    }
+
+    function setBottomActive(bottomKey) {
+      document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-bottom');
+        const active = key === bottomKey;
+        btn.className = active
+          ? 'bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-900 font-bold transition'
+          : 'bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500 hover:text-gray-900 transition';
+      });
+    }
+
+    /**
+     * Spot Order Book & Calculator Logic
+     */
+    function getEffectiveExecutionPrice() {
+      if (appState.orderType === 'LIMIT') {
+        const lp = parseFloat(document.getElementById('limit-price-input').value);
+        if (Number.isFinite(lp) && lp > 0) return lp;
+      }
+      return appState.pair.price || 0.2501;
+    }
+
+    function renderSpotOrderBook() {
+      const asksEl = document.getElementById('orderbook-asks');
+      const bidsEl = document.getElementById('orderbook-bids');
+      const midPriceEl = document.getElementById('ob-mid-price');
+      const midUsdEl = document.getElementById('ob-mid-usd');
+      const chartPriceEl = document.getElementById('chart-last-price');
+      const drawerPriceEl = document.getElementById('drawer-spot-price');
+
+      document.getElementById('ob-quote-label').textContent = appState.pair.quote;
+      document.getElementById('ob-base-label').textContent = appState.pair.base;
+      document.getElementById('chart-pair-name').textContent = appState.pair.display;
+
+      const decimals = appState.obStep === 0.01 ? 2 : (appState.obStep === 0.001 ? 3 : 4);
+      const mid = Number(appState.pair.price || 0.2501);
+
+      midPriceEl.textContent = mid.toFixed(decimals);
+      midPriceEl.className = `text-lg sm:text-xl font-extrabold leading-tight ${
+        appState.pair.changePercent >= 0 ? 'text-brand-green' : 'text-brand-red'
+      }`;
+      midUsdEl.textContent = `≈ $${mid.toFixed(decimals)}`;
+      if (chartPriceEl) chartPriceEl.textContent = `${mid.toFixed(decimals)} ${appState.pair.quote}`;
+      if (drawerPriceEl) drawerPriceEl.textContent = mid.toFixed(decimals);
+
+      const maxAskQty = Math.max(...appState.asks.map(a => a.qty), 1);
+      const maxBidQty = Math.max(...appState.bids.map(b => b.qty), 1);
+
+      asksEl.innerHTML = appState.asks.map((ask) => {
+        const pct = Math.min(100, Math.round((ask.qty / maxAskQty) * 100));
+        const displayQty = appState.showQtyInQuote
+          ? formatCompactQty(ask.qty * ask.price)
+          : (ask.label || formatCompactQty(ask.qty));
+
+        return `
+          <button type="button" data-fill-price="${ask.price.toFixed(decimals)}" class="ob-row w-full relative flex items-center justify-between px-1.5 py-1 rounded text-xs hover:bg-rose-50/70 transition overflow-hidden">
+            <span class="ob-depth-bar bg-rose-500/10" style="width: ${pct}%"></span>
+            <span class="relative z-10 font-bold text-brand-red">${ask.price.toFixed(decimals)}</span>
+            <span class="relative z-10 font-semibold text-gray-800">${displayQty}</span>
+          </button>
+        `;
+      }).join('');
+
+      bidsEl.innerHTML = appState.bids.map((bid) => {
+        const pct = Math.min(100, Math.round((bid.qty / maxBidQty) * 100));
+        const displayQty = appState.showQtyInQuote
+          ? formatCompactQty(bid.qty * bid.price)
+          : (bid.label || formatCompactQty(bid.qty));
+
+        return `
+          <button type="button" data-fill-price="${bid.price.toFixed(decimals)}" class="ob-row w-full relative flex items-center justify-between px-1.5 py-1 rounded text-xs hover:bg-emerald-50/70 transition overflow-hidden">
+            <span class="ob-depth-bar bg-emerald-500/10" style="width: ${pct}%"></span>
+            <span class="relative z-10 font-bold text-brand-green">${bid.price.toFixed(decimals)}</span>
+            <span class="relative z-10 font-semibold text-gray-800">${displayQty}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.ob-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const p = row.getAttribute('data-fill-price');
+          if (appState.orderType === 'LIMIT') {
+            document.getElementById('limit-price-input').value = p;
+          }
+          updateSpotCalculator();
+          showToast(`ເລືອກລາຄາ ${p} ${appState.pair.quote}`, 'info');
+        });
+      });
+
+      const bidPct = Math.max(5, Math.min(95, Number(appState.bidRatio || 61.34)));
+      const askPct = Number((100 - bidPct).toFixed(2));
+      document.getElementById('ob-bid-ratio-text').textContent = `${bidPct.toFixed(2)}%`;
+      document.getElementById('ob-ask-ratio-text').textContent = `${askPct.toFixed(2)}%`;
+      document.getElementById('ob-bid-ratio-bar').style.width = `${bidPct}%`;
+      document.getElementById('ob-ask-ratio-bar').style.width = `${askPct}%`;
+    }
+
+    function updateSpotCalculator() {
+      const isBuy = appState.side === 'BUY';
+      const price = getEffectiveExecutionPrice();
+      const rawInput = parseFloat(document.getElementById('order-amount-input').value);
+      const amount = Number.isFinite(rawInput) && rawInput > 0 ? rawInput : 0;
+
+      const tabBuy = document.getElementById('tab-buy');
+      const tabSell = document.getElementById('tab-sell');
+      const submitBtn = document.getElementById('spot-submit-btn');
+
+      if (isBuy) {
+        tabBuy.className = 'py-1.5 px-3 rounded-lg text-sm font-bold bg-brand-green text-white shadow-sm transition';
+        tabSell.className = 'py-1.5 px-3 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition';
+        document.getElementById('amount-label').textContent = 'ທັງໝົດ';
+        document.getElementById('quote-asset-label').textContent = appState.pair.quote;
+        document.getElementById('max-label').textContent = 'ຊື້ສູງສຸດ';
+        submitBtn.textContent = `ຊື້ ${appState.pair.base}`;
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-brand-green hover:bg-brand-greenDark active:scale-[0.99] shadow-sm transition';
+      } else {
+        tabSell.className = 'py-1.5 px-3 rounded-lg text-sm font-bold bg-brand-red text-white shadow-sm transition';
+        tabBuy.className = 'py-1.5 px-3 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition';
+        document.getElementById('amount-label').textContent = 'ຈຳນວນ';
+        document.getElementById('quote-asset-label').textContent = appState.pair.base;
+        document.getElementById('max-label').textContent = 'ຂາຍສູງສຸດ';
+        submitBtn.textContent = `ຂາຍ ${appState.pair.base}`;
+        submitBtn.className = 'w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-brand-red hover:bg-brand-redDark active:scale-[0.99] shadow-sm transition';
+      }
+
+      const quoteBal = appState.balances[appState.pair.quote] || 0;
+      const baseBal = appState.balances[appState.pair.base] || 0;
+      const multiplier = appState.marginEnabled ? 3 : 1;
+
+      if (isBuy) {
+        const balStr = quoteBal === 0.00252612
+          ? `0.00252612 ${appState.pair.quote}`
+          : `${formatNum(quoteBal, quoteBal > 0 && quoteBal < 0.01 ? 8 : 2)} ${appState.pair.quote}`;
+        document.getElementById('available-balance-text').textContent = balStr;
+
+        const maxBuy = price > 0 ? (quoteBal * multiplier) / price : 0;
+        document.getElementById('max-buy-text').textContent =
+          maxBuy < 0.0001 ? `0 ${appState.pair.base}` : `${formatNum(maxBuy, 2)} ${appState.pair.base}`;
+
+        if (amount > 0 && price > 0) {
+          const estBase = amount / price;
+          const estFeeBase = estBase * appState.pair.feeRate;
+          document.getElementById('est-fee-text').textContent =
+            `${estFeeBase < 0.000001 ? estFeeBase.toExponential(2) : estFeeBase.toFixed(6)} ${appState.pair.base}`;
+          submitBtn.textContent = `ຊື້ ${appState.pair.base} (≈ ${formatNum(estBase, 2)})`;
+        } else {
+          document.getElementById('est-fee-text').textContent = `-- ${appState.pair.base}`;
+        }
+      } else {
+        document.getElementById('available-balance-text').textContent =
+          `${formatNum(baseBal, 4)} ${appState.pair.base}`;
+        const maxSell = baseBal * multiplier;
+        document.getElementById('max-buy-text').textContent =
+          `${formatNum(maxSell, 2)} ${appState.pair.base}`;
+
+        if (amount > 0 && price > 0) {
+          const estQuote = amount * price;
+          const estFeeQuote = estQuote * appState.pair.feeRate;
+          document.getElementById('est-fee-text').textContent =
+            `${estFeeQuote.toFixed(6)} ${appState.pair.quote}`;
+          submitBtn.textContent = `ຂາຍ ${appState.pair.base} (≈ ${formatNum(estQuote, 2)} ${appState.pair.quote})`;
+        } else {
+          document.getElementById('est-fee-text').textContent = `-- ${appState.pair.quote}`;
+        }
+      }
+
+      const chg = appState.pair.changePercent;
+      const chgBadge = document.getElementById('spot-change-badge');
+      chgBadge.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+      chgBadge.className = `text-xs sm:text-sm font-bold mt-0.5 ${chg >= 0 ? 'text-brand-green' : 'text-brand-red'}`;
+
+      document.getElementById('futures-price-text').textContent = Number(appState.pair.futuresPrice || 0.25).toFixed(4);
+      const fChg = Number(appState.pair.futuresChangePercent || 2.84);
+      document.getElementById('futures-change-text').textContent = `${fChg >= 0 ? '+' : ''}${fChg.toFixed(2)}%`;
+      document.getElementById('futures-volume-text').textContent = `ປະລິມານ ${appState.pair.futuresVolume || '17.12M'}`;
+    }
+
+    function applyBalancePercentage(pct) {
+      const slider = document.getElementById('balance-slider');
+      slider.value = pct;
+      const ratio = Math.max(0, Math.min(100, Number(pct))) / 100;
+      const isBuy = appState.side === 'BUY';
+      const multiplier = appState.marginEnabled ? 3 : 1;
+      const sourceBal = isBuy
+        ? (appState.balances[appState.pair.quote] || 0) * multiplier
+        : (appState.balances[appState.pair.base] || 0) * multiplier;
+
+      const calcVal = sourceBal * ratio;
+      document.getElementById('order-amount-input').value =
+        calcVal > 0 ? Number(calcVal.toFixed(8)).toString() : '';
+      updateSpotCalculator();
+    }
+
+    function openSpotConfirmModal() {
+      const isBuy = appState.side === 'BUY';
+      const price = getEffectiveExecutionPrice();
+      const amount = parseFloat(document.getElementById('order-amount-input').value);
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('ກະລຸນາປ້ອນຈຳນວນກ່ອນສົ່ງຄຳສັ່ງ', 'error');
+        return;
+      }
+
+      const sourceAsset = isBuy ? appState.pair.quote : appState.pair.base;
+      const available = (appState.balances[sourceAsset] || 0) * (appState.marginEnabled ? 3 : 1);
+
+      if (amount > available + 1e-12) {
+        showToast(`ຍອດ ${sourceAsset} ບໍ່ພຽງພໍ (ກົດປຸ່ມ + ເພື່ອເພີ່ມຍອດທົດລອງ)`, 'error');
+        return;
+      }
+
+      const estBase = isBuy ? amount / price : amount;
+      const estQuote = isBuy ? amount : amount * price;
+
+      document.getElementById('modal-title').textContent =
+        `ຢືນຢັນຄຳສັ່ງ${isBuy ? 'ຊື້' : 'ຂາຍ'} ${appState.pair.display}`;
+      document.getElementById('modal-order-summary').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-500">ຄູ່ເທຣດ:</span><span class="font-bold text-gray-900">${appState.pair.display}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ປະເພດ:</span><span class="font-bold text-gray-900">${isBuy ? 'ຊື້ (Buy)' : 'ຂາຍ (Sell)'} • ${appState.orderType === 'MARKET' ? 'ຕະຫຼາດ' : 'ຈຳກັດ'}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ລາຄາ:</span><span class="font-bold text-gray-900">${price.toFixed(4)} ${appState.pair.quote}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ມູນຄ່າປະມານ:</span><span class="font-bold text-gray-900">${estQuote.toFixed(6)} ${appState.pair.quote}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ຈຳນວນ ${appState.pair.base}:</span><span class="font-bold text-brand-green">≈ ${estBase.toFixed(4)} ${appState.pair.base}</span></div>
+      `;
+
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function executeSpotOrder() {
+      const isBuy = appState.side === 'BUY';
+      const price = getEffectiveExecutionPrice();
+      const amount = parseFloat(document.getElementById('order-amount-input').value);
+      if (!Number.isFinite(amount) || amount <= 0) return;
+
+      if (isBuy) {
+        const baseBought = amount / price;
+        const feeBase = baseBought * appState.pair.feeRate;
+        const netBase = Math.max(0, baseBought - feeBase);
+        appState.balances[appState.pair.quote] = Math.max(0, (appState.balances[appState.pair.quote] || 0) - amount);
+        appState.balances[appState.pair.base] = (appState.balances[appState.pair.base] || 0) + netBase;
+
+        const jupHolding = appState.holdings.find(h => h.id === 'JUP');
+        if (jupHolding) {
+          jupHolding.available += netBase;
+          jupHolding.ready += netBase;
+        }
+      } else {
+        const quoteReceived = amount * price;
+        const feeQuote = quoteReceived * appState.pair.feeRate;
+        const netQuote = Math.max(0, quoteReceived - feeQuote);
+        appState.balances[appState.pair.base] = Math.max(0, (appState.balances[appState.pair.base] || 0) - amount);
+        appState.balances[appState.pair.quote] = (appState.balances[appState.pair.quote] || 0) + netQuote;
+
+        const jupHolding = appState.holdings.find(h => h.id === 'JUP');
+        if (jupHolding) {
+          jupHolding.available = Math.max(0, jupHolding.available - amount);
+          jupHolding.ready = Math.max(0, jupHolding.ready - amount);
+        }
+      }
+
+      appState.tradeHistory.unshift({
+        time: new Date().toLocaleTimeString(),
+        pair: appState.pair.display,
+        side: isBuy ? 'ຊື້' : 'ຂາຍ',
+        price,
+        amount
+      });
+
+      document.getElementById('order-amount-input').value = '';
+      document.getElementById('balance-slider').value = 0;
+      document.getElementById('confirm-modal').classList.add('hidden');
+      updateSpotCalculator();
+      renderHoldingsList();
+      renderOrdersAndHistory();
+      showToast(`ສົ່ງຄຳສັ່ງ${isBuy ? 'ຊື້' : 'ຂາຍ'} ${appState.pair.display} ສຳເລັດແລ້ວ`, 'success');
+    }
+
+    function renderOrdersAndHistory() {
+      const emptyEl = document.getElementById('spot-empty-orders');
+      const listEl = document.getElementById('spot-orders-list');
+      document.getElementById('open-orders-count').textContent = appState.openOrders.length;
+
+      if (appState.tradeHistory.length === 0 && appState.openOrders.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = appState.tradeHistory.slice(0, 5).map((item) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
+          <div>
+            <span class="font-bold ${item.side === 'ຊື້' ? 'text-brand-green' : 'text-brand-red'}">${item.side} ${item.pair}</span>
+            <span class="text-gray-500 ml-1.5">@ ${item.price.toFixed(4)}</span>
+          </div>
+          <div class="text-right">
+            <span class="font-bold text-gray-800">${item.amount}</span>
+            <span class="text-gray-400 ml-1.5">${item.time}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Convert Logic (ແປງຫຼຽນ: BTC -> BNB)
+     */
+    function getConvertRate(fromSym, toSym) {
+      if (fromSym === toSym) return 1;
+      const direct = appState.convertRates[`${fromSym}->${toSym}`];
+      if (direct && Number.isFinite(direct)) return direct;
+      const rev = appState.convertRates[`${toSym}->${fromSym}`];
+      if (rev && Number.isFinite(rev) && rev > 0) return 1 / rev;
+      return 1;
+    }
+
+    function updateConvertUI() {
+      const fromSym = document.getElementById('convert-from-asset').value;
+      const toSym = document.getElementById('convert-to-asset').value;
+      const bal = appState.balances[fromSym] || 0;
+
+      const balDisplay = fromSym === 'BTC' && Math.abs(bal - 0.00299492) < 1e-10
+        ? '0,00299492 BTC'
+        : `${formatCommaDecimals(bal, 8)} ${fromSym}`;
+      document.getElementById('convert-from-balance-text').textContent = balDisplay;
+
+      const fromIcon = document.getElementById('convert-from-icon');
+      const toIcon = document.getElementById('convert-to-icon');
+      fromIcon.textContent = fromSym === 'BTC' ? '₿' : fromSym.slice(0, 2);
+      toIcon.textContent = toSym === 'BNB' ? '◆' : toSym.slice(0, 2);
+
+      const rate = getConvertRate(fromSym, toSym);
+      document.getElementById('convert-rate-hint').textContent =
+        `1 ${fromSym} ≈ ${formatCommaDecimals(rate, rate < 0.01 ? 8 : 4)} ${toSym}`;
+
+      const rawAmt = parseCommaOrDotNumber(document.getElementById('convert-from-amount').value);
+      const outEl = document.getElementById('convert-to-output');
+
+      if (Number.isFinite(rawAmt) && rawAmt > 0) {
+        const estTo = rawAmt * rate;
+        outEl.textContent = `≈ ${formatCommaDecimals(estTo, 8)}`;
+        outEl.className = 'text-lg sm:text-xl font-extrabold text-gray-900 truncate';
+      } else {
+        outEl.textContent = toSym === 'BNB' ? '> 0,000018' : `> 0,000001 ${toSym}`;
+        outEl.className = 'text-lg sm:text-xl font-bold text-gray-300 truncate';
+      }
+    }
+
+    function openConvertPreviewModal() {
+      const fromSym = document.getElementById('convert-from-asset').value;
+      const toSym = document.getElementById('convert-to-asset').value;
+      if (fromSym === toSym) {
+        showToast('ກະລຸນາເລືອກຫຼຽນຕົ້ນທາງ ແລະ ປາຍທາງໃຫ້ແຕກຕ່າງກັນ', 'error');
+        return;
+      }
+
+      const amt = parseCommaOrDotNumber(document.getElementById('convert-from-amount').value);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        showToast(`ກະລຸນາປ້ອນຈຳນວນ ${fromSym} (ເຊັ່ນ > 0,00000017)`, 'error');
+        return;
+      }
+
+      const rate = getConvertRate(fromSym, toSym);
+      const outAmt = amt * rate;
+
+      document.getElementById('convert-preview-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-500">ຮູບແບບ:</span><span class="font-bold text-gray-900">ທັນທີ (Instant Convert)</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ຈາກ:</span><span class="font-bold text-gray-900">${formatCommaDecimals(amt, 8)} ${fromSym}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ໄປທີ່:</span><span class="font-bold text-brand-green">≈ ${formatCommaDecimals(outAmt, 8)} ${toSym}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ອັດຕາ:</span><span class="font-semibold text-gray-700">1 ${fromSym} = ${formatCommaDecimals(rate, 6)} ${toSym}</span></div>
+      `;
+      document.getElementById('convert-preview-modal').classList.remove('hidden');
+    }
+
+    function executeConvertOrder() {
+      const fromSym = document.getElementById('convert-from-asset').value;
+      const toSym = document.getElementById('convert-to-asset').value;
+      const amt = parseCommaOrDotNumber(document.getElementById('convert-from-amount').value);
+      if (!Number.isFinite(amt) || amt <= 0 || fromSym === toSym) return;
+
+      const curFromBal = appState.balances[fromSym] || 0;
+      if (amt > curFromBal + 1e-12) {
+        showToast(`ຍອດ ${fromSym} ບໍ່ພຽງພໍສຳລັບການແປງ`, 'error');
+        document.getElementById('convert-preview-modal').classList.add('hidden');
+        return;
+      }
+
+      const rate = getConvertRate(fromSym, toSym);
+      const outAmt = amt * rate;
+
+      appState.balances[fromSym] = Math.max(0, curFromBal - amt);
+      appState.balances[toSym] = (appState.balances[toSym] || 0) + outAmt;
+
+      appState.convertHistory.unshift({
+        fromSym,
+        toSym,
+        amt,
+        outAmt,
+        time: new Date().toLocaleTimeString()
+      });
+
+      document.getElementById('convert-from-amount').value = '';
+      document.getElementById('convert-preview-modal').classList.add('hidden');
+      updateConvertUI();
+      renderConvertHistory();
+      showToast(`ແປງ ${formatCommaDecimals(amt, 6)} ${fromSym} → ${formatCommaDecimals(outAmt, 6)} ${toSym} ສຳເລັດ`, 'success');
+    }
+
+    function renderConvertHistory() {
+      const box = document.getElementById('convert-recent-log');
+      if (appState.convertHistory.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="font-bold text-gray-500">ປະຫວັດການແປງຫຼ້າສຸດ</div>` + appState.convertHistory.slice(0, 3).map((item) => `
+        <div class="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-xl">
+          <span class="font-semibold text-gray-800">${formatCommaDecimals(item.amt, 6)} ${item.fromSym} → ${formatCommaDecimals(item.outAmt, 6)} ${item.toSym}</span>
+          <span class="text-[11px] text-gray-400">${item.time}</span>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Stocks View Logic (ຫຸ້ນ: NVDA $156.322 +2.47%, Min 5.17 USDC)
+     */
+    function updateStocksUI() {
+      const st = appState.stockState;
+      const isBuy = st.side === 'BUY';
+
+      document.getElementById('stock-symbol-label').textContent = st.symbol;
+      document.getElementById('stock-price-text').textContent = `$${Number(st.price).toFixed(3)}`;
+      const chgEl = document.getElementById('stock-change-text');
+      chgEl.textContent = `${st.changePercent >= 0 ? '+' : ''}${Number(st.changePercent).toFixed(2)}%`;
+      chgEl.className = `font-bold ${st.changePercent >= 0 ? 'text-brand-green' : 'text-brand-red'}`;
+
+      const buyBtn = document.getElementById('stock-tab-buy');
+      const sellBtn = document.getElementById('stock-tab-sell');
+      const previewBtn = document.getElementById('stock-preview-btn');
+
+      if (isBuy) {
+        buyBtn.className = 'py-1.5 px-3 rounded-lg text-sm font-bold bg-brand-green text-white shadow-sm transition';
+        sellBtn.className = 'py-1.5 px-3 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition';
+        previewBtn.className = 'w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-brand-green hover:bg-brand-greenDark active:scale-[0.99] shadow-sm transition';
+      } else {
+        sellBtn.className = 'py-1.5 px-3 rounded-lg text-sm font-bold bg-brand-red text-white shadow-sm transition';
+        buyBtn.className = 'py-1.5 px-3 rounded-lg text-sm font-bold text-gray-600 hover:text-gray-900 transition';
+        previewBtn.className = 'w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-brand-red hover:bg-brand-redDark active:scale-[0.99] shadow-sm transition';
+      }
+
+      const usdcBal = appState.balances.USDC || 0;
+      const nvdaBal = appState.balances[st.symbol] || 0;
+      document.getElementById('stock-usdc-balance').textContent = isBuy
+        ? `${usdcBal === 0 ? '0' : formatNum(usdcBal, 2)} USDC`
+        : `${formatNum(nvdaBal, 6)} ${st.symbol}`;
+
+      document.getElementById('stock-positions-count').textContent = st.positions.length;
+      document.getElementById('stock-recurring-count').textContent = st.recurring.length;
+      renderStockSubtabContent();
+    }
+
+    function renderStockSubtabContent() {
+      const st = appState.stockState;
+      const box = document.getElementById('stock-subtab-content');
+
+      if (st.activeSubtab === 'positions' && st.positions.length > 0) {
+        box.className = 'space-y-2 text-left';
+        box.innerHTML = st.positions.map((p) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs sm:text-sm">
+            <div>
+              <div class="font-bold text-gray-900">${p.symbol}</div>
+              <div class="text-gray-500">ຈຳນວນ: ${formatNum(p.shares, 6)} ຫຸ້ນ</div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-gray-900">$${formatNum(p.shares * st.price, 2)}</div>
+              <div class="text-xs text-brand-green">+${st.changePercent.toFixed(2)}%</div>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (st.activeSubtab === 'open' && st.orders.length > 0) {
+        box.className = 'space-y-2 text-left';
+        box.innerHTML = st.orders.map((o) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs sm:text-sm">
+            <span class="font-bold text-gray-900">${o.side} ${o.symbol} (${formatNum(o.usdc, 2)} USDC)</span>
+            <span class="text-xs text-gray-400">${o.time}</span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const emptyTextMap = {
+        open: 'ບໍ່ມີຄຳສັ່ງເປີດ',
+        positions: 'ບໍ່ມີຕຳແໜ່ງຫຸ້ນ',
+        recurring: 'ບໍ່ມີການລົງທຶນແບບຊ້ຳ'
+      };
+
+      box.className = 'py-7 text-center space-y-3';
+      box.innerHTML = `
+        <div class="w-11 h-11 mx-auto rounded-xl bg-gray-100 text-gray-400 flex items-center justify-center relative">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-gray-400 text-white text-[10px] font-bold flex items-center justify-center">!</span>
+        </div>
+        <div class="text-xs sm:text-sm font-medium text-gray-400">${emptyTextMap[st.activeSubtab] || 'ບໍ່ມີຄຳສັ່ງເປີດ'}</div>
+        <button id="stock-explore-btn" type="button" class="px-5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs sm:text-sm font-semibold text-gray-800 transition">
+          ສຳຫຼວດ
+        </button>
+      `;
+
+      const expBtn = document.getElementById('stock-explore-btn');
+      if (expBtn) {
+        expBtn.addEventListener('click', () => {
+          document.getElementById('stock-amount-input').value = st.minUsdc.toFixed(2);
+          showToast(`ໃສ່ຍອດຂັ້ນຕ່ຳ ${st.minUsdc.toFixed(2)} USDC ແລ້ວ`, 'info');
+        });
+      }
+    }
+
+    function openStockPreviewModal() {
+      const st = appState.stockState;
+      const amt = parseFloat(document.getElementById('stock-amount-input').value);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        showToast(`ກະລຸນາປ້ອນຈຳນວນ USDC (ຂັ້ນຕ່ຳ ${st.minUsdc.toFixed(2)} USDC)`, 'error');
+        return;
+      }
+      if (amt < st.minUsdc) {
+        showToast(`ຈຳນວນຕ່ຳສຸດແມ່ນ ${st.minUsdc.toFixed(2)} USDC`, 'error');
+        return;
+      }
+
+      const estShares = amt / st.price;
+      const actionLabel = st.side === 'BUY' ? 'ຊື້' : 'ຂາຍ';
+      document.getElementById('stock-preview-title').textContent = `ຕົວຢ່າງຄຳສັ່ງ${actionLabel} ${st.symbol}`;
+      document.getElementById('stock-preview-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-500">ຫຸ້ນ:</span><span class="font-bold text-gray-900">${st.symbol} (ຕະຫຼາດເປີດ)</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ປະເພດຄຳສັ່ງ:</span><span class="font-bold text-gray-900">${actionLabel} • ${st.orderMode === 'MARKET' ? 'ຕະຫຼາດ' : 'ຈຳກັດ'}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ລາຄາ:</span><span class="font-bold text-gray-900">$${st.price.toFixed(3)}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ຍອດ USDC:</span><span class="font-bold text-gray-900">${formatNum(amt, 2)} USDC</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">ປະມານຈຳນວນຫຸ້ນ:</span><span class="font-bold text-brand-green">≈ ${formatNum(estShares, 6)} ${st.symbol}</span></div>
+      `;
+      document.getElementById('stock-preview-modal').classList.remove('hidden');
+    }
+
+    function executeStockOrder() {
+      const st = appState.stockState;
+      const amt = parseFloat(document.getElementById('stock-amount-input').value);
+      if (!Number.isFinite(amt) || amt < st.minUsdc) return;
+
+      const shares = amt / st.price;
+      if (st.side === 'BUY') {
+        if (amt > (appState.balances.USDC || 0) + 1e-8) {
+          showToast('ຍອດ USDC ບໍ່ພຽງພໍ ກົດທີ່ "ຈ່າຍຈາກ" ເພື່ອເພີ່ມ USDC ທົດລອງ', 'error');
+          document.getElementById('stock-preview-modal').classList.add('hidden');
+          return;
+        }
+        appState.balances.USDC = Math.max(0, (appState.balances.USDC || 0) - amt);
+        appState.balances[st.symbol] = (appState.balances[st.symbol] || 0) + shares;
+      } else {
+        const curShares = appState.balances[st.symbol] || 0;
+        if (shares > curShares + 1e-8) {
+          showToast(`ຍອດຫຸ້ນ ${st.symbol} ບໍ່ພຽງພໍສຳລັບການຂາຍ`, 'error');
+          document.getElementById('stock-preview-modal').classList.add('hidden');
+          return;
+        }
+        appState.balances[st.symbol] = Math.max(0, curShares - shares);
+        appState.balances.USDC = (appState.balances.USDC || 0) + amt;
+      }
+
+      st.positions = [{ symbol: st.symbol, shares: appState.balances[st.symbol] }];
+      st.orders.unshift({
+        side: st.side === 'BUY' ? 'ຊື້' : 'ຂາຍ',
+        symbol: st.symbol,
+        usdc: amt,
+        time: new Date().toLocaleTimeString()
+      });
+
+      document.getElementById('stock-amount-input').value = '';
+      document.getElementById('stock-preview-modal').classList.add('hidden');
+      updateStocksUI();
+      showToast(`ດຳເນີນຄຳສັ່ງ ${st.symbol} (${formatNum(amt, 2)} USDC) ສຳເລັດ`, 'success');
+    }
+
+    /**
+     * Holdings List Rendering (JUP, USDT, NVDAB, STORJ)
+     */
+    function renderAssetBadge(type) {
+      if (type === 'JUP') {
+        return `
+          <div class="w-7 h-7 rounded-full bg-gray-950 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M5 10c4-2 10-2 14 0M5 14c4-2 10-2 14 0" />
+            </svg>
+          </div>`;
+      }
+      if (type === 'USDT') {
+        return `
+          <div class="w-7 h-7 rounded-full bg-teal-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+            ₮
+          </div>`;
+      }
+      if (type === 'NVDAB') {
+        return `
+          <div class="w-7 h-7 rounded-full bg-lime-600 text-white font-extrabold text-[10px] flex items-center justify-center shrink-0">
+            NV
+          </div>`;
+      }
+      return `
+        <div class="w-7 h-7 rounded-full bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+          ❖
+        </div>`;
+    }
+
+    function renderHoldingsList() {
+      const container = document.getElementById('holdings-list');
+      const hideZero = document.getElementById('hide-zero-assets-checkbox').checked;
+
+      const items = appState.holdings.filter((item) => {
+        if (!hideZero) return true;
+        const total = item.available + item.unavailable + item.ready;
+        return total > 0 || item.id === 'NVDAB';
+      });
+
+      container.innerHTML = items.map((item) => {
+        if (item.delisted) {
+          return `
+            <div class="py-4 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                ${renderAssetBadge(item.badgeType)}
+                <span class="font-bold text-sm sm:text-base text-gray-900">${item.symbol}</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-rose-50 text-brand-red">
+                  ຖືກປິດອອກຈາກກະດານເທຣດ
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-gray-400">
+                <button type="button" data-share-asset="${item.id}" title="ແບ່ງປັນ" class="asset-share-btn hover:text-gray-700 p-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                  </svg>
+                </button>
+                <button type="button" data-chart-asset="${item.id}" title="ກາຟ" class="asset-chart-btn hover:text-gray-700 p-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        const pnlBlock = item.pnlText ? `
+          <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+            <div>
+              <div class="text-gray-400">ຜົນກຳໄລຂາດທຶນທີ່ບໍ່ຮັບຮູ້/PnL%</div>
+              <div class="font-bold mt-0.5 ${item.pnlPositive ? 'text-brand-green' : 'text-brand-red'}">${item.pnlText}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-gray-400">ລາຄາຕົ້ນທຶນ</div>
+              <div class="font-bold text-gray-800 mt-0.5">${item.costBasisText}</div>
+            </div>
+          </div>
+        ` : '';
+
+        const actionButtons = item.id === 'NVDAB' ? `
+          <div class="grid grid-cols-2 gap-3 mt-4">
+            <button type="button" data-trade-asset="${item.id}" class="asset-trade-btn py-2.5 px-4 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs sm:text-sm font-bold text-gray-800 transition">
+              ຊື້/ຂາຍ
+            </button>
+            <button type="button" data-add-asset="${item.id}" class="asset-add-btn py-2.5 px-4 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs sm:text-sm font-bold text-gray-800 transition">
+              ເພີ່ມເງິນທຶນ
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="py-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                ${renderAssetBadge(item.badgeType)}
+                <div class="flex items-baseline gap-1.5">
+                  <span class="font-bold text-sm sm:text-base text-gray-900">${item.symbol}</span>
+                  <span class="text-xs sm:text-sm text-gray-400">${item.name}</span>
+                </div>
+              </div>
+
+              ${item.id === 'NVDAB' ? `
+                <div class="flex items-center gap-3 text-gray-400">
+                  <button type="button" data-share-asset="${item.id}" title="ແບ່ງປັນ" class="asset-share-btn hover:text-gray-700 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                    </svg>
+                  </button>
+                  <button type="button" data-chart-asset="${item.id}" title="ກາຟ" class="asset-chart-btn hover:text-gray-700 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+                    </svg>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${pnlBlock}
+
+            <div class="grid grid-cols-3 gap-2 mt-3 text-xs">
+              <div>
+                <div class="text-gray-400">ຍອດຍັງເຫຼືອ</div>
+                <div class="font-bold text-sm text-gray-900 mt-0.5">${formatNum(item.available, 2)}</div>
+                ${item.usdSubtext ? `<div class="text-[11px] text-gray-400 mt-0.5">${item.usdSubtext}</div>` : ''}
+              </div>
+              <div>
+                <div class="text-gray-400">ບໍ່ພ້ອມໃຊ້ງານ</div>
+                <div class="font-bold text-sm text-gray-900 mt-0.5">${item.unavailable}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-gray-400">ພ້ອມໃຊ້ງານ</div>
+                <div class="font-bold text-sm text-gray-900 mt-0.5">${item.ready === 0 ? '0' : item.ready}</div>
+              </div>
+            </div>
+
+            ${actionButtons}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.asset-add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openCapitalModal(btn.getAttribute('data-add-asset')));
+      });
+
+      container.querySelectorAll('.asset-trade-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sym = btn.getAttribute('data-trade-asset');
+          switchViewTab(sym === 'NVDAB' ? 'stocks' : 'spot');
+          showToast(`ເປີດໜ້າເທຣດສຳລັບ ${sym}`, 'info');
+        });
+      });
+
+      container.querySelectorAll('.asset-share-btn').forEach((btn) => {
+        btn.addEventListener('click', () => showToast(`ສຳເນົາລິ້ງແບ່ງປັນ ${btn.getAttribute('data-share-asset')} ແລ້ວ`, 'info'));
+      });
+
+      container.querySelectorAll('.asset-chart-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchViewTab('spot');
+          document.getElementById('spot-chart-panel').classList.remove('hidden');
+          drawSparkline();
+        });
+      });
+    }
+
+    function openCapitalModal(assetSymbol) {
+      appState.capitalTargetAsset = assetSymbol || 'USDT';
+      document.getElementById('capital-modal-title').textContent = `ເພີ່ມເງິນທຶນ (${appState.capitalTargetAsset})`;
+      document.getElementById('capital-amount-input').value = '25';
+      document.getElementById('capital-modal').classList.remove('hidden');
+    }
+
+    function confirmAddCapital() {
+      const addVal = parseFloat(document.getElementById('capital-amount-input').value);
+      if (!Number.isFinite(addVal) || addVal <= 0) {
+        showToast('ກະລຸນາປ້ອນຈຳນວນທີ່ຖືກຕ້ອງ', 'error');
+        return;
+      }
+
+      const target = appState.capitalTargetAsset;
+      appState.balances[target] = (appState.balances[target] || 0) + addVal;
+
+      const holding = appState.holdings.find(h => h.id === target);
+      if (holding) {
+        holding.available += addVal;
+        holding.ready += addVal;
+      }
+
+      document.getElementById('capital-modal').classList.add('hidden');
+      syncAllUI();
+      showToast(`ເພີ່ມ +${addVal} ${target} ສຳເລັດແລ້ວ`, 'success');
+    }
+
+    /**
+     * Responsive Sparkline Canvas Drawing
+     */
+    function drawSparkline() {
+      try {
+        const canvas = document.getElementById('spot-sparkline-canvas');
+        if (!canvas || canvas.offsetParent === null) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(60, Math.floor(rect.height * dpr));
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const data = appState.priceHistory;
+        if (!data || data.length < 2) return;
+
+        const min = Math.min(...data);
+        const max = Math.max(...data);
+        const span = max - min || 0.0001;
+        const padX = 10;
+        const padY = 12;
+
+        ctx.strokeStyle = '#E5E7EB';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, h / 2);
+        ctx.lineTo(w - padX, h / 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#0ECB81';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        data.forEach((val, idx) => {
+          const x = padX + (idx / (data.length - 1)) * (w - padX * 2);
+          const y = h - padY - ((val - min) / span) * (h - padY * 2);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      } catch (err) {
+        console.error('Sparkline error:', err);
+      }
+    }
+
+    /**
+     * Live Binance Public REST + WebSocket integration with automatic fallback
+     */
+    function setConnectionBadge(mode) {
+      const dot = document.getElementById('live-status-dot');
+      const txt = document.getElementById('live-status-text');
+      if (!dot || !txt) return;
+
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-brand-green';
+        txt.textContent = 'Binance Live';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'ຂໍ້ມູນອ້າງອີງ';
+      }
+    }
+
+    async function fetchBinanceSnapshot() {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+        const [tickerRes, depthRes] = await Promise.all([
+          fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${appState.pair.symbol}`, { signal: controller.signal }),
+          fetch(`https://api.binance.com/api/v3/depth?symbol=${appState.pair.symbol}&limit=5`, { signal: controller.signal })
+        ]);
+        clearTimeout(timeoutId);
+
+        if (!tickerRes.ok || !depthRes.ok) throw new Error('Binance REST unavailable');
+
+        const ticker = await tickerRes.json();
+        const depth = await depthRes.json();
+
+        const lastPrice = parseFloat(ticker.lastPrice);
+        const pctChange = parseFloat(ticker.priceChangePercent);
+
+        if (Number.isFinite(lastPrice) && lastPrice > 0) {
+          appState.pair.price = lastPrice;
+          appState.pair.changePercent = Number.isFinite(pctChange) ? pctChange : appState.pair.changePercent;
+          appState.convertRates['JUP->USDT'] = lastPrice;
+          appState.convertRates['USDT->JUP'] = 1 / lastPrice;
+          appState.priceHistory.push(lastPrice);
+          if (appState.priceHistory.length > 30) appState.priceHistory.shift();
+        }
+
+        if (Array.isArray(depth.asks) && depth.asks.length >= 5 && Array.isArray(depth.bids) && depth.bids.length >= 5) {
+          appState.asks = depth.asks.slice(0, 5).reverse().map(([p, q]) => {
+            const qtyNum = parseFloat(q);
+            return { price: parseFloat(p), qty: qtyNum, label: formatCompactQty(qtyNum) };
+          });
+          appState.bids = depth.bids.slice(0, 5).map(([p, q]) => {
+            const qtyNum = parseFloat(q);
+            return { price: parseFloat(p), qty: qtyNum, label: formatCompactQty(qtyNum) };
+          });
+
+          const totalAsk = appState.asks.reduce((acc, r) => acc + r.qty, 0);
+          const totalBid = appState.bids.reduce((acc, r) => acc + r.qty, 0);
+          if (totalAsk + totalBid > 0) {
+            appState.bidRatio = Number(((totalBid / (totalAsk + totalBid)) * 100).toFixed(2));
+            appState.askRatio = Number((100 - appState.bidRatio).toFixed(2));
+          }
+        }
+
+        setConnectionBadge('live');
+        renderSpotOrderBook();
+        updateSpotCalculator();
+        updateConvertUI();
+        drawSparkline();
+      } catch (_) {
+        // Keep exact screenshot values cleanly when offline or blocked by CORS/network
+        setConnectionBadge('fallback');
+      }
+    }
+
+    function connectBinanceStream() {
+      try {
+        if (appState.ws) {
+          appState.ws.close();
+          appState.ws = null;
+        }
+        const symLower = appState.pair.symbol.toLowerCase();
+        const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${symLower}@ticker`);
+        appState.ws = ws;
+
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            const p = parseFloat(msg.c);
+            const chg = parseFloat(msg.P);
+            if (Number.isFinite(p) && p > 0) {
+              appState.pair.price = p;
+              if (Number.isFinite(chg)) appState.pair.changePercent = chg;
+              appState.priceHistory.push(p);
+              if (appState.priceHistory.length > 30) appState.priceHistory.shift();
+              setConnectionBadge('live');
+              renderSpotOrderBook();
+              updateSpotCalculator();
+              drawSparkline();
+            }
+          } catch (_) {
+            // Ignore malformed frame
+          }
+        };
+
+        ws.onerror = () => {
+          setConnectionBadge('fallback');
+        };
+      } catch (_) {
+        setConnectionBadge('fallback');
+      }
+    }
+
+    function syncAllUI() {
+      renderSpotOrderBook();
+      updateSpotCalculator();
+      updateConvertUI();
+      updateStocksUI();
+      renderHoldingsList();
+      drawSparkline();
+    }
+
+    /**
+     * Event bindings for all controls, modals, drawer, and navigation bars
+     */
+    function bindAllEvents() {
+      // View Switcher Tabs
+      document.querySelectorAll('.view-switcher-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchViewTab(btn.getAttribute('data-view')));
+      });
+
+      // Top Navigation Bar
+      document.querySelectorAll('.top-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-top-tab');
+          if (tab === 'buy-sell') switchViewTab('convert');
+          else if (tab === 'spot') switchViewTab('spot');
+          else if (tab === 'stocks') switchViewTab('stocks');
+          else if (tab === 'forecast') document.getElementById('forecast-modal').classList.remove('hidden');
+          else if (tab === 'copy') document.getElementById('copy-modal').classList.remove('hidden');
+        });
+      });
+
+      // Hamburger Drawer (☰)
+      document.getElementById('open-drawer-btn').addEventListener('click', () => {
+        document.getElementById('menu-drawer').classList.remove('hidden');
+      });
+      document.getElementById('close-drawer-btn').addEventListener('click', () => {
+        document.getElementById('menu-drawer').classList.add('hidden');
+      });
+      document.getElementById('menu-drawer').addEventListener('click', (e) => {
+        if (e.target.id === 'menu-drawer') document.getElementById('menu-drawer').classList.add('hidden');
+      });
+      document.querySelectorAll('.drawer-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetView = btn.getAttribute('data-drawer-target');
+          document.getElementById('menu-drawer').classList.add('hidden');
+          switchViewTab(targetView);
+        });
+      });
+      document.getElementById('drawer-open-forecast-btn').addEventListener('click', () => {
+        document.getElementById('menu-drawer').classList.add('hidden');
+        document.getElementById('forecast-modal').classList.remove('hidden');
+      });
+      document.getElementById('drawer-open-copy-btn').addEventListener('click', () => {
+        document.getElementById('menu-drawer').classList.add('hidden');
+        document.getElementById('copy-modal').classList.remove('hidden');
+      });
+
+      // Forecast & Copy Modals
+      document.getElementById('close-forecast-modal').addEventListener('click', () => document.getElementById('forecast-modal').classList.add('hidden'));
+      document.getElementById('ok-forecast-btn').addEventListener('click', () => document.getElementById('forecast-modal').classList.add('hidden'));
+      document.getElementById('close-copy-modal').addEventListener('click', () => document.getElementById('copy-modal').classList.add('hidden'));
+      document.getElementById('ok-copy-btn').addEventListener('click', () => document.getElementById('copy-modal').classList.add('hidden'));
+      document.getElementById('copy-summary-btn').addEventListener('click', () => {
+        const text = `JUP/USDT: ${appState.pair.price} | NVDA: $${appState.stockState.price} (+${appState.stockState.changePercent}%)`;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        showToast('ຄັດລອກຂໍ້ມູນສະຫຼຸບແລ້ວ', 'success');
+      });
+
+      // Reset Demo Defaults
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        appState.balances = { USDT: 0.00252612, USDC: 0, JUP: 0, BTC: 0.00299492, BNB: 0, SOL: 0, NVDA: 0 };
+        appState.stockState.positions = [];
+        appState.stockState.orders = [];
+        appState.stockState.recurring = [];
+        appState.openOrders = [];
+        appState.tradeHistory = [];
+        appState.convertHistory = [];
+        appState.holdings = [
+          { id: 'JUP', symbol: 'JUP', name: 'Jupiter', badgeType: 'JUP', available: 0.00, unavailable: 0, ready: 0, pnlText: null, pnlPositive: null, costBasisText: null, usdSubtext: null, delisted: false },
+          { id: 'USDT', symbol: 'USDT', name: 'TetherUS', badgeType: 'USDT', available: 0.00, unavailable: 0, ready: 0, pnlText: null, pnlPositive: null, costBasisText: null, usdSubtext: null, delisted: false },
+          { id: 'NVDAB', symbol: 'NVDAB', name: 'NVIDIA (bStocks)', badgeType: 'NVDAB', available: 0.00, unavailable: 0, ready: 0.00058545, pnlText: '-$0.03/-25.18%', pnlPositive: false, costBasisText: '$208.76', usdSubtext: '$0.09139459', delisted: false },
+          { id: 'STORJ', symbol: 'STORJ', name: '', badgeType: 'STORJ', available: 0, unavailable: 0, ready: 0, pnlText: null, pnlPositive: null, costBasisText: null, usdSubtext: null, delisted: true }
+        ];
+        document.getElementById('order-amount-input').value = '';
+        document.getElementById('convert-from-amount').value = '';
+        document.getElementById('stock-amount-input').value = '';
+        document.getElementById('balance-slider').value = 0;
+        syncAllUI();
+        renderOrdersAndHistory();
+        renderConvertHistory();
+        showToast('ຣີເຊັດຂໍ້ມູນກັບຄືນຄ່າເລີ່ມຕົ້ນແລ້ວ', 'info');
+      });
+
+      // Spot Controls
+      document.getElementById('spot-pair-selector-btn').addEventListener('click', () => {
+        showToast('ຄູ່ເທຣດປັດຈຸບັນ: JUP/USDT (Spot)', 'info');
+      });
+      document.getElementById('toggle-chart-btn').addEventListener('click', () => {
+        const panel = document.getElementById('spot-chart-panel');
+        panel.classList.toggle('hidden');
+        drawSparkline();
+      });
+      document.getElementById('candle-info-btn').addEventListener('click', () => {
+        showToast(`ລາຄາ JUP/USDT: ${appState.pair.price.toFixed(4)} (${appState.pair.changePercent >= 0 ? '+' : ''}${appState.pair.changePercent.toFixed(2)}%)`, 'info');
+      });
+      document.getElementById('spot-more-btn').addEventListener('click', () => {
+        document.getElementById('forecast-modal').classList.remove('hidden');
+      });
+      document.getElementById('market-info-btn').addEventListener('click', () => {
+        showToast('ຄຳສັ່ງຕະຫຼາດ (Market) ຈັບຄູ່ທັນທີຕາມລາຄາຕະຫຼາດປັດຈຸບັນ', 'info');
+      });
+
+      document.getElementById('tab-buy').addEventListener('click', () => {
+        appState.side = 'BUY';
+        document.getElementById('balance-slider').value = 0;
+        updateSpotCalculator();
+      });
+      document.getElementById('tab-sell').addEventListener('click', () => {
+        appState.side = 'SELL';
+        document.getElementById('balance-slider').value = 0;
+        updateSpotCalculator();
+      });
+
+      document.getElementById('margin-toggle').addEventListener('change', (e) => {
+        appState.marginEnabled = e.target.checked;
+        updateSpotCalculator();
+        showToast(appState.marginEnabled ? 'ເປີດໂໝດ Margin (3x)' : 'ປິດໂໝດ Margin', 'info');
+      });
+
+      document.getElementById('order-type-select').addEventListener('change', (e) => {
+        appState.orderType = e.target.value;
+        document.getElementById('limit-price-box').classList.toggle('hidden', appState.orderType !== 'LIMIT');
+        updateSpotCalculator();
+      });
+      document.getElementById('limit-price-input').addEventListener('input', updateSpotCalculator);
+
+      document.getElementById('order-amount-input').addEventListener('input', () => {
+        const val = parseFloat(document.getElementById('order-amount-input').value) || 0;
+        const isBuy = appState.side === 'BUY';
+        const bal = (appState.balances[isBuy ? appState.pair.quote : appState.pair.base] || 0) * (appState.marginEnabled ? 3 : 1);
+        const pct = bal > 0 ? Math.min(100, Math.round((val / bal) * 100)) : 0;
+        document.getElementById('balance-slider').value = pct;
+        updateSpotCalculator();
+      });
+
+      document.getElementById('balance-slider').addEventListener('input', (e) => {
+        applyBalancePercentage(Number(e.target.value));
+      });
+      document.querySelectorAll('.pct-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyBalancePercentage(Number(btn.getAttribute('data-pct'))));
+      });
+
+      document.getElementById('allow-slippage-checkbox').addEventListener('change', (e) => {
+        appState.allowSlippage = e.target.checked;
+      });
+
+      document.getElementById('available-source-btn').addEventListener('click', () => openCapitalModal(appState.pair.quote));
+      document.getElementById('quick-topup-usdt-btn').addEventListener('click', () => openCapitalModal(appState.pair.quote));
+      document.getElementById('spot-submit-btn').addEventListener('click', openSpotConfirmModal);
+
+      // Order Book Controls
+      document.getElementById('ob-toggle-unit-btn').addEventListener('click', () => {
+        appState.showQtyInQuote = !appState.showQtyInQuote;
+        renderSpotOrderBook();
+      });
+      document.getElementById('ob-step-select').addEventListener('change', (e) => {
+        appState.obStep = parseFloat(e.target.value) || 0.0001;
+        renderSpotOrderBook();
+      });
+      document.getElementById('ob-depth-toggle-btn').addEventListener('click', () => {
+        showToast('ປັບມຸມມອງ Order Book ແລ້ວ', 'info');
+      });
+
+      // Lower Spot Sub-tabs & Futures Promo
+      document.querySelectorAll('.spot-subtab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sub = btn.getAttribute('data-spot-sub');
+          document.querySelectorAll('.spot-subtab-btn').forEach((b) => {
+            b.className = 'spot-subtab-btn text-sm sm:text-base font-semibold text-gray-500 hover:text-gray-900 pb-2.5 -mb-3 border-b-2 border-transparent whitespace-nowrap transition';
+          });
+          btn.className = 'spot-subtab-btn text-sm sm:text-base font-bold text-gray-900 pb-2.5 -mb-3 border-b-2 border-brand-yellow whitespace-nowrap transition';
+
+          if (sub === 'holdings') {
+            switchViewTab('holdings');
+          } else if (sub === 'bots') {
+            showToast('Grid Trading Bot ສຳລັບ JUP/USDT ພ້ອມໃຊ້ງານ', 'info');
+          }
+        });
+      });
+      document.getElementById('spot-history-btn').addEventListener('click', () => {
+        renderOrdersAndHistory();
+        showToast(appState.tradeHistory.length ? 'ສະແດງປະຫວັດຄຳສັ່ງ Spot' : 'ຍັງບໍ່ມີປະຫວັດຄຳສັ່ງ', 'info');
+      });
+      document.getElementById('futures-perp-card').addEventListener('click', () => {
+        showToast('JUPUSDT Perp: 0.2500 (+2.84%, ປະລິມານ 17.12M)', 'info');
+      });
+      document.getElementById('hide-futures-promo-btn').addEventListener('click', () => {
+        document.getElementById('futures-promo-section').classList.add('hidden');
+        showToast('ເຊື່ອງຂໍ້ສະເໜີ Futures ແລ້ວ', 'info');
+      });
+
+      // Convert Controls
+      document.getElementById('convert-from-asset').addEventListener('change', updateConvertUI);
+      document.getElementById('convert-to-asset').addEventListener('change', updateConvertUI);
+      document.getElementById('convert-from-amount').addEventListener('input', updateConvertUI);
+      document.getElementById('convert-max-btn').addEventListener('click', () => {
+        const fromSym = document.getElementById('convert-from-asset').value;
+        const bal = appState.balances[fromSym] || 0;
+        document.getElementById('convert-from-amount').value = bal > 0 ? bal.toString() : '';
+        updateConvertUI();
+      });
+      document.getElementById('convert-from-balance-btn').addEventListener('click', () => {
+        openCapitalModal(document.getElementById('convert-from-asset').value);
+      });
+      document.getElementById('convert-swap-btn').addEventListener('click', () => {
+        const fromEl = document.getElementById('convert-from-asset');
+        const toEl = document.getElementById('convert-to-asset');
+        const tmp = fromEl.value;
+        fromEl.value = toEl.value;
+        toEl.value = tmp;
+        updateConvertUI();
+      });
+      document.getElementById('convert-promo-btn').addEventListener('click', () => {
+        showToast('Deposit/Buy Now for $45,000 ANTB Vouchers!', 'info');
+      });
+      document.getElementById('convert-preview-btn').addEventListener('click', openConvertPreviewModal);
+      document.getElementById('close-convert-preview-modal').addEventListener('click', () => document.getElementById('convert-preview-modal').classList.add('hidden'));
+      document.getElementById('cancel-convert-preview-btn').addEventListener('click', () => document.getElementById('convert-preview-modal').classList.add('hidden'));
+      document.getElementById('confirm-convert-btn').addEventListener('click', executeConvertOrder);
+      document.getElementById('convert-history-btn').addEventListener('click', () => {
+        renderConvertHistory();
+        showToast(appState.convertHistory.length ? 'ສະແດງປະຫວັດການແປງຫຼຽນ' : 'ຍັງບໍ່ມີປະຫວັດການແປງຫຼຽນ', 'info');
+      });
+
+      // Stocks Controls (NVDA)
+      document.getElementById('stock-tab-buy').addEventListener('click', () => {
+        appState.stockState.side = 'BUY';
+        updateStocksUI();
+      });
+      document.getElementById('stock-tab-sell').addEventListener('click', () => {
+        appState.stockState.side = 'SELL';
+        updateStocksUI();
+      });
+      document.getElementById('stock-order-mode').addEventListener('change', (e) => {
+        appState.stockState.orderMode = e.target.value;
+      });
+      document.getElementById('stock-pay-source-btn').addEventListener('click', () => openCapitalModal('USDC'));
+      document.getElementById('stock-preview-btn').addEventListener('click', openStockPreviewModal);
+      document.getElementById('close-stock-preview-modal').addEventListener('click', () => document.getElementById('stock-preview-modal').classList.add('hidden'));
+      document.getElementById('cancel-stock-preview-btn').addEventListener('click', () => document.getElementById('stock-preview-modal').classList.add('hidden'));
+      document.getElementById('confirm-stock-order-btn').addEventListener('click', executeStockOrder);
+      document.getElementById('stock-chart-btn').addEventListener('click', () => {
+        switchViewTab('spot');
+        document.getElementById('spot-chart-panel').classList.remove('hidden');
+        drawSparkline();
+      });
+      document.getElementById('stock-more-btn').addEventListener('click', () => {
+        document.getElementById('forecast-modal').classList.remove('hidden');
+      });
+      document.getElementById('stock-dividend-details-btn').addEventListener('click', () => {
+        showToast('ປັບຜົນເປັນເງິນສົດ: ລາຍລະອຽດເງິນປັນຜົນຫຸ້ນ NVDA ຈະຖືກຈ່າຍເປັນເງິນສົດ', 'info');
+      });
+      document.getElementById('stock-dismiss-dividend-btn').addEventListener('click', () => {
+        document.getElementById('stock-dividend-banner').classList.add('hidden');
+      });
+      document.querySelectorAll('.stock-subtab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.stockState.activeSubtab = btn.getAttribute('data-stock-sub');
+          document.querySelectorAll('.stock-subtab-btn').forEach((b) => {
+            b.className = 'stock-subtab-btn text-xs sm:text-sm font-bold text-gray-500 hover:text-gray-900 pb-2.5 -mb-3 border-b-2 border-transparent whitespace-nowrap transition';
+          });
+          btn.className = 'stock-subtab-btn text-xs sm:text-sm font-bold text-gray-900 pb-2.5 -mb-3 border-b-2 border-brand-yellow whitespace-nowrap transition';
+          renderStockSubtabContent();
+        });
+      });
+      document.getElementById('stock-history-icon-btn').addEventListener('click', () => {
+        appState.stockState.activeSubtab = 'open';
+        renderStockSubtabContent();
+        showToast('ສະແດງລາຍການຄຳສັ່ງຫຸ້ນ NVDA', 'info');
+      });
+
+      // Holdings Controls
+      document.getElementById('hide-zero-assets-checkbox').addEventListener('change', renderHoldingsList);
+      document.getElementById('filter-assets-btn').addEventListener('click', () => {
+        const cb = document.getElementById('hide-zero-assets-checkbox');
+        cb.checked = !cb.checked;
+        renderHoldingsList();
+      });
+      document.getElementById('holdings-history-icon').addEventListener('click', () => {
+        showToast('ສະແດງປະຫວັດການຖືຄອງຊັບສິນ', 'info');
+      });
+
+      // Capital Modal
+      document.getElementById('close-capital-modal').addEventListener('click', () => document.getElementById('capital-modal').classList.add('hidden'));
+      document.getElementById('cancel-capital-btn').addEventListener('click', () => document.getElementById('capital-modal').classList.add('hidden'));
+      document.getElementById('confirm-capital-btn').addEventListener('click', confirmAddCapital);
+      document.querySelectorAll('.cap-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const addAmt = parseFloat(btn.getAttribute('data-add-cap')) || 0;
+          const inp = document.getElementById('capital-amount-input');
+          inp.value = ((parseFloat(inp.value) || 0) + addAmt).toString();
+        });
+      });
+
+      // Spot Confirm Modal
+      document.getElementById('close-confirm-modal').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
+      document.getElementById('modal-cancel-btn').addEventListener('click', () => document.getElementById('confirm-modal').classList.add('hidden'));
+      document.getElementById('modal-confirm-btn').addEventListener('click', executeSpotOrder);
+
+      // Bottom Navigation Bar
+      document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-bottom');
+          if (key === 'home') {
+            setBottomActive('home');
+            showToast('ໜ້າຫຼັກ • ຍິນດີຕ້ອນຮັບສູ່ກະດານເທຣດ', 'info');
+          } else if (key === 'markets') {
+            setBottomActive('markets');
+            switchViewTab('spot');
+            document.getElementById('spot-chart-panel').classList.remove('hidden');
+            drawSparkline();
+          } else if (key === 'trade') {
+            switchViewTab('spot');
+          } else if (key === 'futures') {
+            setBottomActive('futures');
+            switchViewTab('spot');
+            showToast('JUPUSDT Perp: 0.2500 (+2.84%)', 'info');
+          } else if (key === 'assets') {
+            switchViewTab('holdings');
+          }
+        });
+      });
+
+      // Redraw sparkline on window resize
+      window.addEventListener('resize', drawSparkline);
+    }
+
+    /**
+     * Initialize application
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        bindAllEvents();
+        syncAllUI();
+        renderOrdersAndHistory();
+        renderConvertHistory();
+        fetchBinanceSnapshot();
+        connectBinanceStream();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດໜ້າ ແຕ່ຂໍ້ມູນພື້ນຖານຍັງໃຊ້ໄດ້', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
