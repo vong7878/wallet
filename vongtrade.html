@@ -574,6 +574,9 @@
                         P2P
                         <span class="trade-sub-underline hidden absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-accent rounded-full"></span>
                     </button>
+                    <a href="p2p.html" title="ເປີດໜ້າ P2P ແບບເຕັມຈໍ (p2p.html)" class="text-[11px] px-2 py-0.5 rounded-md bg-accent/15 hover:bg-accent/25 text-accent font-bold whitespace-nowrap transition">
+                        ເປີດຟາຍ P2P ↗
+                    </a>
                     <button onclick="switchTradeSubTab('alpha')" data-tradesub="alpha" class="trade-subtab-btn text-sm sm:text-base font-bold text-textPrimary relative py-1 whitespace-nowrap">
                         Alpha
                         <span class="trade-sub-underline hidden absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-accent rounded-full"></span>
@@ -584,7 +587,62 @@
                 </button>
             </div>
 
-            <div class="bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-5 space-y-4">
+            <!-- ==================== P2P TRADING SUBVIEW ==================== -->
+            <div id="trade-p2p-panel" class="hidden bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borderMain pb-3">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-bgMain p-1 rounded-xl border border-borderMain flex items-center">
+                            <button id="p2p-side-buy" onclick="setP2PSide('buy')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-bull text-white transition">
+                                ຊື້ (Buy USDT)
+                            </button>
+                            <button id="p2p-side-sell" onclick="setP2PSide('sell')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-textSecondary hover:text-textPrimary transition">
+                                ຂາຍ (Sell USDT)
+                            </button>
+                        </div>
+                        <span class="text-xs text-textSecondary num">
+                            ຍອດເງິນທຶນ (Funding): <strong id="p2p-funding-balance" class="text-textPrimary">0.00</strong> USDT
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs">
+                        <select id="p2p-fiat-select" onchange="setP2PFiat(this.value)" class="bg-bgInput border border-borderMain rounded-xl px-3 py-1.5 font-bold outline-none cursor-pointer">
+                            <option value="LAK">LAK (ກີບ)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="THB">THB (ບາດ)</option>
+                        </select>
+                        <button onclick="openModal('transferModal')" class="px-3 py-1.5 rounded-xl bg-bgInput hover:bg-bgHover font-bold border border-borderMain transition">
+                            ໂອນເຂົ້າ Funding
+                        </button>
+                    </div>
+                </div>
+
+                <!-- P2P Amount & Payment Filter Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5 relative">
+                        <input id="p2p-amount-filter" type="number" oninput="renderP2PAds()" placeholder="ປ້ອນຈຳນວນເງິນ (ເຊັ່ນ 500000)" class="w-full bg-bgInput border border-borderMain focus:border-accent rounded-xl px-3.5 py-2 text-xs font-bold num outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="p2p-payment-filter" onchange="renderP2PAds()" class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer">
+                            <option value="all">ວິທີການຊຳລະ: ທັງໝົດ</option>
+                            <option value="BCEL One">BCEL One</option>
+                            <option value="LDB Trust">LDB Trust</option>
+                            <option value="JDB Yes">JDB Yes</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3 flex items-center justify-end gap-2">
+                        <button onclick="renderP2PAds()" class="w-full py-2 px-3 rounded-xl bg-accent/15 hover:bg-accent/25 text-accent font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> ໂຫຼດລາຍການໃໝ່
+                        </button>
+                    </div>
+                </div>
+
+                <!-- P2P Merchant Advertisements List -->
+                <div id="p2p-ads-list" class="space-y-3"></div>
+            </div>
+
+            <!-- ==================== SPOT / ALPHA ORDER PANEL ==================== -->
+            <div id="trade-spot-panel" class="bg-bgCard border border-borderMain rounded-2xl p-4 sm:p-5 space-y-4">
                 <!-- Pair Header & Chart Quick Buttons -->
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
@@ -1242,8 +1300,21 @@
                 marketMainCat: 'all',
                 categoryFilter: 'all',
                 favorites: ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'CT/USDT']
+            },
+            p2p: {
+                side: 'buy',
+                fiat: 'LAK',
+                rateMap: { LAK: 21850, USD: 1.00, THB: 34.60 },
+                selectedAdId: null
             }
         };
+
+        const P2P_MERCHANTS = [
+            { id: 'p2p-1', name: 'Vong Lao Crypto', orders: 1482, completion: '99.4%', priceOffset: -30, minFiat: 100000, maxFiat: 50000000, availUSDT: 1850.50, payments: ['BCEL One', 'LDB Trust'], verified: true },
+            { id: 'p2p-2', name: 'Global Pay Laos', orders: 964, completion: '98.8%', priceOffset: 45, minFiat: 200000, maxFiat: 80000000, availUSDT: 4210.00, payments: ['BCEL One', 'JDB Yes', 'Bank Transfer'], verified: true },
+            { id: 'p2p-3', name: 'Mekong Exchange', orders: 615, completion: '97.9%', priceOffset: 110, minFiat: 50000, maxFiat: 25000000, availUSDT: 940.25, payments: ['LDB Trust', 'Bank Transfer'], verified: false },
+            { id: 'p2p-4', name: 'Sabaidee Digital', orders: 2190, completion: '99.7%', priceOffset: 160, minFiat: 500000, maxFiat: 120000000, availUSDT: 6500.00, payments: ['BCEL One', 'LDB Trust', 'JDB Yes'], verified: true }
+        ];
 
         window.switchTradeSubTab = function switchTradeSubTab(subTab) {
             document.querySelectorAll('.trade-subtab-btn').forEach(btn => {
@@ -1256,6 +1327,21 @@
                     if (line) line.classList.add('hidden');
                 }
             });
+
+            const p2pPanel = document.getElementById('trade-p2p-panel');
+            const spotPanel = document.getElementById('trade-spot-panel');
+
+            if (subTab === 'p2p') {
+                if (p2pPanel) p2pPanel.classList.remove('hidden');
+                if (spotPanel) spotPanel.classList.add('hidden');
+                renderP2PAds();
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (p2pPanel) p2pPanel.classList.add('hidden');
+            if (spotPanel) spotPanel.classList.remove('hidden');
+
             if (subTab === 'alpha') {
                 changeSpotPair('CT/USDT');
             } else if (subTab === 'spot') {
@@ -1263,6 +1349,202 @@
             } else {
                 showToast(`ສະຫຼັບໄປໜ້າ ${btnLabelForTradeSub(subTab)}`, 'success');
             }
+        };
+
+        window.setP2PSide = function setP2PSide(side) {
+            state.p2p.side = side;
+            state.p2p.selectedAdId = null;
+            const buyBtn = document.getElementById('p2p-side-buy');
+            const sellBtn = document.getElementById('p2p-side-sell');
+            if (buyBtn && sellBtn) {
+                if (side === 'buy') {
+                    buyBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-bull text-white transition';
+                    sellBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-textSecondary hover:text-textPrimary transition';
+                } else {
+                    sellBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-bear text-white transition';
+                    buyBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-textSecondary hover:text-textPrimary transition';
+                }
+            }
+            renderP2PAds();
+        };
+
+        window.setP2PFiat = function setP2PFiat(fiat) {
+            state.p2p.fiat = fiat;
+            renderP2PAds();
+        };
+
+        window.toggleP2POrderBox = function toggleP2POrderBox(adId) {
+            state.p2p.selectedAdId = state.p2p.selectedAdId === adId ? null : adId;
+            renderP2PAds();
+        };
+
+        function getP2PUnitPrice(merchant) {
+            const fiat = state.p2p.fiat;
+            const baseRate = state.p2p.rateMap[fiat] || 21850;
+            if (fiat === 'LAK') {
+                const sideAdjust = state.p2p.side === 'sell' ? -40 : 0;
+                return Math.max(1000, baseRate + merchant.priceOffset + sideAdjust);
+            }
+            if (fiat === 'THB') {
+                return Number((baseRate + merchant.priceOffset * 0.002).toFixed(2));
+            }
+            return Number((baseRate + merchant.priceOffset * 0.0001).toFixed(4));
+        }
+
+        function formatFiatAmount(amount, fiat) {
+            if (fiat === 'LAK') return `${Math.round(amount).toLocaleString('en-US')} LAK`;
+            if (fiat === 'THB') return `${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} THB`;
+            return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        window.submitP2POrder = function submitP2POrder(adId) {
+            const merchant = P2P_MERCHANTS.find(m => m.id === adId);
+            if (!merchant) return;
+
+            const fiatInp = document.getElementById(`p2p-fiat-inp-${adId}`);
+            const usdtInp = document.getElementById(`p2p-usdt-inp-${adId}`);
+            const unitPrice = getP2PUnitPrice(merchant);
+            const fiat = state.p2p.fiat;
+
+            let usdtAmt = Number(usdtInp?.value) || 0;
+            let fiatAmt = Number(fiatInp?.value) || 0;
+
+            if (usdtAmt <= 0 && fiatAmt > 0) {
+                usdtAmt = fiatAmt / unitPrice;
+            } else if (fiatAmt <= 0 && usdtAmt > 0) {
+                fiatAmt = usdtAmt * unitPrice;
+            }
+
+            if (usdtAmt <= 0 || fiatAmt <= 0) {
+                showToast('ກະລຸນາປ້ອນຈຳນວນເງິນທີ່ຕ້ອງການຊື້ ຫຼື ຂາຍ', 'error');
+                return;
+            }
+
+            if (usdtAmt > merchant.availUSDT) {
+                showToast(`ຍອດ USDT ຂອງຜູ້ຄ້າມີພຽງ ${merchant.availUSDT.toFixed(2)} USDT`, 'error');
+                return;
+            }
+
+            if (state.p2p.side === 'buy') {
+                state.wallets.fundingUSDT += usdtAmt;
+                merchant.availUSDT = Math.max(0, merchant.availUSDT - usdtAmt);
+                showToast(`ຊື້ ${usdtAmt.toFixed(2)} USDT ຈາກ ${merchant.name} (${formatFiatAmount(fiatAmt, fiat)}) ສຳເລັດ · ເຂົ້າກະເປົາເງິນທຶນແລ້ວ`, 'success');
+            } else {
+                if (state.wallets.fundingUSDT < usdtAmt) {
+                    showToast('ຍອດ USDT ໃນກະເປົາເງິນທຶນ (Funding) ບໍ່ພຽງພໍ', 'error');
+                    return;
+                }
+                state.wallets.fundingUSDT -= usdtAmt;
+                merchant.availUSDT += usdtAmt;
+                showToast(`ຂາຍ ${usdtAmt.toFixed(2)} USDT ໃຫ້ ${merchant.name} (${formatFiatAmount(fiatAmt, fiat)}) ສຳເລັດ`, 'success');
+            }
+
+            state.p2p.selectedAdId = null;
+            renderP2PAds();
+            renderHomeTickers();
+            if (state.activeTab === 'assets') renderAssetsSubView(state.assets.subTab);
+        };
+
+        window.renderP2PAds = function renderP2PAds() {
+            const listEl = document.getElementById('p2p-ads-list');
+            const balEl = document.getElementById('p2p-funding-balance');
+            if (balEl) {
+                balEl.textContent = state.wallets.fundingUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            if (!listEl) return;
+
+            const fiat = state.p2p.fiat;
+            const amountFilter = Number(document.getElementById('p2p-amount-filter')?.value) || 0;
+            const payFilter = document.getElementById('p2p-payment-filter')?.value || 'all';
+            const scaleFactor = fiat === 'LAK' ? 1 : (fiat === 'THB' ? 0.0016 : 0.000046);
+
+            const filtered = P2P_MERCHANTS.filter(m => {
+                const minVal = m.minFiat * scaleFactor;
+                const maxVal = m.maxFiat * scaleFactor;
+                const matchesAmount = !amountFilter || (amountFilter >= minVal && amountFilter <= maxVal);
+                const matchesPay = payFilter === 'all' || m.payments.includes(payFilter);
+                return matchesAmount && matchesPay;
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="border border-borderMain rounded-2xl p-8 text-center text-xs text-textSecondary">ບໍ່ພົບລາຍການ P2P ທີ່ກົງກັບເງື່ອນໄຂ</div>`;
+                return;
+            }
+
+            const isBuy = state.p2p.side === 'buy';
+            listEl.innerHTML = filtered.map(m => {
+                const unitPrice = getP2PUnitPrice(m);
+                const minVal = m.minFiat * scaleFactor;
+                const maxVal = m.maxFiat * scaleFactor;
+                const isExpanded = state.p2p.selectedAdId === m.id;
+                const defaultUsdt = 10;
+                const defaultFiat = (defaultUsdt * unitPrice).toFixed(fiat === 'LAK' ? 0 : 2);
+
+                return `
+                <div class="border border-borderMain rounded-2xl p-4 bg-bgMain/40 hover:bg-bgMain/70 transition space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-accent/20 text-accent font-extrabold text-xs flex items-center justify-center">${m.name.charAt(0)}</span>
+                                <span class="font-extrabold text-sm text-textPrimary">${m.name}</span>
+                                ${m.verified ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-bull/15 text-bull font-bold">Verified</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-textSecondary num">
+                                ${m.orders} ຄຳສັ່ງ · ອັດຕາສຳເລັດ ${m.completion}
+                            </div>
+                        </div>
+
+                        <div class="text-right num">
+                            <div class="text-[10px] text-textSecondary">ລາຄາຕໍ່ 1 USDT</div>
+                            <div class="text-base font-extrabold ${isBuy ? 'text-bull' : 'text-bear'}">
+                                ${fiat === 'LAK' ? Math.round(unitPrice).toLocaleString('en-US') : unitPrice} <span class="text-xs font-bold">${fiat}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-end justify-between gap-3 pt-1 border-t border-borderMain/60">
+                        <div class="space-y-1 text-xs num">
+                            <div><span class="text-textSecondary">ຍອດຄົງເຫຼືອ:</span> <strong class="text-textPrimary">${m.availUSDT.toLocaleString('en-US', { minimumFractionDigits: 2 })} USDT</strong></div>
+                            <div><span class="text-textSecondary">ຂອບເຂດ:</span> <strong class="text-textPrimary">${formatFiatAmount(minVal, fiat)} - ${formatFiatAmount(maxVal, fiat)}</strong></div>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                ${m.payments.map(p => `<span class="text-[10px] px-2 py-0.5 rounded bg-bgInput text-textSecondary font-semibold border-l-2 border-accent">${p}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <button onclick="toggleP2POrderBox('${m.id}')" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white transition ${isBuy ? 'bg-bull hover:opacity-90' : 'bg-bear hover:opacity-90'}">
+                            ${isBuy ? 'ຊື້ USDT' : 'ຂາຍ USDT'}
+                        </button>
+                    </div>
+
+                    ${isExpanded ? `
+                    <div class="bg-bgCard border border-accent/40 rounded-xl p-3.5 space-y-3 animate-fade-in">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs num">
+                            <div>
+                                <label class="text-[11px] text-textSecondary block mb-1">ຈຳນວນເງິນ (${fiat})</label>
+                                <input id="p2p-fiat-inp-${m.id}" type="number" step="any" value="${defaultFiat}" oninput="
+                                    const fVal = Number(this.value) || 0;
+                                    const uEl = document.getElementById('p2p-usdt-inp-${m.id}');
+                                    if (uEl) uEl.value = (fVal / ${unitPrice}).toFixed(2);
+                                " class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 font-bold outline-none focus:border-accent">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-textSecondary block mb-1">ຈຳນວນທີ່ຈະໄດ້ຮັບ (USDT)</label>
+                                <input id="p2p-usdt-inp-${m.id}" type="number" step="any" value="${defaultUsdt.toFixed(2)}" oninput="
+                                    const uVal = Number(this.value) || 0;
+                                    const fEl = document.getElementById('p2p-fiat-inp-${m.id}');
+                                    if (fEl) fEl.value = (uVal * ${unitPrice}).toFixed(${fiat === 'LAK' ? 0 : 2});
+                                " class="w-full bg-bgInput border border-borderMain rounded-xl px-3 py-2 font-bold outline-none focus:border-accent">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="toggleP2POrderBox('${m.id}')" class="px-3.5 py-2 rounded-xl bg-bgInput hover:bg-bgHover text-xs font-bold">ຍົກເລີກ</button>
+                            <button onclick="submitP2POrder('${m.id}')" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white ${isBuy ? 'bg-bull' : 'bg-bear'}">
+                                ຢືນຢັນຄຳສັ່ງ${isBuy ? 'ຊື້' : 'ຂາຍ'}
+                            </button>
+                        </div>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
         };
 
         function btnLabelForTradeSub(sub) {
