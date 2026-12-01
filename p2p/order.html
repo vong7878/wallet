@@ -200,29 +200,29 @@
         </div>
     </main>
 
-    <!-- Bottom Navigation Bar (P2P, Orders, Ads, Chat, Profile) -->
+   <!-- Bottom Navigation Bar -->
     <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
-            <button type="button" onclick="setBottomNav('p2p')" data-bnav="p2p" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+            <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
                 <i data-lucide="users" class="w-4 h-4"></i>
                 <span>P2P</span>
-            </button>
-            <button type="button" onclick="setBottomNav('orders')" data-bnav="orders" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+            </a>
+            <a href="order.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
                 <i data-lucide="file-clock" class="w-4 h-4"></i>
                 <span>ຄຳສັ່ງ</span>
-            </button>
-            <a href="my_ads.html" data-bnav="ads" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+            </a>
+            <button type="button" onclick="renderAdsList()" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
                 <i data-lucide="megaphone" class="w-4 h-4"></i>
                 <span>ໂຄສະນາ</span>
-            </a>
-            <a href="p2p_chat.html" data-bnav="chat" class="bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+            </button>
+            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
                 <div class="relative">
                     <i data-lucide="message-square" class="w-4 h-4"></i>
                     <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
                 </div>
                 <span>ສົນທະນາ</span>
             </a>
-            <a href="../p2p_profile.html" data-bnav="profile" class="bnav-btn flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+            <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
                 <i data-lucide="user" class="w-4 h-4"></i>
                 <span>ໂປຣໄຟລ໌</span>
             </a>
