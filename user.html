@@ -604,7 +604,6 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <option value="BCEL / Bank Transfer">BCEL / Bank Transfer (LAK)</option>
               <option value="QR PromptPay / VietQR">QR PromptPay / VietQR (THB)</option>
               <option value="VietQR / VN Bank (VND)">VietQR / VN Bank (VND)</option>
-             
             </select>
           </label>
           <label>
@@ -3137,8 +3136,8 @@ function renderUserAll() {
 
 async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
   if (!requireGoogleLogin()) return;
-  if (type === "withdraw" && /usdt|crypto|trc20|bep20/i.test(String(method || ""))) {
-    showToast("ບໍ່ຮັບຖອນຄຣິບໂຕ — ຖອນໄດ້ແຕ່ຜ່ານທະນາຄານເທົ່ານັ້ນ (ໄລ່ຕາມເລດຖອນ)");
+  if (/usdt|crypto|trc20|bep20/i.test(String(method || ""))) {
+    showToast("ບໍ່ຮັບຝາກ ແລະ ຖອນຜ່ານ USDT — ໃຊ້ໄດ້ສະເພາະຊ່ອງທາງທະນາຄານເທົ່ານັ້ນ");
     return;
   }
   const cleanUid = ensureGoogleUser(getAuthenticatedUid());
@@ -3695,24 +3694,7 @@ renderUserAll();
       qr: "https://lh3.googleusercontent.com/d/1gJdwxCppU2_vfIZAb3uDkPXBRZ--2U-e",
       active: true
     },
-    {
-      id: "pm_usdt_trc20",
-      name: "USDT (TRC20)",
-      type: "crypto",
-      account: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y",
-      holder: "Network: TRON (TRC20)",
-      qr: "",
-      active: true
-    },
-    {
-      id: "pm_usdt_bep20",
-      name: "USDT (BEP20)",
-      type: "crypto",
-      account: "0xb370dccac084bfd3338d573e6477c7b2f1252d97",
-      holder: "Network: BNB Smart Chain (BEP20)",
-      qr: "",
-      active: true
-    }
+
   ];
 
   function toDirectQrUrl(url) {
@@ -3756,7 +3738,7 @@ renderUserAll();
     try {
       const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
       if (Array.isArray(raw)) {
-        const active = raw.filter((x) => x && x.active !== false && String(x.name || "").trim());
+        const active = raw.filter((x) => x && x.active !== false && String(x.name || "").trim() && !/usdt|crypto|trc20|bep20/i.test(String(x.name || "")));
         if (active.length) return active;
       }
     } catch (_) {}
@@ -3801,7 +3783,7 @@ renderUserAll();
 
     const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
     const isItemCrypto = (m) => /usdt|crypto|trc20|bep20/i.test(String((m && m.name) || ""));
-    const filteredList = isWithdraw ? list.filter((m) => !isItemCrypto(m)) : list;
+    const filteredList = list.filter((m) => !isItemCrypto(m));
     const activeList = filteredList.length ? filteredList : list;
 
     const prev = sel.value;
