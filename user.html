@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -241,16 +242,20 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCZXmqa-gfyUJzQz9WCLP3u_cZbetX5rMo",
+  authDomain: "vongtrade-app.firebaseapp.com",
+  projectId: "vongtrade-app",
+  storageBucket: "vongtrade-app.firebasestorage.app",
+  messagingSenderId: "869414169215",
+  appId: "1:869414169215:web:f84e6f8bd8f29f4d106d4a",
+  measurementId: "G-FCXR8GXMYE"
 };
-if (typeof firebase !== "undefined" && !firebase.apps.length && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
-  firebase.initializeApp(FIREBASE_CONFIG);
+const FIREBASE_CONFIG = firebaseConfig;
+
+if (typeof firebase !== "undefined" && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
 }
 </script>
 
