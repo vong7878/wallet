@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="lo" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ໂປຣໄຟລ໌ P2P - ວົງເທຣດໂກລໂວ (Vong Trade Global)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Lao"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#0b0e11',
+                        bgCard: '#161a1e',
+                        bgInput: '#23282f',
+                        bgHover: '#2b3139',
+                        borderMain: '#262b33',
+                        textPrimary: '#eaecef',
+                        textSecondary: '#848e9c',
+                        accent: '#f0b90b',
+                        accentHover: '#d9a404',
+                        bull: '#0ecb81',
+                        bear: '#f6465d'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #1e2329;
+            font-family: "Noto Sans Lao", Inter, sans-serif;
+        }
+        html.dark body {
+            background-color: #0b0e11;
+            color: #eaecef;
+        }
+        .num { font-variant-numeric: tabular-nums; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-100 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
+            <a href="p2p.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບໄປ P2P">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+
+            <div class="flex items-center gap-3 text-[#1e2329] dark:text-textPrimary">
+                <button type="button" onclick="shareProfileLink()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ແບ່ງປັນໂປຣໄຟລ໌">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ຕັ້ງຄ່າ / ໂໝດມືດ-ສະຫວ່າງ">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 space-y-4">
+        <!-- Profile Identity Section -->
+        <div class="space-y-1.5">
+            <div class="w-11 h-11 rounded-full bg-gray-100 dark:bg-bgInput text-[#1e2329] dark:text-textPrimary font-bold text-base flex items-center justify-center">
+                <span id="profile-avatar-char">C</span>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <h1 id="profile-nickname-display" class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary">Chokdee_Ex</h1>
+                <button type="button" onclick="openEditNicknameModal()" class="p-1 text-gray-600 dark:text-textSecondary hover:text-[#1e2329]" title="ແກ້ໄຂຊື່ໂປຣໄຟລ໌">
+                    <i data-lucide="square-pen" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="text-xs font-medium text-gray-800 dark:text-textPrimary">ຜູ້ໃຊ້ທີ່ຖືກຢືນຢັນແລ້ວ</div>
+
+            <div class="flex items-center gap-3 text-xs pt-0.5 num">
+                <span class="text-[#0ecb81] font-bold inline-flex items-center gap-1">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> ຢືນຢັນແລ້ວ
+                </span>
+                <span class="text-gray-200 dark:text-borderMain">|</span>
+                <button type="button" onclick="showToast('ກຳລັງຕິດຕາມ 23 ບັນຊີ', 'success')" class="text-gray-700 dark:text-textSecondary">
+                    <strong class="text-[#1e2329] dark:text-textPrimary">23</strong> ກຳລັງຕິດຕາມ
+                </button>
+                <button type="button" onclick="showToast('ຜູ້ຕິດຕາມທັງໝົດ 265 ຄົນ', 'success')" class="text-gray-700 dark:text-textSecondary">
+                    <strong class="text-[#1e2329] dark:text-textPrimary">265</strong> ຜູ້ຕິດຕາມ
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Tabs: Crypto / Lifestyle -->
+        <div class="flex items-center gap-5 border-b border-gray-100 dark:border-borderMain/60 pb-2 text-sm">
+            <button type="button" onclick="setProfileTab('crypto')" data-ptab="crypto" class="ptab-btn font-extrabold text-[#1e2329] dark:text-textPrimary relative pb-1">
+                ຄຣິບໂຕ
+                <span class="ptab-line absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-amber-400 rounded-full"></span>
+            </button>
+            <button type="button" onclick="setProfileTab('lifestyle')" data-ptab="lifestyle" class="ptab-btn font-medium text-gray-500 dark:text-textSecondary relative pb-1">
+                ໄລຟ໌ສະໄຕລ໌
+                <span class="ptab-line hidden absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-amber-400 rounded-full"></span>
+            </button>
+        </div>
+
+        <!-- 30-Day Stats Card -->
+        <div class="bg-white dark:bg-bgCard border border-gray-100 dark:border-borderMain rounded-2xl p-4 shadow-2xs space-y-3">
+            <div class="grid grid-cols-2 gap-4 num">
+                <div>
+                    <div class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary">4</div>
+                    <div class="text-xs text-gray-500 dark:text-textSecondary mt-0.5">ການຄ້າຊື້ຂາຍ 30 ມື້</div>
+                </div>
+                <div>
+                    <div class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary">100.00%</div>
+                    <div class="text-xs text-gray-500 dark:text-textSecondary mt-0.5">ອັດຕາການສຳເລັດ 30 ມື້</div>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary">350.73 m</div>
+                    <div class="text-xs text-gray-500 dark:text-textSecondary mt-0.5">ສະເລ່ຍ ເວລາປ່ອຍ</div>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary">0.00 m</div>
+                    <div class="text-xs text-gray-500 dark:text-textSecondary mt-0.5">ສະເລ່ຍ ເວລາຈ່າຍ</div>
+                </div>
+            </div>
+
+            <div id="extra-stats-box" class="hidden pt-2 border-t border-gray-100 dark:border-borderMain/60 grid grid-cols-2 gap-3 text-xs num">
+                <div>
+                    <span class="text-gray-500 dark:text-textSecondary block">ປະລິມານການຊື້ຂາຍທັງໝົດ</span>
+                    <strong class="text-sm">18,420.50 USDT</strong>
+                </div>
+                <div>
+                    <span class="text-gray-500 dark:text-textSecondary block">ລະດັບຄວາມໄວ້ວາງໃຈ</span>
+                    <strong class="text-sm text-[#0ecb81]">99.8% (Verified)</strong>
+                </div>
+            </div>
+
+            <button type="button" onclick="toggleExtraStats()" class="w-full pt-1 flex items-center justify-center gap-1 text-xs font-medium text-gray-700 dark:text-textSecondary hover:text-[#1e2329]">
+                <span id="more-stats-label">ເພີ່ມເຕີມ</span>
+                <i id="more-stats-icon" data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Become a Merchant Callout Banner -->
+        <div id="merchant-promo-banner" class="bg-amber-50/90 dark:bg-amber-400/10 border border-amber-200/60 dark:border-amber-400/20 rounded-2xl p-4 relative space-y-1.5">
+            <button type="button" onclick="dismissMerchantBanner()" class="p-1 text-gray-700 dark:text-textSecondary hover:text-[#1e2329] absolute top-3 right-3" title="ປິດ">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center gap-2 font-extrabold text-sm text-[#1e2329] dark:text-textPrimary pr-6">
+                <i data-lucide="store" class="w-4 h-4 text-amber-500"></i>
+                <span>ເປັນຜູ້ຊື້ຂາຍ</span>
+            </div>
+            <p class="text-xs text-gray-700 dark:text-textSecondary leading-relaxed pr-4">
+                ປົດລັອກເຄື່ອງມືພຣີມຽມ, ຄ່າທຳນຽມຕ່ຳລົງ ແລະ ຄວາມໄວ້ວາງໃຈຈາກຜູ້ຊື້.
+            </p>
+            <button type="button" onclick="showToast('ສະໝັກເປັນຜູ້ຄ້າ P2P ຢັ້ງຢືນ (Verified Merchant)', 'success')" class="text-xs font-extrabold text-amber-500 hover:underline pt-0.5 inline-block">
+                ເບິ່ງເພີ່ມເຕີມ
+            </button>
+        </div>
+
+        <!-- Section Tabs: Trading / Others -->
+        <div class="flex items-center gap-5 pt-1 text-sm">
+            <button type="button" onclick="setSectionTab('trading')" data-stab="trading" class="stab-btn font-extrabold text-[#1e2329] dark:text-textPrimary relative pb-1">
+                ການຊື້ຂາຍ
+                <span class="stab-line absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-amber-400 rounded-full"></span>
+            </button>
+            <button type="button" onclick="setSectionTab('others')" data-stab="others" class="stab-btn font-medium text-gray-500 dark:text-textSecondary relative pb-1">
+                ອື່ນໆ
+                <span class="stab-line hidden absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-amber-400 rounded-full"></span>
+            </button>
+        </div>
+
+        <!-- Settings & Profile Menu Rows -->
+        <div id="profile-menu-list" class="divide-y divide-gray-100 dark:divide-borderMain/60 text-sm">
+            <button type="button" onclick="showToast('ຄຳຄິດເຫັນທັງໝົດ 1,526 ລາຍການ', 'success')" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-80">
+                <span class="flex items-center gap-3 font-medium text-[#1e2329] dark:text-textPrimary">
+                    <i data-lucide="thumbs-up" class="w-4 h-4 text-gray-700 dark:text-textSecondary"></i>
+                    <span>ໄດ້ຮັບຄຳຄິດເຫັນ</span>
+                </span>
+                <span class="flex items-center gap-1.5 text-gray-500 dark:text-textSecondary text-xs num">
+                    <span>1526</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </span>
+            </button>
+
+            <button type="button" onclick="showToast('ຕັ້ງຄ່າການແຈ້ງເຕືອນລາຄາ P2P ແບບກຳນົດເອງ', 'success')" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-80">
+                <span class="flex items-center gap-3 font-medium text-[#1e2329] dark:text-textPrimary">
+                    <i data-lucide="bell-ring" class="w-4 h-4 text-gray-700 dark:text-textSecondary"></i>
+                    <span>ການແຈ້ງເຕືອນແບບກຳນົດເອງ</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+            </button>
+
+            <button type="button" onclick="showToast('ຈັດການວິທີການຈ່າຍຊຳລະ (10 ບັນຊີ)', 'success')" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-80">
+                <span class="flex items-center gap-3 font-medium text-[#1e2329] dark:text-textPrimary">
+                    <i data-lucide="tag" class="w-4 h-4 text-gray-700 dark:text-textSecondary"></i>
+                    <span>ວິທີການຈ່າຍຊຳລະ</span>
+                </span>
+                <span class="flex items-center gap-1.5 text-gray-500 dark:text-textSecondary text-xs num">
+                    <span>10</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </span>
+            </button>
+
+            <button type="button" onclick="showToast('ລາຍຊື່ຜູ້ໃຊ້ທີ່ຖືກບລັອກ', 'success')" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-80">
+                <span class="flex items-center gap-3 font-medium text-[#1e2329] dark:text-textPrimary">
+                    <i data-lucide="ban" class="w-4 h-4 text-gray-700 dark:text-textSecondary"></i>
+                    <span>ຜູ້ໃຊ້ທີ່ຖືກບລັອກ</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+            </button>
+
+            <button type="button" onclick="showToast('ປະຫວັດການເບິ່ງເມື່ອບໍ່ດົນມານີ້', 'success')" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-80">
+                <span class="flex items-center gap-3 font-medium text-[#1e2329] dark:text-textPrimary">
+                    <i data-lucide="eye" class="w-4 h-4 text-gray-700 dark:text-textSecondary"></i>
+                    <span>ເບິ່ງເມື່ອບໍ່ດົນມານີ້</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+            </button>
+
+            <button type="button" onclick="shareProfileLink()" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-80">
+                <span class="flex items-center gap-3 font-medium text-[#1e2329] dark:text-textPrimary">
+                    <i data-lucide="share-2" class="w-4 h-4 text-gray-700 dark:text-textSecondary"></i>
+                    <span>ລະຫັດແບ່ງປັນໂຄສະນາ</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
+            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>P2P</span>
+            </a>
+            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="file-clock" class="w-4 h-4"></i>
+                <span>ຄຳສັ່ງ</span>
+            </a>
+            <a href="my_ads.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>ໂຄສະນາ</span>
+            </a>
+            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <div class="relative">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
+                </div>
+                <span>ສົນທະນາ</span>
+            </a>
+            <button type="button" onclick="showToast('ໜ້າໂປຣໄຟລ໌ P2P', 'success')" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <span>ໂປຣໄຟລ໌</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Edit Nickname Modal -->
+    <div id="edit-nickname-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-3.5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">ແກ້ໄຂຊື່ໂປຣໄຟລ໌ P2P</h3>
+                <button type="button" onclick="closeEditNicknameModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-gray-500 dark:text-textSecondary">ຊື່ທີ່ສະແດງ</label>
+                <input id="nickname-input" type="text" value="Chokdee_Ex" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 text-xs font-bold outline-none">
+            </div>
+            <button type="button" onclick="saveNickname()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
+                ບັນທຶກຊື່ໃໝ່
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-box" class="fixed top-14 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        // ສະແດງຂໍ້ຄວາມແຈ້ງເຕືອນ
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = `${type === 'error' ? 'bg-[#f6465d] text-white' : 'bg-white dark:bg-bgCard border border-amber-400/50 text-[#1e2329] dark:text-textPrimary'} px-4 py-2 rounded-xl shadow-lg text-xs font-bold animate-fade-in`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2500);
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function setProfileTab(tab) {
+            document.querySelectorAll('.ptab-btn').forEach(btn => {
+                const active = btn.dataset.ptab === tab;
+                btn.className = active
+                    ? 'ptab-btn font-extrabold text-[#1e2329] dark:text-textPrimary relative pb-1'
+                    : 'ptab-btn font-medium text-gray-500 dark:text-textSecondary relative pb-1';
+                const line = btn.querySelector('.ptab-line');
+                if (line) line.classList.toggle('hidden', !active);
+            });
+            if (tab === 'lifestyle') {
+                showToast('ສະຫຼັບໄປໂປຣໄຟລ໌ໄລຟ໌ສະໄຕລ໌', 'success');
+            }
+        }
+
+        function setSectionTab(tab) {
+            document.querySelectorAll('.stab-btn').forEach(btn => {
+                const active = btn.dataset.stab === tab;
+                btn.className = active
+                    ? 'stab-btn font-extrabold text-[#1e2329] dark:text-textPrimary relative pb-1'
+                    : 'stab-btn font-medium text-gray-500 dark:text-textSecondary relative pb-1';
+                const line = btn.querySelector('.stab-line');
+                if (line) line.classList.toggle('hidden', !active);
+            });
+            if (tab === 'others') {
+                showToast('ເບິ່ງຂໍ້ມູນເພີ່ມເຕີມຂອງໂປຣໄຟລ໌', 'success');
+            }
+        }
+
+        function toggleExtraStats() {
+            const box = document.getElementById('extra-stats-box');
+            const label = document.getElementById('more-stats-label');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (label) {
+                label.textContent = box.classList.contains('hidden') ? 'ເພີ່ມເຕີມ' : 'ຫຍໍ້ລົງ';
+            }
+        }
+
+        function dismissMerchantBanner() {
+            document.getElementById('merchant-promo-banner')?.classList.add('hidden');
+        }
+
+        function openEditNicknameModal() {
+            const current = document.getElementById('profile-nickname-display')?.textContent || 'Chokdee_Ex';
+            const inp = document.getElementById('nickname-input');
+            if (inp) inp.value = current;
+            document.getElementById('edit-nickname-modal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeEditNicknameModal() {
+            document.getElementById('edit-nickname-modal')?.classList.add('hidden');
+        }
+
+        function saveNickname() {
+            try {
+                const inp = document.getElementById('nickname-input');
+                const val = (inp?.value || '').trim();
+                if (!val) {
+                    showToast('ກະລຸນາປ້ອນຊື່ໂປຣໄຟລ໌', 'error');
+                    return;
+                }
+                const disp = document.getElementById('profile-nickname-display');
+                const av = document.getElementById('profile-avatar-char');
+                if (disp) disp.textContent = val;
+                if (av) av.textContent = val.charAt(0).toUpperCase();
+                closeEditNicknameModal();
+                showToast('ອັບເດດຊື່ໂປຣໄຟລ໌ສຳເລັດແລ້ວ', 'success');
+            } catch (err) {
+                showToast('ເກີດຂໍ້ຜິດພາດໃນການບັນທຶກຊື່', 'error');
+            }
+        }
+
+        function shareProfileLink() {
+            const name = document.getElementById('profile-nickname-display')?.textContent || 'Chokdee_Ex';
+            showToast(`ຄັດລອກລິ້ງແບ່ງປັນໂປຣໄຟລ໌ ${name} ແລ້ວ`, 'success');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
