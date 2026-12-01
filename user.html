@@ -1354,6 +1354,16 @@ function computePositionPnL(pos) {
   const pnlUsd = Number((size * rawRatio * effectiveMult).toFixed(4));
   return { currentPrice, pnlUsd, roiPct };
 }
+
+const SHARED_STORAGE_KEY = "vongtrade_shared_state_v1";
+const SHEETS_WEB_APP_URL = "";
+const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
+
+const DEFAULT_CHANNEL_RATES = {
+  "BCEL / Bank Transfer": { depositRate: 21900, withdrawRate: 21600, rate: 21900, currency: "LAK" },
+  "QR PromptPay / VietQR": { depositRate: 34.8, withdrawRate: 34.2, rate: 34.8, currency: "THB" },
+  "VietQR / VN Bank (VND)": { depositRate: 25500, withdrawRate: 25100, rate: 25500, currency: "VND" },
+  "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" }
 };
 
 const DEFAULT_RECEIVING_ACCOUNTS = {
@@ -3792,6 +3802,13 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
   sharedState.requests.unshift(reqItem);
   saveSharedState();
   await sheetsPost({
+    action: "addRequest",
+    request: reqItem
+  });
+  renderUserAll();
+  showToast(t("sentToast"));
+}
+
 document.getElementById("langSelect")?.addEventListener("change", (e) => {
   sharedState.lang = e.target.value;
   saveSharedState();
@@ -5699,7 +5716,8 @@ document.getElementById("calSearchInput")?.addEventListener("input", (e) => {
 // ON-DEMAND MENU / TAB CONTROLLER (PERSISTED IN LOCALSTORAGE & URL HASH)
 // ============================================================================
 const ACTIVE_MENU_STORAGE_KEY = "vongtrade_active_menu_v1";
-var VALID_MENUS = ["overview", "trade", "wallet", "history"];
+const VALID_MENUS = ["overview", "trade", "wallet", "history"];
+window.VALID_MENUS = VALID_MENUS;
 
 function resolveInitialMenu() {
   const menuList = Array.isArray(window.VALID_MENUS) ? window.VALID_MENUS : ["overview", "trade", "wallet", "history"];
@@ -5749,10 +5767,11 @@ function switchVongTradeMenu(menuKey, syncUrl = true) {
       if (typeof renderBalances === "function") renderBalances();
       if (typeof renderUserTable === "function") renderUserTable();
       if (typeof updateDepositRatePreview === "function") updateDepositRatePreview();
+      if (typeof window.__renderUnifiedPaymentForm === "function") window.__renderUnifiedPaymentForm();
     });
   } else if (target === "trade") {
     requestAnimationFrame(() => {
-      syncGlobalModeControls();
+      if (typeof syncGlobalModeControls === "function") syncGlobalModeControls();
       if (typeof renderCandlestickChart === "function") renderCandlestickChart();
       if (typeof renderMountainChart === "function") renderMountainChart();
       if (typeof renderMarketHighLow === "function") renderMarketHighLow();
@@ -5767,12 +5786,16 @@ function switchVongTradeMenu(menuKey, syncUrl = true) {
   }
 }
 
+window.switchVongTradeMenu = switchVongTradeMenu;
+
 window.addEventListener("hashchange", () => {
   switchVongTradeMenu(resolveInitialMenu(), false);
 });
 
 switchVongTradeMenu(resolveInitialMenu(), true);
-renderGregorianTradeCalendar();
+if (typeof renderGregorianTradeCalendar === "function") {
+  renderGregorianTradeCalendar();
+}
 </script>
 </body>
 </html>
