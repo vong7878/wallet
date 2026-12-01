@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="lo" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ໂຄສະນາຂອງຂ້ອຍ - ວົງເທຣດໂກລໂວ (Vong Trade Global)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // ຕັ້ງຄ່າ Design Tokens ແລະ Theme ຂອງແພລດຟອມ
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Lao"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#0b0e11',
+                        bgCard: '#161a1e',
+                        bgInput: '#23282f',
+                        bgHover: '#2b3139',
+                        borderMain: '#262b33',
+                        textPrimary: '#eaecef',
+                        textSecondary: '#848e9c',
+                        accent: '#f0b90b',
+                        accentHover: '#d9a404',
+                        bull: '#0ecb81',
+                        bear: '#f6465d'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #f6f7f9;
+            color: #1e2329;
+            font-family: "Noto Sans Lao", Inter, sans-serif;
+        }
+        html.dark body {
+            background-color: #0b0e11;
+            color: #eaecef;
+        }
+        .num { font-variant-numeric: tabular-nums; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
+            <a href="p2p.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບໄປ P2P">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+
+            <h1 class="text-base font-extrabold text-[#1e2329] dark:text-textPrimary">ໂຄສະນາຂອງຂ້ອຍ</h1>
+
+            <div class="flex items-center gap-2 text-[#1e2329] dark:text-textPrimary">
+                <button onclick="openCreateAdModal()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ສ້າງໂຄສະນາໃໝ່">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+                <button onclick="showToast('ສະຖິຕິໂຄສະນາ ແລະ ຄ່າທຳນຽມ', 'success')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ລາຍງານ">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                </button>
+                <button onclick="showToast('ປະຫວັດໂຄສະນາ', 'success')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ປະຫວັດ">
+                    <i data-lucide="file-clock" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500 dark:text-textSecondary transition" title="ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ">
+                    <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 space-y-3">
+        <!-- Filter Dropdown Row -->
+        <div class="flex items-center gap-4 text-xs font-semibold text-gray-700 dark:text-textPrimary overflow-x-auto pb-1">
+            <select id="filter-asset" onchange="renderAdsList()" class="bg-transparent font-semibold outline-none cursor-pointer">
+                <option value="all">ຄຣິບໂຕ</option>
+                <option value="ETH">ETH</option>
+                <option value="BNB">BNB</option>
+                <option value="BTC">BTC</option>
+                <option value="USDT">USDT</option>
+            </select>
+
+            <select id="filter-fiat" onchange="renderAdsList()" class="bg-transparent font-semibold outline-none cursor-pointer">
+                <option value="all">ສະກຸນເງິນ</option>
+                <option value="LAK" selected>LAK</option>
+                <option value="VND">VND</option>
+                <option value="USD">USD</option>
+            </select>
+
+            <select id="filter-side" onchange="renderAdsList()" class="bg-transparent font-semibold outline-none cursor-pointer">
+                <option value="all">ປະເພດ</option>
+                <option value="sell">ຂາຍ</option>
+                <option value="buy">ຊື້</option>
+            </select>
+
+            <select id="filter-status" onchange="renderAdsList()" class="bg-transparent font-semibold outline-none cursor-pointer">
+                <option value="all">ສະຖານະ</option>
+                <option value="online">ອອນໄລນ໌</option>
+                <option value="offline">ອອບໄລນ໌</option>
+            </select>
+        </div>
+
+        <!-- Subtle Divider Bar -->
+        <div class="h-2.5 -mx-4 bg-gray-100 dark:bg-bgInput/60"></div>
+
+        <!-- Ads Cards Container -->
+        <div id="my-ads-container" class="space-y-3 pt-1"></div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
+            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>P2P</span>
+            </a>
+            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="file-clock" class="w-4 h-4"></i>
+                <span>ຄຳສັ່ງ</span>
+            </a>
+            <button type="button" onclick="renderAdsList()" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>ໂຄສະນາ</span>
+            </button>
+            <button type="button" onclick="showToast('ກ່ອງຂໍ້ຄວາມສົນທະນາ (5)', 'success')" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <div class="relative">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
+                </div>
+                <span>ສົນທະນາ</span>
+            </button>
+            <button type="button" onclick="showToast('ໂປຣໄຟລ໌ຜູ້ຄ້າ P2P', 'success')" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <span>ໂປຣໄຟລ໌</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Create Ad Modal -->
+    <div id="create-ad-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-3.5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">ສ້າງໂຄສະນາ P2P ໃໝ່</h3>
+                <button onclick="closeCreateAdModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                    <label class="text-[11px] text-gray-500 dark:text-textSecondary block mb-1">ຫຼຽນ</label>
+                    <select id="new-ad-asset" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 font-bold outline-none">
+                        <option value="ETH">ETH</option>
+                        <option value="BNB">BNB</option>
+                        <option value="BTC">BTC</option>
+                        <option value="USDT">USDT</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[11px] text-gray-500 dark:text-textSecondary block mb-1">ປະເພດ</label>
+                    <select id="new-ad-side" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 font-bold outline-none">
+                        <option value="sell">ຂາຍ</option>
+                        <option value="buy">ຊື້</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs num">
+                <div>
+                    <label class="text-[11px] text-gray-500 dark:text-textSecondary block mb-1">ລາຄາ (LAK)</label>
+                    <input id="new-ad-price" type="number" value="58650000" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 font-bold outline-none">
+                </div>
+                <div>
+                    <label class="text-[11px] text-gray-500 dark:text-textSecondary block mb-1">ຈຳນວນທັງໝົດ</label>
+                    <input id="new-ad-qty" type="number" step="0.0001" value="1.00000000" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 font-bold outline-none">
+                </div>
+            </div>
+
+            <button onclick="addNewAd()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
+                ຢືນຢັນສ້າງໂຄສະນາ
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-box" class="fixed top-14 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        const adsState = {
+            ads: [
+                {
+                    id: 'ad-eth-1',
+                    side: 'sell',
+                    asset: 'ETH',
+                    fiat: 'LAK',
+                    symbolPrefix: '₭',
+                    priceText: '34,312,876.67',
+                    spreadText: '(-10.00%)',
+                    totalQtyText: '1.00000000 ETH',
+                    limitText: '300,000.00 - 1,000,000.00 LAK',
+                    payment: 'BCEL',
+                    online: false
+                },
+                {
+                    id: 'ad-bnb-1',
+                    side: 'sell',
+                    asset: 'BNB',
+                    fiat: 'LAK',
+                    symbolPrefix: '₭',
+                    priceText: '11,560,717.71',
+                    spreadText: '(-9.00%)',
+                    totalQtyText: '1.00000000 BNB',
+                    limitText: '300,000.00 - 100,000,000.00 LAK',
+                    payment: 'BCEL',
+                    online: false
+                },
+                {
+                    id: 'ad-btc-1',
+                    side: 'sell',
+                    asset: 'BTC',
+                    fiat: 'LAK',
+                    symbolPrefix: '₭',
+                    priceText: '1,124,710,006.59',
+                    spreadText: '(-18.00%)',
+                    totalQtyText: '0.99997488 BTC',
+                    limitText: '30,000.00 - 1,000,000.00 LAK',
+                    payment: 'BCEL',
+                    online: false
+                }
+            ]
+        };
+
+        // ສະແດງຂໍ້ຄວາມແຈ້ງເຕືອນ
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = `${type === 'error' ? 'bg-[#f6465d] text-white' : 'bg-white dark:bg-bgCard border border-amber-400/50 text-[#1e2329] dark:text-textPrimary'} px-4 py-2 rounded-xl shadow-lg text-xs font-bold animate-fade-in`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2500);
+        }
+
+        // ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // ສະຫຼັບສະຖານະ ອອນໄລນ໌ / ອອບໄລນ໌ ຂອງໂຄສະນາ
+        function toggleAdOnline(id) {
+            const ad = adsState.ads.find(a => a.id === id);
+            if (!ad) return;
+            ad.online = !ad.online;
+            renderAdsList();
+            showToast(`ໂຄສະນາ ${ad.asset} ປ່ຽນເປັນ "${ad.online ? 'ອອນໄລນ໌' : 'ອອບໄລນ໌'}"`, 'success');
+        }
+
+        // ລຶບໂຄສະນາ
+        function deleteAd(id) {
+            const idx = adsState.ads.findIndex(a => a.id === id);
+            if (idx === -1) return;
+            const removed = adsState.ads[idx];
+            adsState.ads.splice(idx, 1);
+            renderAdsList();
+            showToast(`ລຶບໂຄສະນາ ${removed.asset} ອອກແລ້ວ`, 'success');
+        }
+
+        function openCreateAdModal() {
+            document.getElementById('create-ad-modal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeCreateAdModal() {
+            document.getElementById('create-ad-modal')?.classList.add('hidden');
+        }
+
+        // ເພີ່ມໂຄສະນາໃໝ່
+        function addNewAd() {
+            try {
+                const asset = document.getElementById('new-ad-asset')?.value || 'ETH';
+                const side = document.getElementById('new-ad-side')?.value || 'sell';
+                const priceNum = Number(document.getElementById('new-ad-price')?.value) || 0;
+                const qtyNum = Number(document.getElementById('new-ad-qty')?.value) || 0;
+
+                if (priceNum <= 0 || qtyNum <= 0) {
+                    showToast('ກະລຸນາປ້ອນລາຄາ ແລະ ຈຳນວນໃຫ້ຖືກຕ້ອງ', 'error');
+                    return;
+                }
+
+                const maxFiat = Math.round(priceNum * qtyNum);
+                adsState.ads.unshift({
+                    id: 'ad-' + Date.now(),
+                    side,
+                    asset,
+                    fiat: 'LAK',
+                    symbolPrefix: '₭',
+                    priceText: priceNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    spreadText: '(-5.00%)',
+                    totalQtyText: `${qtyNum.toFixed(8)} ${asset}`,
+                    limitText: `30,000.00 - ${maxFiat.toLocaleString('en-US')}.00 LAK`,
+                    payment: 'BCEL',
+                    online: true
+                });
+
+                closeCreateAdModal();
+                renderAdsList();
+                showToast(`ສ້າງໂຄສະນາ ${asset} ດ້ວຍ LAK ສຳເລັດ`, 'success');
+            } catch (err) {
+                showToast('ເກີດຂໍ້ຜິດພາດໃນການສ້າງໂຄສະນາ', 'error');
+            }
+        }
+
+        // ສະແດງລາຍການໂຄສະນາຕາມຕົວກອງ
+        function renderAdsList() {
+            const box = document.getElementById('my-ads-container');
+            if (!box) return;
+
+            const fAsset = document.getElementById('filter-asset')?.value || 'all';
+            const fFiat = document.getElementById('filter-fiat')?.value || 'all';
+            const fSide = document.getElementById('filter-side')?.value || 'all';
+            const fStatus = document.getElementById('filter-status')?.value || 'all';
+
+            const filtered = adsState.ads.filter(ad => {
+                if (fAsset !== 'all' && ad.asset !== fAsset) return false;
+                if (fFiat !== 'all' && ad.fiat !== fFiat) return false;
+                if (fSide !== 'all' && ad.side !== fSide) return false;
+                if (fStatus === 'online' && !ad.online) return false;
+                if (fStatus === 'offline' && ad.online) return false;
+                return true;
+            });
+
+            if (!filtered.length) {
+                box.innerHTML = `<div class="bg-white dark:bg-bgCard rounded-2xl p-8 text-center text-xs text-gray-500 dark:text-textSecondary">ບໍ່ພົບໂຄສະນາທີ່ກົງກັບເງື່ອນໄຂ</div>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(ad => {
+                const sideColor = ad.side === 'sell' ? 'text-[#f6465d]' : 'text-[#0ecb81]';
+                const sideLabel = ad.side === 'sell' ? 'ຂາຍ' : 'ຊື້';
+                return `
+                <div class="bg-white dark:bg-bgCard rounded-2xl p-4 space-y-2.5 shadow-2xs border border-gray-100 dark:border-borderMain/70">
+                    <!-- Top Row: Side + Asset + Fiat + Status Switch + Menu -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 text-sm font-extrabold">
+                            <span class="${sideColor}">${sideLabel}</span>
+                            <span class="text-[#1e2329] dark:text-textPrimary">${ad.asset}</span>
+                            <span class="text-xs font-semibold text-gray-700 dark:text-textSecondary">ດ້ວຍ ${ad.fiat}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-medium text-gray-700 dark:text-textSecondary">
+                                ${ad.online ? 'ອອນໄລນ໌' : 'ອອບໄລນ໌'}
+                            </span>
+                            <button type="button" onclick="toggleAdOnline('${ad.id}')" class="relative w-10 h-5 rounded-full transition ${ad.online ? 'bg-[#0ecb81]' : 'bg-gray-200 dark:bg-bgInput'}">
+                                <span class="w-4 h-4 rounded-full bg-white shadow-xs block transition-transform ${ad.online ? 'translate-x-5' : 'translate-x-0.5'}"></span>
+                            </button>
+                            <button type="button" onclick="deleteAd('${ad.id}')" class="p-1 text-gray-500 hover:text-[#f6465d]" title="ລຶບໂຄສະນາ">
+                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Price & Spread -->
+                    <div class="flex items-baseline gap-2 num">
+                        <span class="text-xs font-extrabold text-[#1e2329] dark:text-textPrimary">${ad.symbolPrefix}</span>
+                        <span class="text-xl font-extrabold text-[#1e2329] dark:text-textPrimary tracking-tight">${ad.priceText}</span>
+                        <span class="text-xs font-medium text-gray-500 dark:text-textSecondary">${ad.spreadText}</span>
+                    </div>
+
+                    <!-- Total Quantity & Limit -->
+                    <div class="space-y-1.5 text-xs num pt-0.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500 dark:text-textSecondary">ຈຳນວນທັງໝົດ</span>
+                            <span class="font-semibold text-[#1e2329] dark:text-textPrimary">${ad.totalQtyText}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-500 dark:text-textSecondary">ລີດຈຳກັດ</span>
+                            <span class="font-semibold text-[#1e2329] dark:text-textPrimary">${ad.limitText}</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Tag -->
+                    <div class="pt-0.5 flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-textSecondary">
+                        <span class="w-0.5 h-3.5 rounded-full bg-[#f6465d] inline-block"></span>
+                        <span>${ad.payment}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAdsList();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
