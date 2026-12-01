@@ -300,6 +300,10 @@
           <span data-i18n="userIdLabel">User ID / Username</span>
           <input id="userIdInput" type="text" value="user_saisathone" />
         </label>
+        <label>
+          <span data-i18n="userPasscodeLabel">User Access Code / PIN (Optional)</span>
+          <input id="userPasscodeInput" type="password" placeholder="••••" autocomplete="off" />
+        </label>
       </div>
 
       <div class="balance-box">
@@ -423,6 +427,27 @@
   </div>
 </div>
 
+
+<!-- PASSCODE VERIFICATION MODAL -->
+<div id="passcodeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong data-i18n="verifyPasscodeTitle">Verify Passcode / PIN</strong>
+      <button id="closePasscodeModalBtn" class="btn-ghost" type="button">✕</button>
+    </div>
+    <p class="hint" data-i18n="verifyPasscodeDesc" style="margin-top:0;">
+      This account has a passcode / PIN set. Enter it to view balances and submit requests.
+    </p>
+    <form id="passcodeVerifyForm" class="form-grid">
+      <input id="verifyPasscodeInput" type="password" placeholder="••••" autocomplete="off" required />
+      <div class="actions" style="justify-content:flex-end;">
+        <button id="cancelPasscodeBtn" class="btn-ghost" type="button" data-i18n="cancelBtn">Cancel</button>
+        <button id="unlockPasscodeBtn" class="btn-primary" type="submit" data-i18n="unlockBtn">Unlock</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toastWrap" class="toast-wrap"></div>
 
 <!-- OPTIONAL FIREBASE SDK (Uncomment & add your config to enable live cloud sync)
@@ -441,6 +466,7 @@ const I18N = {
     adminAlerts: "ແຈ້ງເຕືອນ Admin",
     userWalletTitle: "ຂໍ້ມູນບັນຊີ & ຍອດເງິນ",
     userIdLabel: "ລະຫັດຜູ້ໃຊ້ / ຊື່ບັນຊີ",
+    userPasscodeLabel: "ລະຫັດຜ່ານ / PIN ຜູ້ໃຊ້ (ຖ້າມີ)",
     realBalanceLabel: "ຍອດເງິນ REAL (USD)",
     demoBalanceLabel: "ຍອດເງິນ DEMO (USD)",
     balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ.",
@@ -487,6 +513,7 @@ const I18N = {
     adminAlerts: "แจ้งเตือน Admin",
     userWalletTitle: "ข้อมูลบัญชี & ยอดคงเหลือ",
     userIdLabel: "รหัสผู้ใช้ / ชื่อบัญชี",
+    userPasscodeLabel: "รหัสผ่าน / PIN ผู้ใช้ (ถ้ามี)",
     realBalanceLabel: "ยอดเงิน REAL (USD)",
     demoBalanceLabel: "ยอดเงิน DEMO (USD)",
     balanceRuleHint: "รายการฝาก-ถอนจะค้างสถานะ PENDING จนกว่าแอดมินจะตรวจสลิปและอนุมัติ",
@@ -533,6 +560,7 @@ const I18N = {
     adminAlerts: "Thông báo Admin",
     userWalletTitle: "Tài khoản & Số dư",
     userIdLabel: "Mã người dùng / Tên tài khoản",
+    userPasscodeLabel: "Mã truy cập / PIN người dùng (Tùy chọn)",
     realBalanceLabel: "Số dư REAL (USD)",
     demoBalanceLabel: "Số dư DEMO (USD)",
     balanceRuleHint: "Yêu cầu nạp/rút ở trạng thái PENDING cho đến khi Admin kiểm tra biên lai và duyệt.",
@@ -579,6 +607,7 @@ const I18N = {
     adminAlerts: "Admin Alerts",
     userWalletTitle: "Account & Balances",
     userIdLabel: "User ID / Username",
+    userPasscodeLabel: "User Passcode / PIN (Optional)",
     realBalanceLabel: "REAL Balance (USD)",
     demoBalanceLabel: "DEMO Balance (USD)",
     balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves.",
@@ -625,6 +654,7 @@ const I18N = {
     adminAlerts: "管理员提醒",
     userWalletTitle: "账户信息与余额",
     userIdLabel: "用户 ID / 用户名",
+    userPasscodeLabel: "用户密码 / PIN（可选）",
     realBalanceLabel: "真实余额 REAL (USD)",
     demoBalanceLabel: "模拟余额 DEMO (USD)",
     balanceRuleHint: "充值与提现将保持 PENDING 状态，直至管理员核对凭证并批准。",
@@ -671,6 +701,7 @@ const I18N = {
     adminAlerts: "관리자 알림",
     userWalletTitle: "계정 및 잔액",
     userIdLabel: "사용자 ID / 계정명",
+    userPasscodeLabel: "사용자 비밀번호 / PIN (선택)",
     realBalanceLabel: "실거래 잔액 REAL (USD)",
     demoBalanceLabel: "모의 잔액 DEMO (USD)",
     balanceRuleHint: "입출금 요청은 관리자가 이체 증빙을 확인하고 승인할 때까지 PENDING 상태로 유지됩니다.",
@@ -710,7 +741,7 @@ const I18N = {
   }
 };
 
-const STORAGE_KEY = "vongtrade_intl_payment_state_v1";
+const STORAGE_KEY = "vongtrade_intl_payment_state_v2";
 
 const state = {
   lang: "lo",
@@ -719,7 +750,7 @@ const state = {
   soundEnabled: true,
   currentSlipBase64: "",
   users: {
-    user_saisathone: { real: 250.0, demo: 10000.0 }
+    user_saisathone: { real: 250.0, demo: 10000.0, passcode: "" }
   },
   requests: [],
   knownPendingIds: new Set()
@@ -760,7 +791,7 @@ function playAlertBeep() {
 function ensureUser(uid) {
   const clean = (uid || "guest_user").trim();
   if (!state.users[clean]) {
-    state.users[clean] = { real: 0, demo: 10000 };
+    state.users[clean] = { real: 0, demo: 10000, passcode: "" };
   }
   return clean;
 }
@@ -814,14 +845,19 @@ function compressSlipFile(file, maxWidth = 900, quality = 0.72) {
   });
 }
 
-async function createPaymentRequest({ uid, type, amount, method, accountInfo, slipBase64, walletMode }) {
+async function createPaymentRequest({ uid, passcode, type, amount, method, accountInfo, slipBase64, walletMode }) {
   const cleanUid = ensureUser(uid);
   const numAmount = Number(amount);
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
 
+  if (passcode) {
+    state.users[cleanUid].passcode = passcode;
+  }
+
   const reqItem = {
     id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
     uid: cleanUid,
+    passcode: passcode || "",
     type,
     amount: numAmount,
     method,
@@ -1071,6 +1107,12 @@ document.getElementById("userIdInput").addEventListener("input", () => {
   renderAll();
 });
 
+document.getElementById("userPasscodeInput").addEventListener("input", (e) => {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  state.users[uid].passcode = e.target.value;
+  saveLocalState();
+});
+
 document.getElementById("txSlipFile").addEventListener("change", async (e) => {
   const file = e.target.files && e.target.files[0];
   const preview = document.getElementById("slipPreview");
@@ -1090,6 +1132,7 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   await createPaymentRequest({
     uid: document.getElementById("userIdInput").value,
+    passcode: document.getElementById("userPasscodeInput").value,
     type: document.getElementById("txType").value,
     amount: document.getElementById("txAmount").value,
     method: document.getElementById("txMethod").value,
@@ -1097,7 +1140,11 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
     slipBase64: state.currentSlipBase64,
     walletMode: state.walletMode
   });
+  const keepUser = document.getElementById("userIdInput").value;
+  const keepPass = document.getElementById("userPasscodeInput").value;
   e.target.reset();
+  document.getElementById("userIdInput").value = keepUser;
+  document.getElementById("userPasscodeInput").value = keepPass;
   state.currentSlipBase64 = "";
   const preview = document.getElementById("slipPreview");
   preview.style.display = "none";
@@ -1118,10 +1165,103 @@ loadLocalState();
 document.getElementById("langSelect").value = state.lang;
 document.getElementById("roleSelect").value = state.role;
 document.getElementById("walletModeSelect").value = state.walletMode;
+document.getElementById("userPasscodeInput").value = ensureUser(document.getElementById("userIdInput").value) && state.users[document.getElementById("userIdInput").value].passcode || "";
 initFirestoreIfConfigured();
 state.knownPendingIds = new Set(state.requests.filter((r) => r.status === "pending").map((r) => r.id));
 renderAll();
 </script>
+
+const EXTRA_I18N = {"lo": {"verifyPasscodeTitle": "ຢືນຢັນລະຫັດຜ່ານ / PIN", "verifyPasscodeDesc": "ບັນຊີນີ້ມີການຕັ້ງລະຫັດ / PIN ໄວ້ ກະລຸນາປ້ອນລະຫັດເພື່ອເປີດເບິ່ງຍອດເງິນແລະສົ່ງຄຳຂໍ.", "unlockBtn": "ປົດລັອກ", "cancelBtn": "ຍົກເລີກ", "wrongPasscodeToast": "ລະຫັດຜ່ານ / PIN ບໍ່ຖືກຕ້ອງ!", "unlockedToast": "ປົດລັອກບັນຊີສຳເລັດແລ້ວ."}, "th": {"verifyPasscodeTitle": "ยืนยันรหัสผ่าน / PIN", "verifyPasscodeDesc": "บัญชีนี้มีการตั้งรหัสผ่าน / PIN ไว้ กรุณากรอกรหัสเพื่อดูยอดเงินและส่งคำขอ", "unlockBtn": "ปลดล็อก", "cancelBtn": "ยกเลิก", "wrongPasscodeToast": "รหัสผ่าน / PIN ไม่ถูกต้อง!", "unlockedToast": "ปลดล็อกบัญชีเรียบร้อยแล้ว"}, "vi": {"verifyPasscodeTitle": "Xác nhận Mã truy cập / PIN", "verifyPasscodeDesc": "Tài khoản này đã đặt mã / PIN. Vui lòng nhập để xem số dư và gửi yêu cầu.", "unlockBtn": "Mở khóa", "cancelBtn": "Hủy", "wrongPasscodeToast": "Mã truy cập / PIN không đúng!", "unlockedToast": "Đã mở khóa tài khoản."}, "en": {"verifyPasscodeTitle": "Verify Passcode / PIN", "verifyPasscodeDesc": "This account has a passcode / PIN set. Enter it to view balances and submit requests.", "unlockBtn": "Unlock", "cancelBtn": "Cancel", "wrongPasscodeToast": "Incorrect passcode / PIN!", "unlockedToast": "Account unlocked."}, "zh": {"verifyPasscodeTitle": "验证密码 / PIN", "verifyPasscodeDesc": "该账户已设置密码 / PIN，请输入以查看余额并提交申请。", "unlockBtn": "解锁", "cancelBtn": "取消", "wrongPasscodeToast": "密码 / PIN 错误！", "unlockedToast": "账户已解锁。"}, "ko": {"verifyPasscodeTitle": "비밀번호 / PIN 확인", "verifyPasscodeDesc": "이 계정에 비밀번호 / PIN이 설정되어 있습니다. 잔액 조회 및 요청 전송을 위해 입력하세요.", "unlockBtn": "잠금 해제", "cancelBtn": "취소", "wrongPasscodeToast": "비밀번호 / PIN이 올바르지 않습니다!", "unlockedToast": "계정 잠금이 해제되었습니다."}};
+Object.keys(EXTRA_I18N).forEach((lang) => {
+  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N[lang]);
+});
+
+state.unlockedUsers = new Set();
+
+function isUserLocked(uid) {
+  const clean = ensureUser(uid);
+  const savedPin = (state.users[clean] && state.users[clean].passcode) || "";
+  return Boolean(savedPin) && !state.unlockedUsers.has(clean);
+}
+
+function promptPasscodeIfLocked(uid, onSuccess) {
+  const clean = ensureUser(uid);
+  if (!isUserLocked(clean)) {
+    if (typeof onSuccess === "function") onSuccess();
+    return;
+  }
+  state.pendingUnlockCallback = onSuccess || null;
+  document.getElementById("verifyPasscodeInput").value = "";
+  document.getElementById("passcodeModal").classList.add("open");
+  setTimeout(() => document.getElementById("verifyPasscodeInput").focus(), 50);
+}
+
+const _origRenderBalances = renderBalances;
+renderBalances = function() {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  if (isUserLocked(uid)) {
+    document.getElementById("realBalanceVal").textContent = "••••";
+    document.getElementById("demoBalanceVal").textContent = "••••";
+    return;
+  }
+  _origRenderBalances();
+};
+
+const _origRenderUserTable = renderUserTable;
+renderUserTable = function() {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  if (isUserLocked(uid)) {
+    const tbody = document.getElementById("userRequestsBody");
+    tbody.innerHTML = `<tr><td colspan="7"><button type="button" class="btn-primary" onclick="promptPasscodeIfLocked('${uid.replace(/'/g, "")}', renderAll)">${t("unlockBtn")}</button></td></tr>`;
+    return;
+  }
+  _origRenderUserTable();
+};
+
+document.getElementById("passcodeVerifyForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  const entered = document.getElementById("verifyPasscodeInput").value;
+  const savedPin = (state.users[uid] && state.users[uid].passcode) || "";
+  if (entered === savedPin) {
+    state.unlockedUsers.add(uid);
+    document.getElementById("passcodeModal").classList.remove("open");
+    showToast(t("unlockedToast"));
+    const cb = state.pendingUnlockCallback;
+    state.pendingUnlockCallback = null;
+    renderAll();
+    if (typeof cb === "function") cb();
+  } else {
+    showToast(t("wrongPasscodeToast"));
+  }
+});
+
+document.getElementById("closePasscodeModalBtn").addEventListener("click", () => {
+  state.pendingUnlockCallback = null;
+  document.getElementById("passcodeModal").classList.remove("open");
+});
+
+document.getElementById("cancelPasscodeBtn").addEventListener("click", () => {
+  state.pendingUnlockCallback = null;
+  document.getElementById("passcodeModal").classList.remove("open");
+});
+
+const _paymentFormEl = document.getElementById("paymentForm");
+const _origPaymentSubmitListeners = [];
+_paymentFormEl.addEventListener("submit", function(e) {
+  const uid = ensureUser(document.getElementById("userIdInput").value);
+  if (isUserLocked(uid)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    promptPasscodeIfLocked(uid, () => {
+      _paymentFormEl.requestSubmit();
+    });
+  }
+}, true);
+
+renderI18n();
+renderAll();
+
 </body>
 </html>
 Chat
@@ -2183,3 +2323,4 @@ vongtrade-admin
 </script>
 </body>
 </html>
+
