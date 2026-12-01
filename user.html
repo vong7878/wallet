@@ -103,6 +103,14 @@
   .btn-ghost {
     background: transparent;
   }
+  .btn-copy {
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+  }
   .btn-pct {
     padding: 5px 10px;
     font-size: 0.78rem;
@@ -114,13 +122,21 @@
   .btn-pct:hover {
     background: rgba(56, 189, 248, 0.25);
   }
-  .rate-box {
+  .rate-box, .recv-box {
     background: rgba(9, 14, 24, 0.82);
     border: 1px solid rgba(56, 189, 248, 0.3);
     border-radius: 12px;
     padding: 11px 13px;
     display: grid;
     gap: 6px;
+  }
+  .recv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    flex-wrap: wrap;
   }
   .rate-top {
     display: flex;
@@ -504,6 +520,24 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
           </label>
         </div>
 
+        <div class="recv-box" id="paymentReceivingBox">
+          <div class="recv-row">
+            <span class="hint">ຊື່ບັນຊີ (Account Name):</span>
+            <strong id="recvAccountName">VongTrade Official</strong>
+          </div>
+          <div class="recv-row">
+            <span class="hint">ເລກບັນຊີ / ທີ່ຢູ່ກະເປົ໋າ:</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <strong id="recvAccountNumber" style="color:#38bdf8;">010-12-XXXX-XXXX-XXX</strong>
+              <button type="button" class="btn-copy" onclick="copyReceivingField('recvAccountNumber')">Copy</button>
+            </div>
+          </div>
+          <div class="recv-row">
+            <span class="hint">ເຄືອຂ່າຍ / ໝາຍເຫດ:</span>
+            <span class="hint" id="recvNetworkNote">ໂອນສະກຸນ LAK ແລະ ແນບບິນຫຼັກຖານ</span>
+          </div>
+        </div>
+
         <div class="rate-box">
           <div class="rate-top">
             <span class="hint" id="txRateFormulaText">ເລດຝາກຈາກ Admin: 1 USD = 21,900 LAK</span>
@@ -831,6 +865,29 @@ const DEFAULT_CHANNEL_RATES = {
   "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USD" }
 };
 
+const PAYMENT_RECEIVING_ACCOUNTS = {
+  "BCEL / Bank Transfer": {
+    accountName: "VongTrade Official (LAK)",
+    accountNumber: "010-12-XXXX-XXXX-XXX",
+    note: "ໂອນສະກຸນ LAK ຕາມເລດຝາກ ແລະ ແນບຮູບບິນ"
+  },
+  "QR PromptPay / VietQR": {
+    accountName: "VongTrade Official (THB)",
+    accountNumber: "08X-XXX-XXXX",
+    note: "ໂອນສະກຸນ THB ຜ່ານ PromptPay / ທະນາຄານ ແລະ ແນບບິນ"
+  },
+  "VietQR / VN Bank (VND)": {
+    accountName: "VongTrade Official (VND)",
+    accountNumber: "190-XXXX-XXXX-XX",
+    note: "ໂອນສະກຸນ VND ຜ່ານ VietQR / ທະນາຄານຫວຽດນາມ ແລະ ແນບບິນ"
+  },
+  "USDT (TRC20 / BEP20)": {
+    accountName: "VongTrade Treasury (USDT)",
+    accountNumber: "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    note: "ກວດສອບ Network (TRC20 / BEP20) ໃຫ້ຖືກຕ້ອງກ່ອນສົ່ງ ແລະ ໃສ່ TXID"
+  }
+};
+
 const FEE_RATES = {
   spot: 0.001,
   futures: 0.0005,
@@ -877,6 +934,7 @@ const I18N = {
     noSlip: "ບໍ່ມີບິນ",
     emptyText: "ຍັງບໍ່ມີລາຍການ",
     sentToast: "ສົ່ງຄຳຂໍສຳເລັດແລ້ວ! ລໍຖ້າ Admin ອະນຸມັດ.",
+    copiedToast: "ກັອບປີ້ຂໍ້ມູນແລ້ວ: ",
     insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ (ລວມຄ່າທຳນຽມແລ້ວ).",
     balanceUpdatedToast: "ຍອດເງິນຖືກອັບເດດເປັນຍອດປັດຈຸບັນແລ້ວ: ",
     googleSignInBtn: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google",
@@ -977,6 +1035,7 @@ const I18N = {
     noSlip: "ไม่มีสลิป",
     emptyText: "ยังไม่มีรายการ",
     sentToast: "ส่งคำขอเรียบร้อยแล้ว รอแอดมินอนุมัติ",
+    copiedToast: "คัดลอกข้อมูลแล้ว: ",
     insufficientToast: "ยอดเงินไม่เพียงพอ (รวมค่าธรรมเนียมแล้ว)",
     balanceUpdatedToast: "อัปเดตยอดเงินปัจจุบันแล้ว: ",
     googleSignInBtn: "เข้าสู่ระบบด้วย Google",
@@ -1077,6 +1136,7 @@ const I18N = {
     noSlip: "No slip",
     emptyText: "No requests yet",
     sentToast: "Request submitted! Waiting for Admin approval.",
+    copiedToast: "Copied to clipboard: ",
     insufficientToast: "Insufficient balance (including trading fee).",
     balanceUpdatedToast: "Balance updated to current balance: ",
     googleSignInBtn: "Sign in with Google",
@@ -1278,6 +1338,35 @@ function showToast(msg) {
   setTimeout(() => el.remove(), 4200);
 }
 
+function copyReceivingField(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const text = String(el.textContent || "").trim();
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  showToast(t("copiedToast") + text);
+}
+
+function renderReceivingAccountBox() {
+  const methodEl = document.getElementById("txMethod");
+  const typeEl = document.getElementById("txType");
+  const boxEl = document.getElementById("paymentReceivingBox");
+  const nameEl = document.getElementById("recvAccountName");
+  const numEl = document.getElementById("recvAccountNumber");
+  const noteEl = document.getElementById("recvNetworkNote");
+
+  const method = methodEl ? methodEl.value : "BCEL / Bank Transfer";
+  const isWithdraw = typeEl && typeEl.value === "withdraw";
+  const info = PAYMENT_RECEIVING_ACCOUNTS[method] || PAYMENT_RECEIVING_ACCOUNTS["BCEL / Bank Transfer"];
+
+  if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
+  if (nameEl) nameEl.textContent = info.accountName;
+  if (numEl) numEl.textContent = info.accountNumber;
+  if (noteEl) noteEl.textContent = info.note;
+}
+
 function getAuthenticatedUid() {
   if (!currentGoogleUser || !currentGoogleUser.uid) return "";
   return "google_" + String(currentGoogleUser.uid).trim();
@@ -1448,6 +1537,7 @@ function updateDepositRatePreview() {
   const formulaEl = document.getElementById("txRateFormulaText");
   const calcEl = document.getElementById("txConvertedAmountText");
 
+  renderReceivingAccountBox();
   const { rate: rateVal, currency, txType } = syncLockedRateFromAdmin();
   const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
   const converted = usdAmt * rateVal;
@@ -1464,6 +1554,7 @@ function updateDepositRatePreview() {
 }
 
 function handleDepositMethodChange() {
+  renderReceivingAccountBox();
   syncLockedRateFromAdmin();
   updateDepositRatePreview();
 }
