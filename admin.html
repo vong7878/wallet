@@ -261,7 +261,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     </select>
     <button id="googleSignInBtn" class="btn-primary" type="button" data-i18n="googleSignInBtn">Sign in with Google</button>
     <button id="googleSignOutBtn" class="btn-ghost" type="button" style="display:none;" data-i18n="googleSignOutBtn">Sign out</button>
-    <a href="user (2).html"><button class="btn-ghost" type="button">User Web ↗</button></a>
+    <a href="user.html"><button class="btn-ghost" type="button">User Web ↗</button></a>
   </div>
 </header>
 
@@ -283,7 +283,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         </div>
         <div class="grid-2" style="gap:10px;">
           <label>
-            <span data-i18n="targetUserLabel">Target Google Account (Google UID)</span>
+            <span data-i18n="targetUserLabel">Target User Account (UID)</span>
             <select id="targetUserSelect"></select>
           </label>
           <label>
@@ -401,41 +401,41 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
       </table>
     </div>
   </section>
+
   <section class="card" id="adminPaymentManager" style="margin-top:16px;">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-    <strong>ຈັດການບ່ອນຊຳລະເງິນ &amp; QR Code (Admin Payment Methods)</strong>
-    <button type="button" id="pmResetDefaultBtn">+ ຄ່າເລີ່ມຕົ້ນ</button>
-  </div>
-
-  <form id="pmForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:12px;align-items:center;">
-    <input type="hidden" id="pmEditId" />
-    <input type="text" id="pmName" placeholder="ຊື່ຊ່ອງທາງ (ເຊັ່ນ BCEL One)" required />
-    <select id="pmType">
-      <option value="bank">ທະນາຄານ / QR</option>
-      <option value="wallet">E-Wallet</option>
-      <option value="crypto">Crypto (USDT)</option>
-    </select>
-    <input type="text" id="pmAccount" placeholder="ເລກບັນຊີ / Wallet / Address" required />
-    <input type="text" id="pmHolder" placeholder="ຊື່ບັນຊີ / ໝາຍເຫດ" />
-    <input type="text" id="pmQrUrl" placeholder="ລິ້ງຮູບ QR (ຫຼື ເລືອກໄຟລ໌)" />
-    <label style="display:inline-flex;align-items:center;gap:6px;background:#172238;border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer;">
-      <span>📷 ເລືອກຮູບ QR</span>
-      <input type="file" id="pmQrFile" accept="image/*" style="display:none;" />
-    </label>
-    <select id="pmActive">
-      <option value="true">ເປີດໃຊ້ງານ</option>
-      <option value="false">ປິດຊົ່ວຄາວ</option>
-    </select>
-    <div style="display:flex;gap:6px;">
-      <button type="submit" id="pmSubmitBtn" style="flex:1;background:#38bdf8;color:#05101d;border:none;border-radius:8px;padding:8px;font-weight:700;cursor:pointer;">+ ເພີ່ມ</button>
-      <button type="button" id="pmCancelBtn" style="display:none;border-radius:8px;padding:8px;cursor:pointer;">ຍົກເລີກ</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+      <strong>ຈັດການບ່ອນຊຳລະເງິນ &amp; QR Code (Admin Payment Methods)</strong>
+      <button type="button" id="pmResetDefaultBtn">+ ຄ່າເລີ່ມຕົ້ນ</button>
     </div>
-    <img id="pmQrPreview" alt="QR Preview" style="display:none;width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(56,189,248,.4);" />
-  </form>
 
-  <div id="pmList" style="display:grid;gap:8px;"></div>
+    <form id="pmForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:12px;align-items:center;">
+      <input type="hidden" id="pmEditId" />
+      <input type="text" id="pmName" placeholder="ຊື່ຊ່ອງທາງ (ເຊັ່ນ BCEL One)" required />
+      <select id="pmType">
+        <option value="bank">ທະນາຄານ / QR</option>
+        <option value="wallet">E-Wallet</option>
+        <option value="crypto">Crypto (USDT)</option>
+      </select>
+      <input type="text" id="pmAccount" placeholder="ເລກບັນຊີ / Wallet / Address" required />
+      <input type="text" id="pmHolder" placeholder="ຊື່ບັນຊີ / ໝາຍເຫດ" />
+      <input type="text" id="pmQrUrl" placeholder="ລິ້ງຮູບ QR (ຫຼື ເລືອກໄຟລ໌)" />
+      <label style="display:inline-flex;align-items:center;gap:6px;background:#172238;border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer;">
+        <span>📷 ເລືອກຮູບ QR</span>
+        <input type="file" id="pmQrFile" accept="image/*" style="display:none;" />
+      </label>
+      <select id="pmActive">
+        <option value="true">ເປີດໃຊ້ງານ</option>
+        <option value="false">ປິດຊົ່ວຄາວ</option>
+      </select>
+      <div style="display:flex;gap:6px;">
+        <button type="submit" id="pmSubmitBtn" style="flex:1;background:#38bdf8;color:#05101d;border:none;border-radius:8px;padding:8px;font-weight:700;cursor:pointer;">+ ເພີ່ມ</button>
+        <button type="button" id="pmCancelBtn" style="display:none;border-radius:8px;padding:8px;cursor:pointer;">ຍົກເລີກ</button>
+      </div>
+      <img id="pmQrPreview" alt="QR Preview" style="display:none;width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(56,189,248,.4);" />
+    </form>
+
+    <div id="pmList" style="display:grid;gap:8px;"></div>
   </section>
-  
 </main>
 
 <div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -452,7 +452,8 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 
 <script>
 const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyN-r6ATlw0hGRAA8rpVptvurfNJ7O5KILpVQTt5zwQpc7d8fbz3w7rgcJ6R9vRkJk/exec";
-const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
+const SHARED_STORAGE_KEY = "vongtrade_shared_state_v1";
+const LEGACY_SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
 const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
 const ADMIN_GOOGLE_EMAILS = [];
 
@@ -470,7 +471,7 @@ const I18N = {
     adminRoomLabel: "ບັນຊີ Admin",
     addRoomBtn: "+ ເພີ່ມຫ້ອງ",
     roomBadgePrefix: "ບັນຊີ: ",
-    targetUserLabel: "ບັນຊີຜູ້ໃຊ້ເປົ້າໝາຍ (Google UID)",
+    targetUserLabel: "ບັນຊີຜູ້ໃຊ້ເປົ້າໝາຍ (UID)",
     targetWalletLabel: "ກະເປົາເປົ້າໝາຍ",
     manualAdjustLabel: "ປັບຍອດເງິນດ້ວຍມື (USD, +/-)",
     applyAdjustBtn: "ບັນທຶກຍອດ",
@@ -512,7 +513,7 @@ const I18N = {
     adminRoomLabel: "Admin Session",
     addRoomBtn: "+ Add Room",
     roomBadgePrefix: "Account: ",
-    targetUserLabel: "Target Google Account (Google UID)",
+    targetUserLabel: "Target User Account (UID)",
     targetWalletLabel: "Target Wallet",
     manualAdjustLabel: "Manual Balance Adjustment (USD, +/-)",
     applyAdjustBtn: "Apply",
@@ -600,7 +601,7 @@ function getAuthenticatedAdminUid() {
 
 function ensureGoogleUser(uid) {
   const clean = String(uid || "").trim();
-  if (!clean.startsWith("google_")) return "";
+  if (!clean) return "";
   if (!sharedState.users[clean]) {
     sharedState.users[clean] = { real: 0, demo: 10000 };
   }
@@ -649,42 +650,64 @@ function broadcastLocalStateSync() {
 }
 
 function saveSharedState() {
+  const snapshot = JSON.stringify({
+    lang: sharedState.lang,
+    walletMode: sharedState.walletMode,
+    users: sharedState.users,
+    requests: sharedState.requests,
+    globalPositions: sharedState.globalPositions,
+    channelRates: sharedState.channelRates
+  });
   try {
-    localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify({
-      lang: sharedState.lang,
-      walletMode: sharedState.walletMode,
-      users: sharedState.users,
-      requests: sharedState.requests,
-      globalPositions: sharedState.globalPositions,
-      channelRates: sharedState.channelRates
-    }));
+    localStorage.setItem(SHARED_STORAGE_KEY, snapshot);
+    localStorage.setItem(LEGACY_SHARED_STORAGE_KEY, snapshot);
   } catch (_) {}
   broadcastLocalStateSync();
 }
 
+function mergeParsedIntoState(parsed) {
+  if (!parsed || typeof parsed !== "object") return;
+  if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
+  if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
+  if (parsed.channelRates && typeof parsed.channelRates === "object") {
+    sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...sharedState.channelRates, ...parsed.channelRates };
+  }
+  if (parsed.users && typeof parsed.users === "object") {
+    const nextUsers = { ...sharedState.users };
+    Object.keys(parsed.users).forEach((k) => {
+      const cleanK = String(k || "").trim();
+      if (!cleanK) return;
+      nextUsers[cleanK] = {
+        real: Number(parsed.users[k]?.real ?? nextUsers[cleanK]?.real ?? 0),
+        demo: Number(parsed.users[k]?.demo ?? nextUsers[cleanK]?.demo ?? 10000)
+      };
+    });
+    sharedState.users = nextUsers;
+  }
+  if (Array.isArray(parsed.requests)) {
+    const map = new Map();
+    (sharedState.requests || []).forEach((r) => { if (r && r.id) map.set(String(r.id), r); });
+    parsed.requests.forEach((r) => {
+      if (r && r.id && String(r.uid || "").trim()) map.set(String(r.id), r);
+    });
+    sharedState.requests = Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  }
+  if (Array.isArray(parsed.globalPositions)) {
+    const map = new Map();
+    (sharedState.globalPositions || []).forEach((p) => { if (p && p.id) map.set(String(p.id), p); });
+    parsed.globalPositions.forEach((p) => {
+      if (p && p.id && String(p.uid || "").trim()) map.set(String(p.id), p);
+    });
+    sharedState.globalPositions = Array.from(map.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  }
+}
+
 function loadSharedState() {
   try {
-    const raw = localStorage.getItem(SHARED_STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
-    if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
-    if (parsed.channelRates && typeof parsed.channelRates === "object") {
-      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
-    }
-    if (parsed.users) {
-      const cleanUsers = {};
-      Object.keys(parsed.users).forEach((k) => {
-        if (String(k).startsWith("google_")) cleanUsers[k] = parsed.users[k];
-      });
-      sharedState.users = cleanUsers;
-    }
-    if (Array.isArray(parsed.requests)) {
-      sharedState.requests = parsed.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
-    }
-    if (Array.isArray(parsed.globalPositions)) {
-      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
-    }
+    const primaryRaw = localStorage.getItem(SHARED_STORAGE_KEY);
+    const legacyRaw = localStorage.getItem(LEGACY_SHARED_STORAGE_KEY);
+    if (legacyRaw) mergeParsedIntoState(JSON.parse(legacyRaw));
+    if (primaryRaw) mergeParsedIntoState(JSON.parse(primaryRaw));
   } catch (_) {}
 }
 
@@ -703,24 +726,7 @@ function initBroadcastRealtimeSync(onUpdate) {
       const msg = event.data;
       if (!msg || msg.type !== "STATE_SYNC" || !msg.payload) return;
       isApplyingRemoteSync = true;
-      if (msg.payload.lang && I18N[msg.payload.lang]) sharedState.lang = msg.payload.lang;
-      if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
-      if (msg.payload.channelRates && typeof msg.payload.channelRates === "object") {
-        sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
-      }
-      if (msg.payload.users) {
-        const cleanUsers = {};
-        Object.keys(msg.payload.users).forEach((k) => {
-          if (String(k).startsWith("google_")) cleanUsers[k] = msg.payload.users[k];
-        });
-        sharedState.users = cleanUsers;
-      }
-      if (Array.isArray(msg.payload.requests)) {
-        sharedState.requests = msg.payload.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
-      }
-      if (Array.isArray(msg.payload.globalPositions)) {
-        sharedState.globalPositions = msg.payload.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
-      }
+      mergeParsedIntoState(msg.payload);
       saveSharedState();
       if (typeof onUpdate === "function") onUpdate();
       isApplyingRemoteSync = false;
@@ -791,39 +797,52 @@ async function syncFromGoogleSheets(onUpdate) {
       sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...data.channelRates };
     }
     if (Array.isArray(data.requests)) {
-      sharedState.requests = data.requests
-        .filter((r) => r && r.id && String(r.uid || "").startsWith("google_"))
-        .map((r) => ({
-          ...r,
-          amount: Number(r.amount || 0),
-          rate: Number(r.rate || 0),
-          createdAt: Number(r.createdAt || Date.now()),
-          updatedAt: Number(r.updatedAt || Date.now()),
-          status: String(r.status || "pending")
-        }))
+      const reqMap = new Map();
+      (sharedState.requests || []).forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
+      data.requests
+        .filter((r) => r && r.id && String(r.uid || "").trim())
+        .forEach((r) => {
+          reqMap.set(String(r.id), {
+            ...r,
+            amount: Number(r.amount || 0),
+            rate: Number(r.rate || 0),
+            createdAt: Number(r.createdAt || Date.now()),
+            updatedAt: Number(r.updatedAt || Date.now()),
+            status: String(r.status || "pending")
+          });
+        });
+      sharedState.requests = Array.from(reqMap.values())
         .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     if (Array.isArray(data.wallets)) {
       data.wallets.forEach((w) => {
         if (!w || !w.uid) return;
         const uid = String(w.uid).trim();
-        if (!uid.startsWith("google_")) return;
+        if (!uid) return;
         sharedState.users[uid] = {
-          real: Number(w.real ?? 0),
-          demo: Number(w.demo ?? 10000)
+          real: Number(w.real ?? sharedState.users[uid]?.real ?? 0),
+          demo: Number(w.demo ?? sharedState.users[uid]?.demo ?? 10000)
         };
       });
     }
     if (Array.isArray(data.positions)) {
-      sharedState.globalPositions = data.positions
-        .filter((p) => p && (p.id || p.coin) && String(p.uid || "").startsWith("google_"))
-        .map((p) => ({
-          ...p,
-          size: Number(p.size || 0),
-          fee: Number(p.fee || 0),
-          entryPrice: Number(p.entryPrice || 0),
-          createdAt: Number(p.createdAt || Date.now())
-        }));
+      const posMap = new Map();
+      (sharedState.globalPositions || []).forEach((p) => { if (p && p.id) posMap.set(String(p.id), p); });
+      data.positions
+        .filter((p) => p && (p.id || p.coin) && String(p.uid || "").trim())
+        .forEach((p) => {
+          const pid = String(p.id || `${p.uid}_${p.coin}_${p.createdAt || Date.now()}`);
+          posMap.set(pid, {
+            ...p,
+            id: pid,
+            size: Number(p.size || 0),
+            fee: Number(p.fee || 0),
+            entryPrice: Number(p.entryPrice || 0),
+            createdAt: Number(p.createdAt || Date.now())
+          });
+        });
+      sharedState.globalPositions = Array.from(posMap.values())
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     saveSharedState();
     setSyncBadge("● Google Sheets Sync Live", true);
@@ -854,7 +873,7 @@ function initSheetsSync(onUpdate) {
 }
 
 window.addEventListener("storage", (e) => {
-  if (e.key === SHARED_STORAGE_KEY && e.newValue) {
+  if ((e.key === SHARED_STORAGE_KEY || e.key === LEGACY_SHARED_STORAGE_KEY) && e.newValue) {
     isApplyingRemoteSync = true;
     loadSharedState();
     renderAdminAll();
@@ -1043,16 +1062,17 @@ async function saveRatesFromAdmin() {
 function syncTargetUserSelect() {
   const sel = document.getElementById("targetUserSelect");
   const uidSet = new Set(
-    Object.keys(sharedState.users || {}).filter((u) => String(u).startsWith("google_"))
+    Object.keys(sharedState.users || {}).filter((u) => String(u || "").trim() !== "")
   );
   (sharedState.requests || []).forEach((r) => {
-    if (r && String(r.uid || "").startsWith("google_")) uidSet.add(r.uid);
+    const cleanUid = String((r && r.uid) || "").trim();
+    if (cleanUid) uidSet.add(cleanUid);
   });
   const list = Array.from(uidSet);
   const prev = sel.value;
 
   if (!list.length) {
-    sel.innerHTML = `<option value="">No Google user yet</option>`;
+    sel.innerHTML = `<option value="">No user yet</option>`;
     return;
   }
 
@@ -1198,14 +1218,15 @@ loadSharedState();
 document.getElementById("langSelect").value = sharedState.lang;
 initSheetsSync(renderAdminAll);
 renderAdminAll();
-  (function initAdminPaymentMethods() {
+
+(function initAdminPaymentMethods() {
   const PM_KEY = "vongtrade_payment_methods_v1";
   const CH_NAME = "vongtrade_realtime_channel_v1";
   const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CH_NAME) : null;
 
   const DEFAULT_PMS = [
-    { id: "pm-1", name: "BCEL OnePay", type: "bank", account: "010-12-00-XXXXXXX-001", holder: "SAISATHONE VONGVILAY", qr: "", active: true },
-    { id: "pm-2", name: "USDT (TRC20)", type: "crypto", account: "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx", holder: "Network: TRON (TRC20)", qr: "", active: true }
+    { id: "pm-1", name: "BCEL OnePay", type: "bank", account: "2001212663151", holder: "VONGVILAY SAISATHONE", qr: "", active: true },
+    { id: "pm-2", name: "USDT (TRC20)", type: "crypto", account: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y", holder: "Network: TRON (TRC20)", qr: "", active: true }
   ];
 
   const form = document.getElementById("pmForm");
@@ -1351,7 +1372,8 @@ renderAdminAll();
 
   renderPms();
 })();
-  (function attachAdminPaymentMethodsGasSync() {
+
+(function attachAdminPaymentMethodsGasSync() {
   const GAS_URL = typeof SHEETS_WEB_APP_URL !== "undefined" ? SHEETS_WEB_APP_URL : "";
   const PM_KEY = "vongtrade_payment_methods_v1";
   const CH_NAME = "vongtrade_realtime_channel_v1";
@@ -1396,7 +1418,6 @@ renderAdminAll();
   document.addEventListener("change", () => setTimeout(() => pushPaymentMethodsToSheets(false), 120));
   setInterval(() => pushPaymentMethodsToSheets(false), 2500);
 })();
-    
 </script>
 </body>
 </html>
