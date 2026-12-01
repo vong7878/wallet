@@ -1718,23 +1718,39 @@ function renderReceivingAccountBox() {
   if (noteEl) noteEl.textContent = info.note;
 }
 
+const GUEST_DEMO_UID = "demo_guest_user";
+
+function isGuestMode() {
+  return !(currentGoogleUser && currentGoogleUser.uid);
+}
+
 function getAuthenticatedUid() {
-  if (!currentGoogleUser || !currentGoogleUser.uid) return "";
-  return "google_" + String(currentGoogleUser.uid).trim();
+  if (currentGoogleUser && currentGoogleUser.uid) {
+    return "google_" + String(currentGoogleUser.uid).trim();
+  }
+  return GUEST_DEMO_UID;
 }
 
 function ensureGoogleUser(uid) {
   const clean = String(uid || "").trim();
-  if (!clean.startsWith("google_")) return "";
+  if (!clean) return "";
   if (!sharedState.users[clean]) {
-    sharedState.users[clean] = { real: 0, demo: 10000 };
+    sharedState.users[clean] = clean === GUEST_DEMO_UID
+      ? { real: 0, demo: 10000 }
+      : { real: 0, demo: 10000 };
+  }
+  if (clean === GUEST_DEMO_UID) {
+    sharedState.users[clean].real = 0;
+    if (typeof sharedState.users[clean].demo !== "number" || isNaN(sharedState.users[clean].demo)) {
+      sharedState.users[clean].demo = 10000;
+    }
   }
   return clean;
 }
 
 function requireGoogleLogin() {
   const uid = getAuthenticatedUid();
-  if (!uid) {
+  if (!uid || isGuestMode()) {
     showToast(t("notSignedIn"));
     return false;
   }
@@ -1747,14 +1763,33 @@ function setAppLockedByGoogleAuth(isAuthenticated) {
   const uidInput = document.getElementById("userIdInput");
   const roomSelect = document.getElementById("userRoomSelect");
   const addRoomBtn = document.getElementById("addUserRoomBtn");
+  const walletSel = document.getElementById("walletModeSelect");
+  const paymentCard = document.getElementById("paymentForm")?.closest(".card");
 
   if (mainEl) {
-    mainEl.style.opacity = isAuthenticated ? "1" : "0.35";
-    mainEl.style.pointerEvents = isAuthenticated ? "auto" : "none";
+    mainEl.style.opacity = "1";
+    mainEl.style.pointerEvents = "auto";
   }
-  if (uidInput) {
-    uidInput.readOnly = true;
-    if (!isAuthenticated) uidInput.value = "google_not_signed_in";
+  if (!isAuthenticated) {
+    sharedState.walletMode = "demo";
+    if (walletSel) {
+      walletSel.value = "demo";
+      walletSel.disabled = true;
+    }
+    if (paymentCard) {
+      paymentCard.style.opacity = "0.55";
+    }
+    if (uidInput) {
+      uidInput.readOnly = true;
+      uidInput.value = GUEST_DEMO_UID + " (DEMO ONLY)";
+    }
+  } else {
+    if (walletSel) {
+      walletSel.disabled = false;
+    }
+    if (paymentCard) {
+      paymentCard.style.opacity = "1";
+    }
   }
   if (roomSelect) {
     roomSelect.disabled = true;
@@ -1816,15 +1851,15 @@ function loadSharedState() {
     if (parsed.users) {
       const cleanUsers = {};
       Object.keys(parsed.users).forEach((k) => {
-        if (String(k).startsWith("google_")) cleanUsers[k] = parsed.users[k];
+        if (String(k).startsWith("google_") || String(k) === GUEST_DEMO_UID) cleanUsers[k] = parsed.users[k];
       });
       sharedState.users = cleanUsers;
     }
     if (Array.isArray(parsed.requests)) {
-      sharedState.requests = parsed.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
+      sharedState.requests = parsed.requests.filter((r) => r && (String(r.uid || "").startsWith("google_") || String(r.uid || "") === GUEST_DEMO_UID));
     }
     if (Array.isArray(parsed.globalPositions)) {
-      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
+      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && (String(p.uid || "").startsWith("google_") || String(p.uid || "") === GUEST_DEMO_UID));
     }
   } catch (_) {}
 }
@@ -2315,7 +2350,7 @@ function renderBalances() {
     return;
   }
   const u = sharedState.users[ensureGoogleUser(uid)];
-  const realNum = Number(u.real || 0);
+  const realNum = isGuestMode() ? 0 : Number(u.real || 0);
   const demoNum = Number(u.demo || 0);
   document.getElementById("realBalanceVal").textContent = "$" + realNum.toFixed(2);
   document.getElementById("demoBalanceVal").textContent = "$" + demoNum.toFixed(2);
@@ -2331,8 +2366,8 @@ function renderSlipCell(slipBase64) {
 function renderUserTable() {
   const uid = getAuthenticatedUid();
   const tbody = document.getElementById("userRequestsBody");
-  if (!uid) {
-    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("notSignedIn")}</td></tr>`;
+  if (!uid || isGuestMode()) {
+    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("notSignedIn")} (DEMO ບໍ່ມີການຝາກ-ຖອນ)</td></tr>`;
     return;
   }
   const rows = sharedState.requests.filter((r) => r.uid === uid);
@@ -2834,14 +2869,19 @@ function checkAndFillPendingLimitOrders() {
 
 async function executeGlobalModeOrder(directionOverride) {
   if (isSubmittingOrder) return;
-  if (!requireGoogleLogin()) return;
+  const guest = isGuestMode();
+  if (guest) {
+    sharedState.walletMode = "demo";
+  } else if (!requireGoogleLogin()) {
+    return;
+  }
 
   isSubmittingOrder = true;
   setOrderButtonsDisabled(true);
 
   try {
     const uid = ensureGoogleUser(getAuthenticatedUid());
-    const walletKey = sharedState.walletMode === "demo" ? "demo" : "real";
+    const walletKey = guest ? "demo" : (sharedState.walletMode === "demo" ? "demo" : "real");
     const mode = document.getElementById("gmModeSelect").value || "spot";
     const minOrder = getMinOrderSize(mode);
     const size = Number(document.getElementById("gmOrderSizeInput").value);
@@ -2943,8 +2983,10 @@ async function executeGlobalModeOrder(directionOverride) {
     saveSharedState();
     renderUserAll();
 
-    await syncUserWalletToSheets(uid, sharedState.users[uid]);
-    await syncPositionToSheets(posItem);
+    if (!guest) {
+      await syncUserWalletToSheets(uid, sharedState.users[uid]);
+      await syncPositionToSheets(posItem);
+    }
     showToast(status === "pending_limit" ? t("gmLimitQueued") : `${t("gmOrderSuccess")} (Fee: $${feeUsd.toFixed(4)})`);
   } finally {
     isSubmittingOrder = false;
@@ -2954,7 +2996,8 @@ async function executeGlobalModeOrder(directionOverride) {
 
 async function closeGlobalPosition(posId) {
   if (isSubmittingOrder) return;
-  if (!requireGoogleLogin()) return;
+  const guest = isGuestMode();
+  if (!guest && !requireGoogleLogin()) return;
 
   const idx = sharedState.globalPositions.findIndex((p) => p.id === posId);
   if (idx === -1) return;
@@ -2967,7 +3010,7 @@ async function closeGlobalPosition(posId) {
 
   try {
     recentlyClosedIds.set(posId, Date.now());
-    const wKey = pos.walletMode === "demo" ? "demo" : "real";
+    const wKey = guest ? "demo" : (pos.walletMode === "demo" ? "demo" : "real");
     const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
 
     let payout = Number(pos.size || 0);
@@ -2986,8 +3029,10 @@ async function closeGlobalPosition(posId) {
     saveSharedState();
     renderUserAll();
 
-    await syncUserWalletToSheets(uid, sharedState.users[uid]);
-    await deletePositionFromSheets(posId);
+    if (!guest) {
+      await syncUserWalletToSheets(uid, sharedState.users[uid]);
+      await deletePositionFromSheets(posId);
+    }
     const pnlSign = pnlUsd >= 0 ? "+" : "";
     showToast(`${t("gmPositionClosed")} (${pnlSign}$${pnlUsd.toFixed(2)})`);
   } finally {
@@ -3208,8 +3253,19 @@ chartCanvasEl.addEventListener("mouseleave", () => {
 window.addEventListener("resize", renderCandlestickChart);
 
 function renderUserAll() {
+  const curUid = getAuthenticatedUid();
+  if (curUid && !isGuestMode() && Array.isArray(sharedState.requests)) {
+    sharedState.requests.forEach((r) => {
+      if (r && r.uid === curUid && r.type === "withdraw" && String(r.accountInfo || "").trim()) {
+        if (!getRememberedWithdrawAccount(curUid, r.method)) {
+          rememberWithdrawAccount(curUid, r.method, r.accountInfo);
+        }
+      }
+    });
+  }
   renderI18n();
   renderGoogleAuthUI();
+  syncWithdrawAccountInputForCurrentUser(false);
   syncUserRoomSelect();
   renderBalances();
   renderUserTable();
@@ -3223,8 +3279,71 @@ function renderUserAll() {
   updateFeeAndBudgetPreview();
 }
 
+const WITHDRAW_ACCOUNTS_KEY = "vongtrade_withdraw_accounts_by_uid_v1";
+
+function loadWithdrawAccountsMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WITHDRAW_ACCOUNTS_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveWithdrawAccountsMap(map) {
+  try {
+    localStorage.setItem(WITHDRAW_ACCOUNTS_KEY, JSON.stringify(map || {}));
+  } catch (_) {}
+}
+
+function getRememberedWithdrawAccount(uid, method) {
+  const cleanUid = String(uid || "").trim();
+  if (!cleanUid || cleanUid === GUEST_DEMO_UID || !cleanUid.startsWith("google_")) return "";
+  const map = loadWithdrawAccountsMap();
+  const userEntry = map[cleanUid];
+  if (!userEntry) return "";
+  if (typeof userEntry === "string") return userEntry;
+  if (typeof userEntry === "object") {
+    const mKey = String(method || "").trim();
+    return String(userEntry[mKey] || userEntry._last || "");
+  }
+  return "";
+}
+
+function rememberWithdrawAccount(uid, method, accountInfo) {
+  const cleanUid = String(uid || "").trim();
+  const acc = String(accountInfo || "").trim();
+  if (!cleanUid || cleanUid === GUEST_DEMO_UID || !cleanUid.startsWith("google_") || !acc) return;
+  const map = loadWithdrawAccountsMap();
+  const prev = (map[cleanUid] && typeof map[cleanUid] === "object") ? map[cleanUid] : {};
+  const mKey = String(method || "").trim();
+  if (mKey) prev[mKey] = acc;
+  prev._last = acc;
+  map[cleanUid] = prev;
+  saveWithdrawAccountsMap(map);
+}
+
+function syncWithdrawAccountInputForCurrentUser(forceOverwrite = false) {
+  const typeEl = document.getElementById("txType");
+  const accEl = document.getElementById("txAccount");
+  const methodEl = document.getElementById("txMethod");
+  if (!typeEl || !accEl) return;
+  if (typeEl.value !== "withdraw") return;
+  const uid = getAuthenticatedUid();
+  if (!uid || isGuestMode()) return;
+  const remembered = getRememberedWithdrawAccount(uid, methodEl ? methodEl.value : "");
+  if (remembered && (forceOverwrite || !String(accEl.value || "").trim())) {
+    accEl.value = remembered;
+  }
+}
+
 async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
   if (!requireGoogleLogin()) return;
+  const effectiveWallet = walletMode === "demo" ? "demo" : "real";
+  if (type === "withdraw" && effectiveWallet === "demo") {
+    showToast("ບໍ່ສາມາດຖອນເງິນຈາກບັນຊີ DEMO ໄດ້ — ຖອນໄດ້ສະເພາະບັນຊີ REAL ເທົ່ານັ້ນ");
+    return;
+  }
   if (/usdt|crypto|trc20|bep20/i.test(String(method || ""))) {
     showToast("ບໍ່ຮັບຝາກ ແລະ ຖອນຜ່ານ USDT — ໃຊ້ໄດ້ສະເພາະຊ່ອງທາງທະນາຄານເທົ່ານັ້ນ");
     return;
@@ -3233,6 +3352,9 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
   const numAmount = Number(amount);
   const { rate: numRate, currency } = syncLockedRateFromAdmin();
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
+  if (type === "withdraw" && String(accountInfo || "").trim()) {
+    rememberWithdrawAccount(cleanUid, method, accountInfo);
+  }
 
   const reqItem = {
     id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -3272,13 +3394,26 @@ document.getElementById("googleSignInBtn").addEventListener("click", signInWithG
 document.getElementById("googleSignOutBtn").addEventListener("click", signOutGoogle);
 
 document.getElementById("walletModeSelect").addEventListener("change", (e) => {
+  if (isGuestMode() && e.target.value !== "demo") {
+    e.target.value = "demo";
+    sharedState.walletMode = "demo";
+    showToast("ຜູ້ທີ່ບໍ່ໄດ້ລ້ອກອິນສາມາດຫຼິ້ນໄດ້ສະເພາະບັນຊີ DEMO ເທົ່ານັ້ນ");
+    renderUserAll();
+    return;
+  }
   sharedState.walletMode = e.target.value;
   saveSharedState();
   renderUserAll();
 });
 
-document.getElementById("txType").addEventListener("change", updateDepositRatePreview);
-document.getElementById("txMethod").addEventListener("change", handleDepositMethodChange);
+document.getElementById("txType").addEventListener("change", () => {
+  updateDepositRatePreview();
+  syncWithdrawAccountInputForCurrentUser(false);
+});
+document.getElementById("txMethod").addEventListener("change", () => {
+  handleDepositMethodChange();
+  syncWithdrawAccountInputForCurrentUser(true);
+});
 document.getElementById("txAmount").addEventListener("input", updateDepositRatePreview);
 
 document.getElementById("txSlipFile").addEventListener("change", async (e) => {
@@ -3308,9 +3443,14 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
     walletMode: sharedState.walletMode
   });
   const keepUid = getAuthenticatedUid();
+  const keepType = document.getElementById("txType").value;
+  const keepMethod = document.getElementById("txMethod").value;
   e.target.reset();
+  document.getElementById("txType").value = keepType;
+  document.getElementById("txMethod").value = keepMethod;
   document.getElementById("userIdInput").value = keepUid || "google_not_signed_in";
   handleDepositMethodChange();
+  syncWithdrawAccountInputForCurrentUser(true);
   currentSlipBase64 = "";
   const preview = document.getElementById("slipPreview");
   preview.style.display = "none";
@@ -4312,6 +4452,156 @@ renderUserAll();
 
   renderMountainChart();
   setInterval(renderMountainChart, 2500);
+})();
+
+(function initOptionsExpiryCountdownAutoClose() {
+  const EXPIRY_MS_MAP = {
+    "5m": 5 * 60 * 1000,
+    "15m": 15 * 60 * 1000,
+    "1h": 60 * 60 * 1000
+  };
+
+  function parseExpiryMs(pos) {
+    if (pos && Number(pos.expiresAt) > 0) {
+      return Number(pos.expiresAt);
+    }
+    const createdAt = Number(pos && pos.createdAt) || Date.now();
+    const extraStr = String((pos && pos.extra) || "");
+    const match = extraStr.match(/Expiry\s+([0-9]+[smhd])/i);
+    const key = match ? match[1].toLowerCase() : "5m";
+    const dur = EXPIRY_MS_MAP[key] || EXPIRY_MS_MAP["5m"];
+    return createdAt + dur;
+  }
+
+  function formatRemainingTime(msLeft) {
+    if (msLeft <= 0) return "00:00";
+    const totalSec = Math.ceil(msLeft / 1000);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) {
+      return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function ensureOptionsMetadata(pos) {
+    if (!pos || pos.mode !== "options") return pos;
+    if (!pos.expiresAt) {
+      pos.expiresAt = parseExpiryMs(pos);
+    }
+    return pos;
+  }
+
+  async function settleExpiredOptionsOrders() {
+    if (typeof sharedState === "undefined" || !Array.isArray(sharedState.globalPositions)) return;
+    if (typeof isSubmittingOrder !== "undefined" && isSubmittingOrder) return;
+
+    const now = Date.now();
+    const uid = typeof getAuthenticatedUid === "function" ? getAuthenticatedUid() : "";
+    if (!uid) return;
+
+    const expiredList = sharedState.globalPositions.filter((p) => {
+      if (!p || p.mode !== "options" || p.uid !== uid || p.status === "pending_limit") return false;
+      ensureOptionsMetadata(p);
+      return now >= Number(p.expiresAt || 0);
+    });
+
+    if (!expiredList.length) return;
+
+    for (const pos of expiredList) {
+      const idx = sharedState.globalPositions.findIndex((item) => item && item.id === pos.id);
+      if (idx === -1) continue;
+
+      if (typeof recentlyClosedIds !== "undefined" && recentlyClosedIds && typeof recentlyClosedIds.set === "function") {
+        recentlyClosedIds.set(pos.id, Date.now());
+      }
+
+      const wKey = pos.walletMode === "demo" ? "demo" : "real";
+      if (!sharedState.users[uid]) {
+        sharedState.users[uid] = { real: 0, demo: 10000 };
+      }
+      const curBal = Number(sharedState.users[uid][wKey] || 0);
+      const calc = typeof computePositionPnL === "function"
+        ? computePositionPnL(pos)
+        : { pnlUsd: 0, roiPct: 0, currentPrice: Number(pos.entryPrice || 0) };
+
+      const pnlUsd = Number(calc.pnlUsd || 0);
+      const size = Number(pos.size || 0);
+      const payout = Math.max(0, size + pnlUsd);
+
+      sharedState.users[uid][wKey] = Number((curBal + payout).toFixed(4));
+      sharedState.globalPositions.splice(idx, 1);
+
+      if (typeof saveSharedState === "function") saveSharedState();
+      if (uid !== GUEST_DEMO_UID) {
+        if (typeof syncUserWalletToSheets === "function") {
+          await syncUserWalletToSheets(uid, sharedState.users[uid]);
+        }
+        if (typeof deletePositionFromSheets === "function") {
+          await deletePositionFromSheets(pos.id);
+        }
+      }
+
+      const sign = pnlUsd >= 0 ? "+" : "";
+      if (typeof showToast === "function") {
+        showToast(`⏱️ ໝົດເວລາ Options (${pos.coin} ${pos.side}) — ປິດອໍເດີອັດຕະໂນມັດ: ${sign}$${pnlUsd.toFixed(2)}`);
+      }
+    }
+
+    if (typeof renderUserAll === "function") {
+      renderUserAll();
+    }
+  }
+
+  function updateOptionsCountdownBadges() {
+    if (typeof sharedState === "undefined" || !Array.isArray(sharedState.globalPositions)) return;
+    const now = Date.now();
+    const rows = document.querySelectorAll("#gmPositionsBody tr");
+    const uid = typeof getAuthenticatedUid === "function" ? getAuthenticatedUid() : "";
+    if (!uid || !rows.length) return;
+
+    const userPositions = sharedState.globalPositions.filter((p) => p && p.uid === uid);
+    rows.forEach((tr, idx) => {
+      const pos = userPositions[idx];
+      if (!pos || pos.mode !== "options") return;
+      ensureOptionsMetadata(pos);
+      const leftMs = Math.max(0, Number(pos.expiresAt || now) - now);
+      const badgeText = `⏱️ ນັບຖອຍຫຼັງ: ${formatRemainingTime(leftMs)}`;
+      const extraCell = tr.children[10];
+      if (extraCell) {
+        let timerSpan = extraCell.querySelector(".opt-countdown-tag");
+        if (!timerSpan) {
+          timerSpan = document.createElement("div");
+          timerSpan.className = "opt-countdown-tag";
+          timerSpan.style.marginTop = "3px";
+          timerSpan.style.fontWeight = "700";
+          extraCell.appendChild(timerSpan);
+        }
+        timerSpan.textContent = badgeText;
+        timerSpan.style.color = leftMs <= 10000 ? "#f87171" : "#38bdf8";
+      }
+    });
+  }
+
+  const origRenderPositions = window.renderGlobalPositions;
+  if (typeof origRenderPositions === "function") {
+    window.renderGlobalPositions = function (...args) {
+      if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+        sharedState.globalPositions.forEach((p) => {
+          if (p && p.mode === "options") ensureOptionsMetadata(p);
+        });
+      }
+      const res = origRenderPositions.apply(this, args);
+      updateOptionsCountdownBadges();
+      return res;
+    };
+  }
+
+  setInterval(() => {
+    settleExpiredOptionsOrders();
+    updateOptionsCountdownBadges();
+  }, 1000);
 })();
 
 </script>
