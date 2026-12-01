@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -531,6 +530,36 @@
     justify-content: space-between;
     gap: 6px;
   }
+  .mountain-card {
+    background: rgba(9, 14, 24, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .mountain-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .mountain-wrap {
+    position: relative;
+    width: 100%;
+    height: 195px;
+    background: linear-gradient(180deg, rgba(13, 22, 38, 0.95), rgba(7, 12, 22, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .mountain-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
 
 </style>
 </head>
@@ -749,6 +778,18 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
           <span class="hint" data-i18n="hlAllRangesTitle">ຈຸດຕ່ຳສຸດ - ສູງສຸດ (ຊົ່ວໂມງ / ວັນ / ອາທິດ / ເດືອນ / ປີ / 5 ປີ)</span>
         </div>
         <div class="hl-summary-grid" id="gmMarketHlGrid"></div>
+      </div>
+      <div class="mountain-card" id="gmMountainChartBox">
+        <div class="mountain-header">
+          <div>
+            <strong id="gmMountainTitle">⛰️ ກາຟສະແດງຮູບພູ (Mountain / Area Chart)</strong>
+            <span class="hint" id="gmMountainSubtitle" style="margin-left:6px;">BTC/USD • ພື້ນທີ່ລາຄາ ແລະ ແນວໂນ້ມ</span>
+          </div>
+          <span class="hint" id="gmMountainHoverInfo">ວາງເມົ້າເທິງກາຟພູເພື່ອເບິ່ງລາຄາ ແລະ ເວລາ</span>
+        </div>
+        <div class="mountain-wrap">
+          <canvas id="globalMountainCanvas" width="820" height="195"></canvas>
+        </div>
       </div>
 
       <div class="chart-legend">
@@ -4040,7 +4081,231 @@ renderUserAll();
   setInterval(renderMarketHighLow, 2500);
 })();
 
+(function initMountainPriceChart() {
+  const mCanvas = document.getElementById("globalMountainCanvas");
+  const subEl = document.getElementById("gmMountainSubtitle");
+  const hoverEl = document.getElementById("gmMountainHoverInfo");
+  if (!mCanvas) return;
+
+  let mHoverIdx = -1;
+
+  function fmtMPrice(p) {
+    const num = Number(p) || 0;
+    if (num < 0.001) return "$" + num.toFixed(7);
+    if (num < 1) return "$" + num.toFixed(5);
+    return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtMTime(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    const ss = String(d.getSeconds()).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function getActiveCoinData() {
+    if (typeof getSelectedCoinObj === "function") {
+      return getSelectedCoinObj();
+    }
+    return { sym: "BTC", name: "Bitcoin", price: 91450, change24h: 2.45, candles: [] };
+  }
+
+  function renderMountainChart() {
+    const coin = getActiveCoinData();
+    const candles = Array.isArray(coin.candles) && coin.candles.length ? coin.candles : [];
+
+    if (subEl) {
+      const chg = Number(coin.change24h || 0);
+      const sign = chg >= 0 ? "+" : "";
+      subEl.textContent = `${coin.name} (${coin.sym}/USD) • 24h: ${sign}${chg.toFixed(2)}%`;
+    }
+
+    const wrap = mCanvas.parentElement;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = Math.max(280, wrap ? wrap.clientWidth : mCanvas.clientWidth || 820);
+    const cssH = Math.max(150, wrap ? wrap.clientHeight : mCanvas.clientHeight || 195);
+
+    if (mCanvas.width !== Math.round(cssW * dpr) || mCanvas.height !== Math.round(cssH * dpr)) {
+      mCanvas.width = Math.round(cssW * dpr);
+      mCanvas.height = Math.round(cssH * dpr);
+    }
+
+    const ctx = mCanvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    if (!candles.length) {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText("No price series data", 16, cssH / 2);
+      ctx.restore();
+      return;
+    }
+
+    const points = candles.map((c, idx) => ({
+      price: Number(c.close ?? c.price ?? coin.price ?? 1),
+      ts: Number(c.timestamp || (Date.now() - (candles.length - 1 - idx) * 60000))
+    }));
+
+    let minP = Infinity;
+    let maxP = -Infinity;
+    points.forEach((pt) => {
+      if (pt.price < minP) minP = pt.price;
+      if (pt.price > maxP) maxP = pt.price;
+    });
+
+    const pad = Math.max(1e-9, (maxP - minP) * 0.12);
+    minP = Math.max(0.0000001, minP - pad);
+    maxP = maxP + pad;
+    const span = Math.max(1e-9, maxP - minP);
+
+    const padLeft = 12;
+    const rightAxisW = 84;
+    const padTop = 14;
+    const padBottom = 20;
+    const plotW = Math.max(60, cssW - padLeft - rightAxisW);
+    const plotH = Math.max(70, cssH - padTop - padBottom);
+    const baseY = padTop + plotH;
+
+    const getX = (i) => (points.length <= 1 ? padLeft + plotW / 2 : padLeft + (i / (points.length - 1)) * plotW);
+    const getY = (p) => padTop + ((maxP - p) / span) * plotH;
+
+    ctx.font = "10.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (let g = 0; g <= 3; g++) {
+      const gy = padTop + (plotH * g) / 3;
+      const lvl = maxP - (span * g) / 3;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, gy);
+      ctx.lineTo(padLeft + plotW, gy);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(fmtMPrice(lvl), padLeft + plotW + 6, gy);
+    }
+
+    const isUp = points[points.length - 1].price >= points[0].price;
+    const strokeColor = isUp ? "#38bdf8" : "#f97316";
+    const grad = ctx.createLinearGradient(0, padTop, 0, baseY);
+    if (isUp) {
+      grad.addColorStop(0, "rgba(56, 189, 248, 0.48)");
+      grad.addColorStop(0.55, "rgba(34, 197, 94, 0.18)");
+      grad.addColorStop(1, "rgba(56, 189, 248, 0.01)");
+    } else {
+      grad.addColorStop(0, "rgba(249, 115, 22, 0.45)");
+      grad.addColorStop(0.6, "rgba(239, 68, 68, 0.16)");
+      grad.addColorStop(1, "rgba(239, 68, 68, 0.01)");
+    }
+
+    ctx.beginPath();
+    points.forEach((pt, i) => {
+      const x = getX(i);
+      const y = getY(pt.price);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(getX(points.length - 1), baseY);
+    ctx.lineTo(getX(0), baseY);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    points.forEach((pt, i) => {
+      const x = getX(i);
+      const y = getY(pt.price);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const step = Math.max(1, Math.ceil(points.length / 6));
+    points.forEach((pt, i) => {
+      if (i % step === 0 || i === points.length - 1) {
+        ctx.fillText(fmtMTime(pt.ts), getX(i), baseY + 11);
+      }
+    });
+
+    if (mHoverIdx >= 0 && mHoverIdx < points.length) {
+      const hp = points[mHoverIdx];
+      const hx = getX(mHoverIdx);
+      const hy = getY(hp.price);
+
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.4)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hx, padTop);
+      ctx.lineTo(hx, baseY);
+      ctx.moveTo(padLeft, hy);
+      ctx.lineTo(padLeft + plotW, hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      if (hoverEl) {
+        hoverEl.textContent = `🕒 ${fmtMTime(hp.ts)} • ລາຄາ: ${fmtMPrice(hp.price)}`;
+      }
+    } else if (hoverEl) {
+      const lastPt = points[points.length - 1];
+      hoverEl.textContent = `ລາຄາປັດຈຸບັນ: ${fmtMPrice(lastPt.price)} • 🕒 ${fmtMTime(lastPt.ts)}`;
+    }
+
+    ctx.restore();
+  }
+
+  window.renderMountainChart = renderMountainChart;
+
+  mCanvas.addEventListener("mousemove", (e) => {
+    const coin = getActiveCoinData();
+    const candles = Array.isArray(coin.candles) ? coin.candles : [];
+    if (!candles.length) return;
+    const rect = mCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const padLeft = 12;
+    const plotW = Math.max(60, rect.width - padLeft - 84);
+    const ratio = Math.max(0, Math.min(1, (x - padLeft) / plotW));
+    mHoverIdx = Math.round(ratio * (candles.length - 1));
+    renderMountainChart();
+  });
+
+  mCanvas.addEventListener("mouseleave", () => {
+    mHoverIdx = -1;
+    renderMountainChart();
+  });
+
+  window.addEventListener("resize", renderMountainChart);
+
+  const prevRender = window.renderCandlestickChart;
+  if (typeof prevRender === "function") {
+    window.renderCandlestickChart = function (...args) {
+      const r = prevRender.apply(this, args);
+      renderMountainChart();
+      return r;
+    };
+  }
+
+  renderMountainChart();
+  setInterval(renderMountainChart, 2500);
+})();
+
 </script>
 </body>
 </html>
-ก
