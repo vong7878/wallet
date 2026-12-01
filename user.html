@@ -70,6 +70,11 @@
     padding: 9px 12px;
     font-size: 0.92rem;
   }
+  input[readonly] {
+    background: rgba(9, 14, 24, 0.85);
+    color: #bae6fd;
+    cursor: not-allowed;
+  }
   select:focus, input:focus, textarea:focus {
     outline: none;
     border-color: var(--accent);
@@ -494,7 +499,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
           </label>
           <label>
             <span data-i18n="rateInputLabel">Exchange Rate (Per 1 USD)</span>
-            <input id="txRateInput" type="number" min="0.0001" step="0.01" value="21800" required />
+            <input id="txRateInput" type="number" min="0.0001" step="0.01" value="21800" readonly aria-readonly="true" required />
           </label>
         </div>
 
@@ -503,7 +508,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             <span class="hint" id="txRateFormulaText">ເລດປະຈຸບັນ: 1 USD = 21,800 LAK</span>
             <span class="rate-calc" id="txConvertedAmountText">ຍອດໂອນ/ຮັບ: 0 LAK</span>
           </div>
-          <div class="hint" id="txRateHintText">ສາມາດປັບເລດໃຫ້ກົງກັບເລດຝັ່ງ Admin ຫຼື ເລດການໂອນຕົວຈິງໄດ້</div>
+          <div class="hint" id="txRateHintText">ເລດຖືກກຳນົດໂດຍ Admin (ຜູ້ໃຊ້ບໍ່ສາມາດແກ້ໄຂເລດເອງໄດ້)</div>
         </div>
 
         <label>
@@ -851,7 +856,7 @@ const I18N = {
     typeDeposit: "ຝາກເງິນ (Deposit)",
     typeWithdraw: "ຖອນເງິນ (Withdraw)",
     amountLabel: "ຈຳນວນເງິນ (USD)",
-    rateInputLabel: "ເລດອັດຕາແລກປ່ຽນ (ຕໍ່ 1 USD)",
+    rateInputLabel: "ເລດອັດຕາແລກປ່ຽນ (ຕໍ່ 1 USD — ລັອກໂດຍ Admin)",
     methodLabel: "ຊ່ອງທາງການໂອນ",
     accountInfoLabel: "ເລກບັນຊີ / ກະເປົາ / ໝາຍເຫດ",
     slipLabel: "ອັບໂຫຼດຮູບບິນໂອນເງິນ",
@@ -951,7 +956,7 @@ const I18N = {
     typeDeposit: "ฝากเงิน (Deposit)",
     typeWithdraw: "ถอนเงิน (Withdraw)",
     amountLabel: "จำนวนเงิน (USD)",
-    rateInputLabel: "เรทอัตราแลกเปลี่ยน (ต่อ 1 USD)",
+    rateInputLabel: "เรทอัตราแลกเปลี่ยน (ต่อ 1 USD — ล็อกโดย Admin)",
     methodLabel: "ช่องทางการโอน",
     accountInfoLabel: "เลขบัญชี / กระเป๋า / หมายเหตุ",
     slipLabel: "อัปโหลดรูปสลิปโอนเงิน",
@@ -1051,7 +1056,7 @@ const I18N = {
     typeDeposit: "Deposit",
     typeWithdraw: "Withdraw",
     amountLabel: "Amount (USD)",
-    rateInputLabel: "Exchange Rate (Per 1 USD)",
+    rateInputLabel: "Exchange Rate (Per 1 USD — Read-Only)",
     methodLabel: "Channel / Method",
     accountInfoLabel: "Account / Wallet / Reference Note",
     slipLabel: "Upload Transfer Slip Image",
@@ -1134,9 +1139,9 @@ const I18N = {
     liveFeedFallback: "● Global Market Fallback Feed"
   }
 };
-I18N.vi = { ...I18N.en, roleUser: "Người dùng (User)", rateInputLabel: "Tỷ giá quy đổi (1 USD)", colRate: "Tỷ giá" };
-I18N.zh = { ...I18N.en, roleUser: "用户端 (User)", rateInputLabel: "汇率（每 1 USD）", colRate: "汇率" };
-I18N.ko = { ...I18N.en, roleUser: "사용자 화면 (User)", rateInputLabel: "환율 (1 USD 기준)", colRate: "환율" };
+I18N.vi = { ...I18N.en, roleUser: "Người dùng (User)", rateInputLabel: "Tỷ giá quy đổi (1 USD — Chỉ xem)", colRate: "Tỷ giá" };
+I18N.zh = { ...I18N.en, roleUser: "用户端 (User)", rateInputLabel: "汇率（每 1 USD — 只读）", colRate: "汇率" };
+I18N.ko = { ...I18N.en, roleUser: "사용자 화면 (User)", rateInputLabel: "환율 (1 USD 기준 — 읽기 전용)", colRate: "환율" };
 
 const sharedState = {
   lang: "lo",
@@ -1387,35 +1392,41 @@ function getRateMetaForMethod(method) {
   return { rate: 21800, currency: "LAK" };
 }
 
-function updateDepositRatePreview() {
+function syncLockedRateFromAdmin() {
   const methodEl = document.getElementById("txMethod");
   const rateInputEl = document.getElementById("txRateInput");
+  const meta = getRateMetaForMethod(methodEl ? methodEl.value : "");
+  const lockedRate = Math.max(0.0001, Number(meta.rate) || 1);
+  if (rateInputEl) {
+    rateInputEl.readOnly = true;
+    rateInputEl.setAttribute("aria-readonly", "true");
+    rateInputEl.value = String(lockedRate);
+  }
+  return { rate: lockedRate, currency: meta.currency || "LAK" };
+}
+
+function updateDepositRatePreview() {
   const amountEl = document.getElementById("txAmount");
   const headerBadge = document.getElementById("depositHeaderRateBadge");
   const formulaEl = document.getElementById("txRateFormulaText");
   const calcEl = document.getElementById("txConvertedAmountText");
 
-  const meta = getRateMetaForMethod(methodEl ? methodEl.value : "");
-  const rateVal = Math.max(0.0001, Number(rateInputEl && rateInputEl.value ? rateInputEl.value : meta.rate) || meta.rate);
+  const { rate: rateVal, currency } = syncLockedRateFromAdmin();
   const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
   const converted = usdAmt * rateVal;
 
   const formattedRate = rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
-  const formattedConv = meta.currency === "LAK"
+  const formattedConv = currency === "LAK"
     ? Math.round(converted).toLocaleString()
     : converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  if (headerBadge) headerBadge.textContent = `1 USD = ${formattedRate} ${meta.currency}`;
-  if (formulaEl) formulaEl.textContent = `ເລດປະຈຸບັນ: 1 USD = ${formattedRate} ${meta.currency}`;
-  if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${formattedConv} ${meta.currency}`;
+  if (headerBadge) headerBadge.textContent = `1 USD = ${formattedRate} ${currency}`;
+  if (formulaEl) formulaEl.textContent = `ເລດຈາກ Admin: 1 USD = ${formattedRate} ${currency}`;
+  if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${formattedConv} ${currency}`;
 }
 
 function handleDepositMethodChange() {
-  const methodEl = document.getElementById("txMethod");
-  const rateInputEl = document.getElementById("txRateInput");
-  if (!methodEl || !rateInputEl) return;
-  const meta = getRateMetaForMethod(methodEl.value);
-  rateInputEl.value = String(meta.rate);
+  syncLockedRateFromAdmin();
   updateDepositRatePreview();
 }
 
@@ -2410,12 +2421,11 @@ function renderUserAll() {
   updateFeeAndBudgetPreview();
 }
 
-async function createPaymentRequest({ type, amount, rate, method, accountInfo, slipBase64, walletMode }) {
+async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
   if (!requireGoogleLogin()) return;
   const cleanUid = ensureGoogleUser(getAuthenticatedUid());
   const numAmount = Number(amount);
-  const meta = getRateMetaForMethod(method);
-  const numRate = Math.max(0.0001, Number(rate) || meta.rate || 1);
+  const { rate: numRate, currency } = syncLockedRateFromAdmin();
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
 
   const reqItem = {
@@ -2424,7 +2434,7 @@ async function createPaymentRequest({ type, amount, rate, method, accountInfo, s
     type,
     amount: numAmount,
     rate: numRate,
-    currency: meta.currency,
+    currency,
     method,
     accountInfo,
     slipBase64: slipBase64 || "",
@@ -2462,7 +2472,6 @@ document.getElementById("walletModeSelect").addEventListener("change", (e) => {
 });
 
 document.getElementById("txMethod").addEventListener("change", handleDepositMethodChange);
-document.getElementById("txRateInput").addEventListener("input", updateDepositRatePreview);
 document.getElementById("txAmount").addEventListener("input", updateDepositRatePreview);
 
 document.getElementById("txSlipFile").addEventListener("change", async (e) => {
@@ -2486,7 +2495,6 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
   await createPaymentRequest({
     type: document.getElementById("txType").value,
     amount: document.getElementById("txAmount").value,
-    rate: document.getElementById("txRateInput").value,
     method: document.getElementById("txMethod").value,
     accountInfo: document.getElementById("txAccount").value,
     slipBase64: currentSlipBase64,
