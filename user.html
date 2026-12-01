@@ -3805,17 +3805,24 @@ renderUserAll();
     const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
     const qrUrl = toDirectQrUrl(chosen.qr);
 
+    const isCrypto = /usdt|crypto|trc20|bep20/i.test(String(chosen.name || ""));
+    const showAdminRecvBox = !isWithdraw || isCrypto;
+
     if (boxEl) {
-      boxEl.style.display = isWithdraw ? "none" : "grid";
+      boxEl.style.display = showAdminRecvBox ? "grid" : "none";
     }
-    if (!isWithdraw) {
-      if (nameEl) nameEl.textContent = chosen.name;
+    if (showAdminRecvBox) {
+      if (nameEl) nameEl.textContent = isWithdraw
+        ? `${chosen.name} — ກະເປົາແອັດມິ້ນ (Admin Exchange Wallet)`
+        : chosen.name;
       if (numEl) numEl.textContent = chosen.account || "-";
-      if (noteEl) noteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
+      if (noteEl) noteEl.textContent = isWithdraw
+        ? `ໂອນຫຼຽນເຂົ້າກະເປົາແອັດມິ້ນໃນເອັກເຊນ (${chosen.holder || "ກວດສອບ Network ໃຫ້ຖືກຕ້ອງ"}) ແລ້ວປ້ອນ TXID / ກະເປົາຂອງທ່ານ`
+        : (chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ");
     }
 
     if (qrWrap && qrImg) {
-      if (qrUrl && !isWithdraw) {
+      if (qrUrl && showAdminRecvBox) {
         qrImg.src = qrUrl;
         qrWrap.style.display = "block";
         if (btn) btn.style.display = "inline-block";
@@ -3828,11 +3835,13 @@ renderUserAll();
 
     if (accInput) {
       accInput.placeholder = isWithdraw
-        ? "ປ້ອນເລກບັນຊີ / Wallet Address ຂອງທ່ານທີ່ຈະຮັບເງິນຖອນ..."
+        ? (isCrypto
+            ? "ປ້ອນ TXID ທີ່ໂອນເຂົ້າກະເປົາແອັດມິ້ນ / Wallet Address ຂອງທ່ານ..."
+            : "ປ້ອນເລກບັນຊີ / Wallet Address ຂອງທ່ານທີ່ຈະຮັບເງິນຖອນ...")
         : "ACC-123456 / TXID ຫຼັງໂອນເງິນ...";
     }
     if (slipInput) {
-      slipInput.required = !isWithdraw;
+      slipInput.required = !isWithdraw && !isCrypto;
     }
 
     const { rate, currency } = resolveRateAndCurrency(chosen.name, isWithdraw);
