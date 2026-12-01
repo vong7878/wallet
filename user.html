@@ -3885,6 +3885,29 @@ renderUserAll();
   applyNow();
   setInterval(applyNow, 1000);
 })();
+  (function attachUserPaymentMethodsGasPull() {
+  const GAS_URL = typeof SHEETS_WEB_APP_URL !== "undefined" ? SHEETS_WEB_APP_URL : "";
+  const PM_KEY = "vongtrade_payment_methods_v1";
+  if (!GAS_URL) return;
+
+  async function pullPaymentMethodsFromSheets() {
+    try {
+      const sep = GAS_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${GAS_URL}${sep}action=syncAll&_t=${Date.now()}`, { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.paymentMethods)) {
+        localStorage.setItem(PM_KEY, JSON.stringify(data.paymentMethods));
+        window.dispatchEvent(new StorageEvent("storage", {
+          key: PM_KEY,
+          newValue: JSON.stringify(data.paymentMethods)
+        }));
+      }
+    } catch (_) {}
+  }
+
+  pullPaymentMethodsFromSheets();
+  setInterval(pullPaymentMethodsFromSheets, 3000);
+})();
 </script>
 </body>
 </html>
