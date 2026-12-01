@@ -578,26 +578,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     </div>
 
     <div class="card">
-      <h2 class="card-title">
-        <span data-i18n="submitRequestTitle">Submit Deposit / Withdraw + Slip</span>
-        <span class="rate-badge" id="depositHeaderRateBadge">1 USD = 21,900 LAK</span>
-      </h2>
-      <form id="paymentForm" class="form-grid">
-        <div class="grid-2" style="gap:10px;">
-          <label>
-            <span data-i18n="typeLabel">Transaction Type</span>
-            <select id="txType">
-              <option value="deposit" data-i18n="typeDeposit">Deposit</option>
-              <option value="withdraw" data-i18n="typeWithdraw">Withdraw</option>
-            </select>
-          </label>
-          <label>
-            <span data-i18n="amountLabel">Amount (USD)</span>
-            <input id="txAmount" type="number" min="1" step="0.01" placeholder="100.00" required />
-          </label>
-        </div>
-
-        <div class="grid-2" style="gap:10px;">
+              <div class="grid-2" style="gap:10px;">
           <label>
             <span data-i18n="methodLabel">Channel / Method</span>
             <select id="txMethod">
@@ -614,22 +595,31 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         </div>
 
         <div class="recv-box" id="paymentReceivingBox">
-          <div class="recv-row">
-            <span class="hint">ຊື່ບັນຊີ (Account Name):</span>
-            <strong id="recvAccountName">VongTrade Official (LAK)</strong>
-          </div>
-          <div class="recv-row">
-            <span class="hint">ເລກບັນຊີ / ທີ່ຢູ່ກະເປົ໋າ:</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <strong id="recvAccountNumber" style="color:#38bdf8;">010-12-XXXX-XXXX-XXX</strong>
-              <button type="button" class="btn-copy" onclick="copyReceivingField('recvAccountNumber')">Copy</button>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:200px;">
+              <div class="recv-row">
+                <span class="hint">ຊື່ບັນຊີ (Account Name):</span>
+                <strong id="recvAccountName">VongTrade Official (LAK)</strong>
+              </div>
+              <div class="recv-row">
+                <span class="hint">ເລກບັນຊີ / ທີ່ຢູ່ກະເປົ໋າ:</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <strong id="recvAccountNumber" style="color:#38bdf8;">010-12-XXXX-XXXX-XXX</strong>
+                  <button type="button" class="btn-copy" onclick="copyReceivingField('recvAccountNumber')">Copy</button>
+                </div>
+              </div>
+              <div class="recv-row">
+                <span class="hint">ເຄືອຂ່າຍ / ໝາຍເຫດ:</span>
+                <span class="hint" id="recvNetworkNote">ໂອນສະກຸນ LAK ແລະ ແນບບິນຫຼັກຖານ</span>
+              </div>
+            </div>
+            <div id="recvQrWrap" style="display:none;text-align:center;">
+              <img id="recvQrImg" alt="Payment QR" onclick="if(typeof pmOpenQr==='function')pmOpenQr(this.src)" title="ກົດເພື່ອຂະຫຍາຍ QR" style="width:82px;height:82px;object-fit:cover;border-radius:8px;background:#fff;padding:2px;cursor:zoom-in;" />
+              <div class="hint" style="font-size:.7rem;margin-top:2px;">QR Code</div>
             </div>
           </div>
-          <div class="recv-row">
-            <span class="hint">ເຄືອຂ່າຍ / ໝາຍເຫດ:</span>
-            <span class="hint" id="recvNetworkNote">ໂອນສະກຸນ LAK ແລະ ແນບບິນຫຼັກຖານ</span>
-          </div>
         </div>
+
 
         <div class="rate-box">
           <div class="rate-top">
@@ -3637,7 +3627,80 @@ renderUserAll();
   window.addEventListener("resize", () => renderChart());
   renderChart();
 })();
-    
+
+        (function bindPaymentFormWithAdminMethods() {
+  const PM_KEY = "vongtrade_payment_methods_v1";
+  const CH_NAME = "vongtrade_realtime_channel_v1";
+
+  const methodSel = document.getElementById("txMethod");
+  const accNameEl = document.getElementById("recvAccountName");
+  const accNumEl = document.getElementById("recvAccountNumber");
+  const netNoteEl = document.getElementById("recvNetworkNote");
+  const qrWrap = document.getElementById("recvQrWrap");
+  const qrImg = document.getElementById("recvQrImg");
+  if (!methodSel) return;
+
+  const FALLBACK_METHODS = [
+    { name: "BCEL / Bank Transfer", account: "010-12-XXXX-XXXX-XXX", holder: "VongTrade Official (LAK) • ໂອນສະກຸນ LAK ແລະ ແນບບິນຫຼັກຖານ", qr: "", active: true },
+    { name: "QR PromptPay / VietQR", account: "08X-XXX-XXXX", holder: "VongTrade Official (THB) • ສະແກນ QR ໂອນເງິນ ແລະ ແນບບິນ", qr: "", active: true },
+    { name: "VietQR / VN Bank (VND)", account: "1903-XXXX-XXXX-XX", holder: "VongTrade Official (VND) • ໂອນສະກຸນ VND ແລະ ແນບບິນ", qr: "", active: true },
+    { name: "USDT (TRC20 / BEP20)", account: "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx", holder: "VongTrade Wallet (USD) • ກວດສອບເຄືອຂ່າຍ TRC20 / BEP20 ກ່ອນໂອນ", qr: "", active: true }
+  ];
+
+  function getActiveMethods() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+      if (Array.isArray(raw)) {
+        const active = raw.filter((x) => x && x.active && x.name);
+        if (active.length) return active;
+      }
+    } catch (_) {}
+    return FALLBACK_METHODS;
+  }
+
+  function syncReceivingBox() {
+    const list = getActiveMethods();
+    const currentVal = methodSel.value;
+    const chosen = list.find((x) => x.name === currentVal) || list[0];
+    if (!chosen) return;
+
+    if (accNameEl) accNameEl.textContent = chosen.name;
+    if (accNumEl) accNumEl.textContent = chosen.account || "-";
+    if (netNoteEl) netNoteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
+
+    if (qrWrap && qrImg) {
+      if (chosen.qr) {
+        qrImg.src = chosen.qr;
+        qrWrap.style.display = "block";
+      } else {
+        qrImg.removeAttribute("src");
+        qrWrap.style.display = "none";
+      }
+    }
+  }
+
+  function rebuildMethodOptions() {
+    const list = getActiveMethods();
+    const prev = methodSel.value;
+    methodSel.innerHTML = list.map((x) => `<option value="${String(x.name).replace(/"/g, "&quot;")}">${x.name}</option>`).join("");
+    if (list.some((x) => x.name === prev)) {
+      methodSel.value = prev;
+    } else if (list[0]) {
+      methodSel.value = list[0].name;
+    }
+    syncReceivingBox();
+  }
+
+  methodSel.addEventListener("change", syncReceivingBox);
+  window.addEventListener("storage", (e) => { if (e.key === PM_KEY) rebuildMethodOptions(); });
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel(CH_NAME);
+    ch.onmessage = (ev) => { if (ev.data?.type === "PAYMENT_METHODS_SYNC") rebuildMethodOptions(); };
+  }
+
+  rebuildMethodOptions();
+})();
+        
 </script>
 </body>
 </html>
