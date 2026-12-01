@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="lo" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ຂໍ້ຄວາມ P2P - ວົງເທຣດໂກລໂວ (Vong Trade Global)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Lao"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#0b0e11',
+                        bgCard: '#161a1e',
+                        bgInput: '#23282f',
+                        bgHover: '#2b3139',
+                        borderMain: '#262b33',
+                        textPrimary: '#eaecef',
+                        textSecondary: '#848e9c',
+                        accent: '#f0b90b',
+                        accentHover: '#d9a404',
+                        bull: '#0ecb81',
+                        bear: '#f6465d'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #1e2329;
+            font-family: "Noto Sans Lao", Inter, sans-serif;
+        }
+        html.dark body {
+            background-color: #0b0e11;
+            color: #eaecef;
+        }
+        .num { font-variant-numeric: tabular-nums; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
+            <a href="p2p.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບໄປ P2P">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+
+            <h1 class="text-base font-extrabold text-[#1e2329] dark:text-textPrimary">ຂໍ້ຄວາມ P2P</h1>
+
+            <div class="flex items-center gap-2 text-[#1e2329] dark:text-textPrimary">
+                <button type="button" onclick="markAllRead()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ໝາຍວ່າອ່ານທັງໝົດແລ້ວ">
+                    <i data-lucide="eraser" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="openNewChatModal()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ສ້າງຫ້ອງສົນທະນາໃໝ່">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500 dark:text-textSecondary transition" title="ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ">
+                    <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 space-y-3">
+        <!-- Search Box -->
+        <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="chat-search-input" type="text" oninput="renderChatRooms()" placeholder="ຄົ້ນຫາ" class="w-full bg-gray-100 dark:bg-bgInput rounded-full pl-9 pr-4 py-2 text-xs font-medium text-[#1e2329] dark:text-textPrimary placeholder:text-gray-400 outline-none">
+        </div>
+
+        <!-- Chat Rooms List -->
+        <div id="chat-rooms-list" class="divide-y divide-gray-100 dark:divide-borderMain/60"></div>
+
+        <!-- Active Chat Room Drawer / Panel -->
+        <div id="active-chat-panel" class="hidden bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl p-4 space-y-3 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 dark:border-borderMain pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span id="active-chat-avatar" class="w-8 h-8 rounded-full bg-[#1e2329] dark:bg-bgInput text-white font-extrabold text-xs flex items-center justify-center">U</span>
+                    <div>
+                        <div id="active-chat-name" class="font-extrabold text-sm">UyTin_La_Vang24K</div>
+                        <div id="active-chat-sub" class="text-[10px] text-gray-500 dark:text-textSecondary">ຫ້ອງສົນທະນາຄຳສັ່ງ P2P</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeChatRoom()" class="text-xs font-bold text-gray-500 hover:text-[#1e2329] dark:hover:text-textPrimary">ປິດຫ້ອງ</button>
+            </div>
+
+            <div id="active-chat-messages" class="space-y-2 max-h-60 overflow-y-auto text-xs py-1"></div>
+
+            <form onsubmit="sendChatMessage(event)" class="flex items-center gap-2 pt-1">
+                <input id="chat-msg-input" type="text" placeholder="ພິມຂໍ້ຄວາມສົນທະນາ..." class="flex-1 bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 text-xs outline-none">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">ສົ່ງ</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
+            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>P2P</span>
+            </a>
+            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="file-clock" class="w-4 h-4"></i>
+                <span>ຄຳສັ່ງ</span>
+            </a>
+            <a href="my_ads.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>ໂຄສະນາ</span>
+            </a>
+            <button type="button" onclick="renderChatRooms()" class="relative flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+                <div class="relative">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span id="bottom-unread-badge" class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
+                </div>
+                <span>ສົນທະນາ</span>
+            </button>
+            <button type="button" onclick="showToast('ໂປຣໄຟລ໌ P2P', 'success')" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+                <i data-lucide="user" class="w-4 h-4"></i>
+                <span>ໂປຣໄຟລ໌</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- New Chat Room Modal -->
+    <div id="new-chat-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-3.5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">ສ້າງຫ້ອງຂໍ້ຄວາມ P2P ໃໝ່</h3>
+                <button type="button" onclick="closeNewChatModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-gray-500 dark:text-textSecondary">ຊື່ຜູ້ຄ້າ / ຊື່ຫ້ອງ</label>
+                <input id="new-chat-name" type="text" placeholder="ເຊັ່ນ: VongP2P_Support" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 text-xs font-bold outline-none">
+            </div>
+            <div class="space-y-1">
+                <label class="text-[11px] text-gray-500 dark:text-textSecondary">ຂໍ້ຄວາມເລີ່ມຕົ້ນ</label>
+                <input id="new-chat-msg" type="text" value="ສະບາຍດີ ຕ້ອງການສອບຖາມການຊື້-ຂາຍ P2P" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 text-xs font-medium outline-none">
+            </div>
+            <button type="button" onclick="createChatRoom()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
+                ຢືນຢັນສ້າງຫ້ອງ
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-box" class="fixed top-14 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        const chatState = {
+            activeRoomId: null,
+            rooms: [
+                {
+                    id: 'r1',
+                    name: 'UyTin_La_Vang24K',
+                    avatarText: 'U',
+                    avatarBg: 'bg-[#1e2329] text-white',
+                    badge: 'diamond',
+                    unread: 3,
+                    date: '11/29',
+                    lastMsg: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx6448) ຕອນນີ້...',
+                    isSystemChat: false,
+                    messages: [
+                        { from: 'them', text: 'ສະບາຍດີ ໂອນເງິນເຂົ້າບັນຊີແລ້ວບໍ່ครับ' },
+                        { from: 'me', text: 'ໂອນຮຽບຮ້ອຍແລ້ວ ເບິ່ງໃບບິນໄດ້ເລີຍ' },
+                        { from: 'them', text: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx6448) ຕອນນີ້ສຳເລັດແລ້ວ ຂອບໃຈຫຼາຍໆ' }
+                    ]
+                },
+                {
+                    id: 'r2',
+                    name: 'MeoMeo2211',
+                    avatarText: 'M',
+                    avatarBg: 'bg-[#1e2329] text-white',
+                    badge: 'diamond',
+                    unread: 0,
+                    date: '11/26',
+                    lastMsg: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx5712) ຕອນນີ້...',
+                    isSystemChat: false,
+                    messages: [
+                        { from: 'them', text: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx5712) ຕອນນີ້ສຳເລັດແລ້ວ' }
+                    ]
+                },
+                {
+                    id: 'r3',
+                    name: '_TOM_P2P',
+                    avatarText: '_',
+                    avatarBg: 'bg-[#1e2329] text-white',
+                    badge: 'gold',
+                    unread: 1,
+                    date: '11/18',
+                    lastMsg: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx4736) ຕອນນີ້...',
+                    isSystemChat: false,
+                    messages: [
+                        { from: 'them', text: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx4736) ຕອນນີ້ສຳເລັດແລ້ວ' }
+                    ]
+                },
+                {
+                    id: 'r4',
+                    name: 'P2P-a89c82ge',
+                    avatarText: 'P',
+                    avatarBg: 'bg-gray-200 dark:bg-bgInput text-[#1e2329] dark:text-textPrimary',
+                    badge: null,
+                    unread: 0,
+                    date: '11/15',
+                    lastMsg: 'ບໍ່ໄດ້ຮັບຊື່ເດີ',
+                    isSystemChat: false,
+                    messages: [
+                        { from: 'them', text: 'ບໍ່ໄດ້ຮັບຊື່ເດີ' }
+                    ]
+                },
+                {
+                    id: 'r5',
+                    name: 'Lao-Crypto',
+                    avatarText: 'L',
+                    avatarBg: 'bg-[#1e2329] text-white',
+                    badge: 'diamond',
+                    unread: 1,
+                    date: '11/09',
+                    lastMsg: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx9216) ຕອນນີ້...',
+                    isSystemChat: false,
+                    messages: [
+                        { from: 'them', text: 'ທ່ານໄດ້ປ່ອຍສະກຸນເງິນຄຣິບໂຕ, ສັ່ງ (xx9216) ຕອນນີ້ສຳເລັດແລ້ວ' }
+                    ]
+                },
+                {
+                    id: 'r6',
+                    name: 'ໄປທີ່ແຊັດຫຼັກ',
+                    avatarText: '💬',
+                    avatarBg: 'bg-amber-100 dark:bg-amber-400/20 text-amber-600 dark:text-accent',
+                    badge: null,
+                    unread: 0,
+                    date: '08/08',
+                    lastMsg: '[New] ແຊັດເປັນ Vong8989',
+                    isSystemChat: true,
+                    messages: [
+                        { from: 'them', text: '[New] ແຊັດເປັນ Vong8989 · ຍິນດີຕ້ອນຮັບສູ່ແຊັດຫຼັກ' }
+                    ]
+                }
+            ]
+        };
+
+        // ສະແດງຂໍ້ຄວາມແຈ້ງເຕືອນ
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = `${type === 'error' ? 'bg-[#f6465d] text-white' : 'bg-white dark:bg-bgCard border border-amber-400/50 text-[#1e2329] dark:text-textPrimary'} px-4 py-2 rounded-xl shadow-lg text-xs font-bold animate-fade-in`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2500);
+        }
+
+        // ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // ອັບເດດຈຳນວນຂໍ້ຄວາມທີ່ຍັງບໍ່ໄດ້ອ່ານ
+        function updateUnreadBadge() {
+            const totalUnread = chatState.rooms.reduce((sum, r) => sum + (r.unread || 0), 0);
+            const badge = document.getElementById('bottom-unread-badge');
+            if (badge) {
+                badge.textContent = totalUnread > 0 ? String(totalUnread) : '0';
+                badge.classList.toggle('hidden', totalUnread === 0);
+            }
+        }
+
+        // ໝາຍວ່າອ່ານຂໍ້ຄວາມທັງໝົດແລ້ວ
+        function markAllRead() {
+            chatState.rooms.forEach(r => { r.unread = 0; });
+            renderChatRooms();
+            showToast('ໝາຍວ່າອ່ານຂໍ້ຄວາມທັງໝົດແລ້ວ', 'success');
+        }
+
+        function openNewChatModal() {
+            document.getElementById('new-chat-modal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeNewChatModal() {
+            document.getElementById('new-chat-modal')?.classList.add('hidden');
+        }
+
+        // ສ້າງຫ້ອງສົນທະນາໃໝ່
+        function createChatRoom() {
+            try {
+                const nameInp = document.getElementById('new-chat-name');
+                const msgInp = document.getElementById('new-chat-msg');
+                const roomName = (nameInp?.value || '').trim() || `P2P_Room_${Math.floor(100 + Math.random() * 900)}`;
+                const firstMsg = (msgInp?.value || '').trim() || 'ສະບາຍດີ';
+                const nowStr = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
+
+                const newRoom = {
+                    id: 'room-' + Date.now(),
+                    name: roomName,
+                    avatarText: roomName.charAt(0).toUpperCase(),
+                    avatarBg: 'bg-[#1e2329] text-white',
+                    badge: 'diamond',
+                    unread: 0,
+                    date: nowStr,
+                    lastMsg: firstMsg,
+                    isSystemChat: false,
+                    messages: [{ from: 'me', text: firstMsg }]
+                };
+
+                chatState.rooms.unshift(newRoom);
+                if (nameInp) nameInp.value = '';
+                closeNewChatModal();
+                openChatRoom(newRoom.id);
+                renderChatRooms();
+                showToast(`ສ້າງຫ້ອງ "${roomName}" ສຳເລັດແລ້ວ`, 'success');
+            } catch (err) {
+                showToast('ເກີດຂໍ້ຜິດພາດໃນການສ້າງຫ້ອງ', 'error');
+            }
+        }
+
+        // ເປີດຫ້ອງສົນທະນາ
+        function openChatRoom(roomId) {
+            const room = chatState.rooms.find(r => r.id === roomId);
+            if (!room) return;
+            room.unread = 0;
+            chatState.activeRoomId = roomId;
+
+            const panel = document.getElementById('active-chat-panel');
+            const avatar = document.getElementById('active-chat-avatar');
+            const nameEl = document.getElementById('active-chat-name');
+            if (panel && avatar && nameEl) {
+                panel.classList.remove('hidden');
+                avatar.textContent = room.avatarText;
+                nameEl.textContent = room.name;
+            }
+            renderActiveChatMessages();
+            renderChatRooms();
+        }
+
+        function closeChatRoom() {
+            chatState.activeRoomId = null;
+            document.getElementById('active-chat-panel')?.classList.add('hidden');
+        }
+
+        function renderActiveChatMessages() {
+            const box = document.getElementById('active-chat-messages');
+            const room = chatState.rooms.find(r => r.id === chatState.activeRoomId);
+            if (!box || !room) return;
+
+            box.innerHTML = room.messages.map(m => {
+                const isMe = m.from === 'me';
+                return `
+                <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[80%] px-3 py-2 rounded-2xl ${isMe ? 'bg-accent text-bgMain font-semibold' : 'bg-gray-100 dark:bg-bgInput text-[#1e2329] dark:text-textPrimary'}">
+                        ${m.text}
+                    </div>
+                </div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ສົ່ງຂໍ້ຄວາມໃນຫ້ອງ
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-msg-input');
+            const text = (inp?.value || '').trim();
+            const room = chatState.rooms.find(r => r.id === chatState.activeRoomId);
+            if (!text || !room) return;
+
+            room.messages.push({ from: 'me', text });
+            room.lastMsg = text;
+            if (inp) inp.value = '';
+            renderActiveChatMessages();
+            renderChatRooms();
+        }
+
+        // ສະແດງລາຍຊື່ຫ້ອງຂໍ້ຄວາມ
+        function renderChatRooms() {
+            const list = document.getElementById('chat-rooms-list');
+            if (!list) return;
+
+            const q = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
+            const filtered = chatState.rooms.filter(r =>
+                !q || r.name.toLowerCase().includes(q) || r.lastMsg.toLowerCase().includes(q)
+            );
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="py-10 text-center text-xs text-gray-500 dark:text-textSecondary">ບໍ່ພົບຫ້ອງຂໍ້ຄວາມທີ່ຄົ້ນຫາ</div>`;
+                updateUnreadBadge();
+                return;
+            }
+
+            list.innerHTML = filtered.map(r => {
+                const badgeIcon = r.badge === 'gold'
+                    ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-amber-400 text-white text-[9px] font-bold shrink-0">★</span>`
+                    : (r.badge === 'diamond'
+                        ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-gray-400 text-white text-[9px] font-bold shrink-0">❖</span>`
+                        : '');
+
+                const formattedLastMsg = r.isSystemChat && r.lastMsg.startsWith('[New]')
+                    ? `<span class="text-amber-500 font-bold">[New]</span> ${r.lastMsg.replace('[New]', '').trim()}`
+                    : r.lastMsg;
+
+                return `
+                <button type="button" onclick="openChatRoom('${r.id}')" class="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-gray-50/70 dark:hover:bg-bgHover/40 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="relative shrink-0">
+                            <span class="w-11 h-11 rounded-full ${r.avatarBg} font-bold text-base flex items-center justify-center">${r.avatarText}</span>
+                            ${r.unread > 0 ? `<span class="w-4 h-4 rounded-full bg-[#f6465d] text-white text-[10px] font-bold flex items-center justify-center num absolute -top-1 -right-0.5">${r.unread}</span>` : ''}
+                        </div>
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-sm text-[#1e2329] dark:text-textPrimary truncate">${r.name}</span>
+                                ${badgeIcon}
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-textSecondary truncate">${formattedLastMsg}</p>
+                        </div>
+                    </div>
+
+                    <span class="text-[11px] text-gray-400 dark:text-textSecondary num shrink-0">${r.date}</span>
+                </button>`;
+            }).join('');
+
+            updateUnreadBadge();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChatRooms();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
