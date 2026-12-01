@@ -3908,6 +3908,43 @@ renderUserAll();
   pullPaymentMethodsFromSheets();
   setInterval(pullPaymentMethodsFromSheets, 3000);
 })();
+  (function enableViewQrButtonAndModal() {
+  window.pmOpenQr = function (src) {
+    const cleanSrc = String(src || "").trim();
+    if (!cleanSrc) return;
+    const modal = document.getElementById("slipModal");
+    const img = document.getElementById("modalSlipImg");
+    if (img) img.src = cleanSrc;
+    if (modal) modal.classList.add("open");
+  };
+
+  function ensureQrButton() {
+    const qrWrap = document.getElementById("recvQrWrap");
+    const qrImg = document.getElementById("recvQrImg");
+    if (!qrWrap || !qrImg) return;
+
+    let btn = document.getElementById("viewQrBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "viewQrBtn";
+      btn.type = "button";
+      btn.className = "btn-copy";
+      btn.textContent = "🔍 ເບິ່ງ QR";
+      btn.style.marginTop = "4px";
+      btn.addEventListener("click", () => {
+        const src = qrImg.getAttribute("src") || qrImg.src || "";
+        if (src) window.pmOpenQr(src);
+      });
+      qrWrap.appendChild(btn);
+    }
+
+    const hasQr = Boolean((qrImg.getAttribute("src") || "").trim());
+    btn.style.display = hasQr ? "inline-block" : "none";
+  }
+
+  ensureQrButton();
+  setInterval(ensureQrButton, 1000);
+})();
 </script>
 </body>
 </html>
