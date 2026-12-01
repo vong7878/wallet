@@ -56,7 +56,7 @@
     <!-- Top Header with Sub-Tabs (Express, P2P, Block Trade, Lifestyle) -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
-            <a href="../index.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບຄືນໜ້າຫຼັກ">
+            <a href="index.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບຄືນໜ້າຫຼັກ">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </a>
 
@@ -750,7 +750,7 @@
 
         function openOrderRoomChat(orderNo, merchant) {
             showToast(`ເຂົ້າສູ່ຫ້ອງສົນທະນາຄຳສັ່ງ #${orderNo.slice(-6)} (${merchant})`, 'success');
-            setBottomNav('chat');
+            window.location.href = 'p2p/p2p_chat.html';
         }
 
         function openCreateOrderRoomModal() {
@@ -880,3 +880,5 @@
     </script>
 </body>
 </html>
+
+ສົ່ງ `order.html` ມາເພີ່ມໄດ້ເລີຍ ຖ້າຢາກໃຫ້ກວດສອບ ແລະ ເຮັດໂຄດເຕັມໃຫ້ຄົບທຸກໄຟລ໌.
