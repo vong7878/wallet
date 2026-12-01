@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>P2P Trading - ວົງເທຣດໂກລໂວ (Vong Trade Global)</title>
+    <title>ຄຳສັ່ງ P2P - ວົງເທຣດໂກລໂວ (Vong Trade Global)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -56,7 +56,7 @@
     <!-- Top Header with Sub-Tabs (Express, P2P, Block Trade, Lifestyle) -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
-            <a href="../index.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບຄືນໜ້າຫຼັກ">
+            <a href="../p2p.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບໄປ P2P">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </a>
 
@@ -76,7 +76,7 @@
     <!-- Main Content -->
     <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 space-y-3">
         <!-- P2P Marketplace Section -->
-        <div id="p2p-market-section" class="space-y-3">
+        <div id="p2p-market-section" class="hidden space-y-3">
             <!-- Buy / Sell Pill & Currency Selector -->
             <div class="flex items-center justify-between gap-2">
                 <div class="inline-flex items-center bg-gray-100 dark:bg-bgInput rounded-full p-0.5">
@@ -139,13 +139,13 @@
             <div id="merchants-container" class="divide-y divide-gray-100 dark:divide-borderMain/60"></div>
         </div>
 
-        <!-- Orders History Section (Shown when switching to 'ຄຳສັ່ງ' bottom tab) -->
-        <div id="p2p-orders-section" class="hidden space-y-3 animate-fade-in">
+        <!-- Orders History Section -->
+        <div id="p2p-orders-section" class="space-y-3 animate-fade-in">
             <!-- Orders Top Header -->
             <div class="flex items-center justify-between pt-1">
-                <button type="button" onclick="setBottomNav('p2p')" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-[#1e2329] dark:text-textPrimary" title="ກັບໄປ P2P">
+                <a href="../p2p.html" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-[#1e2329] dark:text-textPrimary" title="ກັບໄປ P2P">
                     <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                </button>
+                </a>
                 <h2 class="text-base font-extrabold text-[#1e2329] dark:text-textPrimary">ປະຫວັດການສັ່ງຊື້</h2>
                 <button type="button" onclick="openCreateOrderRoomModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:text-accent text-xs font-extrabold transition" title="ສ້າງຫ້ອງໃໝ່">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -200,29 +200,29 @@
         </div>
     </main>
 
-   <!-- Bottom Navigation Bar -->
+    <!-- Bottom Navigation Bar -->
     <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
-            <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="users" class="w-4 h-4"></i>
                 <span>P2P</span>
             </a>
-            <a href="order.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <a href="order.html" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
                 <i data-lucide="file-clock" class="w-4 h-4"></i>
                 <span>ຄຳສັ່ງ</span>
             </a>
-            <button type="button" onclick="renderAdsList()" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+            <a href="my_ads.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="megaphone" class="w-4 h-4"></i>
                 <span>ໂຄສະນາ</span>
-            </button>
-            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            </a>
+            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <div class="relative">
                     <i data-lucide="message-square" class="w-4 h-4"></i>
                     <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
                 </div>
                 <span>ສົນທະນາ</span>
             </a>
-            <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="user" class="w-4 h-4"></i>
                 <span>ໂປຣໄຟລ໌</span>
             </a>
@@ -301,7 +301,6 @@
     <div id="toast-box" class="fixed top-14 right-4 z-50 space-y-2 pointer-events-none"></div>
 
     <script>
-        // ສະຖານະຫຼັກຂອງລະບົບ P2P ແລະ ປະຫວັດຄຳສັ່ງ
         const p2pState = {
             side: 'buy',
             asset: 'USDT',
@@ -356,7 +355,6 @@
             ]
         };
 
-        // ສະແດງ Toast ແຈ້ງເຕືອນ
         function showToast(msg, type = 'success') {
             const box = document.getElementById('toast-box');
             if (!box) return;
@@ -367,7 +365,6 @@
             setTimeout(() => el.remove(), 2600);
         }
 
-        // ສະຫຼັບໂໝດມືດ / ສະຫວ່າງ
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
         }
@@ -400,27 +397,6 @@
             if (inp) inp.value = '';
             updateAmountFilterLabel();
             renderMerchants();
-        }
-
-        function setBottomNav(nav) {
-            document.querySelectorAll('.bnav-btn').forEach(btn => {
-                const active = btn.dataset.bnav === nav;
-                btn.className = active
-                    ? 'bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary'
-                    : 'bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary';
-            });
-
-            const ordersSec = document.getElementById('p2p-orders-section');
-            const marketSec = document.getElementById('p2p-market-section');
-            if (nav === 'orders') {
-                ordersSec?.classList.remove('hidden');
-                marketSec?.classList.add('hidden');
-                renderOrdersHistory();
-            } else {
-                ordersSec?.classList.add('hidden');
-                marketSec?.classList.remove('hidden');
-                renderMerchants();
-            }
         }
 
         function setSide(side) {
@@ -496,7 +472,6 @@
             }
         }
 
-        // ຢືນຢັນຄຳສັ່ງຊື້-ຂາຍ P2P ແລະ ບັນທຶກເຂົ້າປະຫວັດຄຳສັ່ງ
         function confirmP2POrder(merchantId) {
             try {
                 const m = p2pState.merchants.find(x => x.id === merchantId);
@@ -882,3 +857,6 @@
     </script>
 </body>
 </html>
+
+
+ຕອນນີ້ທຸກໜ້າໃນໂຟນເດີ `p2p/` (`p2p_chat.html`, `p2p_profile.html`, `my_ads.html`, `order.html`) ແລະ `p2p.html` ກໍເຊື່ອມລິ້ງກັນຄົບແລ້ວ — ຕ້ອງການເພີ່ມ `localStorage` ເພື່ອບັນທຶກຂໍ້ມູນຂ້າມໜ້າ ຫຼື ປັບສ່ວນໃດຕໍ່ບໍ່?
