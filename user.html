@@ -1010,29 +1010,41 @@ const DEFAULT_CHANNEL_RATES = {
   "BCEL / Bank Transfer": { depositRate: 21900, withdrawRate: 21600, rate: 21800, currency: "LAK" },
   "QR PromptPay / VietQR": { depositRate: 34.8, withdrawRate: 34.2, rate: 34.5, currency: "THB" },
   "VietQR / VN Bank (VND)": { depositRate: 25500, withdrawRate: 25100, rate: 25300, currency: "VND" },
-  "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USD" }
+  "USDT (TRC20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" },
+  "USDT (BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" },
+  "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USDT" }
 };
 
 const DEFAULT_RECEIVING_ACCOUNTS = {
   "BCEL / Bank Transfer": {
-    accountName: "VongTrade Official (LAK)",
-    accountNumber: "010-12-XXXX-XXXX-XXX",
-    note: "ໂອນສະກຸນ LAK ຕາມເລດຝາກ ແລະ ແນບຮູບບິນ"
+    accountName: "BCEL / Bank Transfer",
+    accountNumber: "2001212663151",
+    note: "VONGVILAY SAISATHONE (BCEL LAK)"
   },
   "QR PromptPay / VietQR": {
-    accountName: "VongTrade Official (THB)",
+    accountName: "QR PromptPay / VietQR",
     accountNumber: "08X-XXX-XXXX",
     note: "ໂອນສະກຸນ THB ຜ່ານ PromptPay / ທະນາຄານ ແລະ ແນບບິນ"
   },
   "VietQR / VN Bank (VND)": {
-    accountName: "VongTrade Official (VND)",
-    accountNumber: "190-XXXX-XXXX-XX",
-    note: "ໂອນສະກຸນ VND ຜ່ານ VietQR / ທະນາຄານຫວຽດນາມ ແລະ ແນບບິນ"
+    accountName: "VietQR / VN Bank (VND)",
+    accountNumber: "8888582142358",
+    note: "VONGVILAY SAISATHONE — Agribank (Đà nẵng)"
+  },
+  "USDT (TRC20)": {
+    accountName: "USDT (TRC20)",
+    accountNumber: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y",
+    note: "Network: TRON (TRC20)"
+  },
+  "USDT (BEP20)": {
+    accountName: "USDT (BEP20)",
+    accountNumber: "0xb370dccac084bfd3338d573e6477c7b2f1252d97",
+    note: "Network: BNB Smart Chain (BEP20)"
   },
   "USDT (TRC20 / BEP20)": {
-    accountName: "VongTrade Treasury (USDT)",
-    accountNumber: "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-    note: "ກວດສອບ Network (TRC20 / BEP20) ໃຫ້ຖືກຕ້ອງກ່ອນສົ່ງ ແລະ ໃສ່ TXID"
+    accountName: "USDT (TRC20)",
+    accountNumber: "TJNLXYmt1gBNSASiAfUEzbCy27bYCEfP6y",
+    note: "Network: TRON (TRC20)"
   }
 };
 
@@ -1598,6 +1610,10 @@ function getReceivingAccountForMethod(method) {
 }
 
 function renderReceivingAccountBox() {
+  if (typeof window.__renderUnifiedPaymentForm === "function") {
+    window.__renderUnifiedPaymentForm();
+    return;
+  }
   const methodEl = document.getElementById("txMethod");
   const typeEl = document.getElementById("txType");
   const boxEl = document.getElementById("paymentReceivingBox");
@@ -1785,6 +1801,10 @@ function syncLockedRateFromAdmin() {
 }
 
 function updateDepositRatePreview() {
+  if (typeof window.__renderUnifiedPaymentForm === "function") {
+    window.__renderUnifiedPaymentForm();
+    return;
+  }
   const amountEl = document.getElementById("txAmount");
   const headerBadge = document.getElementById("depositHeaderRateBadge");
   const formulaEl = document.getElementById("txRateFormulaText");
@@ -3869,6 +3889,25 @@ renderUserAll();
     });
   }
 
+  window.__renderUnifiedPaymentForm = renderForm;
+
+  // Sanitize stale placeholder values if any exist in localStorage
+  try {
+    const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+    if (Array.isArray(raw)) {
+      const cleaned = raw.map((item) => {
+        if (!item) return item;
+        const acc = String(item.account || "");
+        if (/^Txxx+$/i.test(acc) || acc === "010-12-XXXX-XXXX-XXX") {
+          const fb = FALLBACK_METHODS.find((f) => f.id === item.id || f.name === item.name);
+          return fb ? { ...item, account: fb.account, holder: fb.holder, qr: item.qr || fb.qr } : item;
+        }
+        return item;
+      });
+      localStorage.setItem(PM_KEY, JSON.stringify(cleaned));
+    }
+  } catch (_) {}
+
   renderForm();
   pullFromGas();
   setInterval(pullFromGas, 3000);
@@ -3876,3 +3915,4 @@ renderUserAll();
 </script>
 </body>
 </html>
+ก
