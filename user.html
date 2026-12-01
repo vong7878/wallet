@@ -84,7 +84,11 @@
     font-weight: 600;
     transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
   }
-  button:active { transform: scale(0.98); }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  button:active:not(:disabled) { transform: scale(0.98); }
   .btn-primary {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     border: none;
@@ -523,7 +527,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         <div class="recv-box" id="paymentReceivingBox">
           <div class="recv-row">
             <span class="hint">ຊື່ບັນຊີ (Account Name):</span>
-            <strong id="recvAccountName">VongTrade Official</strong>
+            <strong id="recvAccountName">VongTrade Official (LAK)</strong>
           </div>
           <div class="recv-row">
             <span class="hint">ເລກບັນຊີ / ທີ່ຢູ່ກະເປົ໋າ:</span>
@@ -865,7 +869,7 @@ const DEFAULT_CHANNEL_RATES = {
   "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USD" }
 };
 
-const PAYMENT_RECEIVING_ACCOUNTS = {
+const DEFAULT_RECEIVING_ACCOUNTS = {
   "BCEL / Bank Transfer": {
     accountName: "VongTrade Official (LAK)",
     accountNumber: "010-12-XXXX-XXXX-XXX",
@@ -1211,7 +1215,8 @@ const sharedState = {
   users: {},
   requests: [],
   globalPositions: [],
-  channelRates: { ...DEFAULT_CHANNEL_RATES }
+  channelRates: { ...DEFAULT_CHANNEL_RATES },
+  receivingAccounts: { ...DEFAULT_RECEIVING_ACCOUNTS }
 };
 
 let currentSlipBase64 = "";
@@ -1219,8 +1224,10 @@ let currentGoogleUser = null;
 let realtimeChannel = null;
 let sheetsPollTimer = null;
 let isApplyingRemoteSync = false;
+let isSubmittingOrder = false;
 let isLiveGlobalFeed = false;
 let lastKnownBalances = { uid: "", real: null, demo: null };
+const recentlyClosedIds = new Map();
 
 const auth = (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length)
   ? firebase.auth()
@@ -1338,6 +1345,13 @@ function showToast(msg) {
   setTimeout(() => el.remove(), 4200);
 }
 
+function setOrderButtonsDisabled(disabled) {
+  const pBtn = document.getElementById("gmPrimaryActionBtn");
+  const sBtn = document.getElementById("gmSecondaryActionBtn");
+  if (pBtn) pBtn.disabled = Boolean(disabled);
+  if (sBtn) sBtn.disabled = Boolean(disabled);
+}
+
 function copyReceivingField(elId) {
   const el = document.getElementById(elId);
   if (!el) return;
@@ -1347,6 +1361,16 @@ function copyReceivingField(elId) {
     navigator.clipboard.writeText(text).catch(() => {});
   }
   showToast(t("copiedToast") + text);
+}
+
+function getReceivingAccountForMethod(method) {
+  const m = String(method || "");
+  const map = sharedState.receivingAccounts || DEFAULT_RECEIVING_ACCOUNTS;
+  if (map[m]) return map[m];
+  if (m.includes("VND") || m.includes("VN Bank")) return map["VietQR / VN Bank (VND)"] || DEFAULT_RECEIVING_ACCOUNTS["VietQR / VN Bank (VND)"];
+  if (m.includes("PromptPay")) return map["QR PromptPay / VietQR"] || DEFAULT_RECEIVING_ACCOUNTS["QR PromptPay / VietQR"];
+  if (m.includes("USDT")) return map["USDT (TRC20 / BEP20)"] || DEFAULT_RECEIVING_ACCOUNTS["USDT (TRC20 / BEP20)"];
+  return map["BCEL / Bank Transfer"] || DEFAULT_RECEIVING_ACCOUNTS["BCEL / Bank Transfer"];
 }
 
 function renderReceivingAccountBox() {
@@ -1359,7 +1383,7 @@ function renderReceivingAccountBox() {
 
   const method = methodEl ? methodEl.value : "BCEL / Bank Transfer";
   const isWithdraw = typeEl && typeEl.value === "withdraw";
-  const info = PAYMENT_RECEIVING_ACCOUNTS[method] || PAYMENT_RECEIVING_ACCOUNTS["BCEL / Bank Transfer"];
+  const info = getReceivingAccountForMethod(method);
 
   if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
   if (nameEl) nameEl.textContent = info.accountName;
@@ -1414,7 +1438,7 @@ function setAppLockedByGoogleAuth(isAuthenticated) {
 }
 
 function broadcastLocalStateSync() {
-  if (isApplyingRemoteSync) return;
+  if (isApplyingRemoteSync || isSubmittingOrder) return;
   try {
     if (realtimeChannel && typeof realtimeChannel.postMessage === "function") {
       realtimeChannel.postMessage({
@@ -1425,7 +1449,8 @@ function broadcastLocalStateSync() {
           users: sharedState.users,
           requests: sharedState.requests,
           globalPositions: sharedState.globalPositions,
-          channelRates: sharedState.channelRates
+          channelRates: sharedState.channelRates,
+          receivingAccounts: sharedState.receivingAccounts
         },
         sentAt: Date.now()
       });
@@ -1441,7 +1466,8 @@ function saveSharedState() {
       users: sharedState.users,
       requests: sharedState.requests,
       globalPositions: sharedState.globalPositions,
-      channelRates: sharedState.channelRates
+      channelRates: sharedState.channelRates,
+      receivingAccounts: sharedState.receivingAccounts
     }));
   } catch (_) {}
   broadcastLocalStateSync();
@@ -1456,6 +1482,9 @@ function loadSharedState() {
     if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
     if (parsed.channelRates && typeof parsed.channelRates === "object") {
       sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
+    }
+    if (parsed.receivingAccounts && typeof parsed.receivingAccounts === "object") {
+      sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...parsed.receivingAccounts };
     }
     if (parsed.users) {
       const cleanUsers = {};
@@ -1593,7 +1622,7 @@ function detectAndNotifyBalanceChange() {
       card.classList.add("bal-flash");
       setTimeout(() => card.classList.remove("bal-flash"), 1600);
     }
-    if (isApplyingRemoteSync) {
+    if (isApplyingRemoteSync && !isSubmittingOrder) {
       showToast(`${t("balanceUpdatedToast")}REAL $${curReal.toFixed(2)}`);
     }
   }
@@ -1604,7 +1633,7 @@ function detectAndNotifyBalanceChange() {
       card.classList.add("bal-flash");
       setTimeout(() => card.classList.remove("bal-flash"), 1600);
     }
-    if (isApplyingRemoteSync) {
+    if (isApplyingRemoteSync && !isSubmittingOrder) {
       showToast(`${t("balanceUpdatedToast")}DEMO $${curDemo.toFixed(2)}`);
     }
   }
@@ -1617,6 +1646,7 @@ function initBroadcastRealtimeSync(onUpdate) {
     if (realtimeChannel) realtimeChannel.close();
     realtimeChannel = new BroadcastChannel(REALTIME_CHANNEL_NAME);
     realtimeChannel.onmessage = (event) => {
+      if (isSubmittingOrder) return;
       const msg = event.data;
       if (!msg || msg.type !== "STATE_SYNC" || !msg.payload) return;
       isApplyingRemoteSync = true;
@@ -1624,6 +1654,9 @@ function initBroadcastRealtimeSync(onUpdate) {
       if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
       if (msg.payload.channelRates && typeof msg.payload.channelRates === "object") {
         sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
+      }
+      if (msg.payload.receivingAccounts && typeof msg.payload.receivingAccounts === "object") {
+        sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...msg.payload.receivingAccounts };
       }
       if (msg.payload.users) {
         const cleanUsers = {};
@@ -1636,7 +1669,12 @@ function initBroadcastRealtimeSync(onUpdate) {
         sharedState.requests = msg.payload.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
       }
       if (Array.isArray(msg.payload.globalPositions)) {
-        sharedState.globalPositions = msg.payload.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
+        const nowTs = Date.now();
+        sharedState.globalPositions = msg.payload.globalPositions.filter((p) => {
+          if (!p || !p.id || !String(p.uid || "").startsWith("google_")) return false;
+          const closedAt = recentlyClosedIds.get(p.id);
+          return !(closedAt && nowTs - closedAt < 30000);
+        });
       }
       saveSharedState();
       detectAndNotifyBalanceChange();
@@ -1692,18 +1730,21 @@ async function deletePositionFromSheets(posId) {
 }
 
 async function syncFromGoogleSheets(onUpdate) {
-  if (!SHEETS_WEB_APP_URL) {
-    setSyncBadge("Local Real-Time Sync", false);
+  if (!SHEETS_WEB_APP_URL || isSubmittingOrder) {
+    if (!SHEETS_WEB_APP_URL) setSyncBadge("Local Real-Time Sync", false);
     return;
   }
   try {
     const res = await fetch(`${SHEETS_WEB_APP_URL}?action=syncAll&t=${Date.now()}`, { cache: "no-store" });
     const data = await res.json();
-    if (!data || !data.ok) return;
+    if (!data || !data.ok || isSubmittingOrder) return;
 
     isApplyingRemoteSync = true;
     if (data.channelRates && typeof data.channelRates === "object") {
       sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...data.channelRates };
+    }
+    if (data.receivingAccounts && typeof data.receivingAccounts === "object") {
+      sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...data.receivingAccounts };
     }
     if (Array.isArray(data.requests)) {
       sharedState.requests = data.requests
@@ -1730,8 +1771,17 @@ async function syncFromGoogleSheets(onUpdate) {
       });
     }
     if (Array.isArray(data.positions)) {
+      const nowTs = Date.now();
+      for (const [idKey, tsVal] of recentlyClosedIds.entries()) {
+        if (nowTs - tsVal > 30000) recentlyClosedIds.delete(idKey);
+      }
+
       const remotePos = data.positions
-        .filter((p) => p && (p.id || p.coin) && String(p.uid || "").startsWith("google_"))
+        .filter((p) => {
+          if (!p || !p.id || !String(p.uid || "").startsWith("google_")) return false;
+          const closedAt = recentlyClosedIds.get(String(p.id));
+          return !(closedAt && nowTs - closedAt < 30000);
+        })
         .map((p) => ({
           ...p,
           size: Number(p.size || 0),
@@ -1741,11 +1791,12 @@ async function syncFromGoogleSheets(onUpdate) {
         }));
 
       const remoteIds = new Set(remotePos.map((p) => p.id));
-      const recentLocalOnly = (sharedState.globalPositions || []).filter(
-        (p) => p && p.id && !remoteIds.has(p.id) && (Date.now() - Number(p.createdAt || 0) < 15000)
+      // ຮັກສາອໍເດີທີ່ຫາກໍເປີດໃນເຄື່ອງພາຍໃນ 30 ວິນາທີ ບໍ່ໃຫ້ຖືກ Poll ຂຽນທັບ/ປິດເອງ
+      const pendingSyncPos = (sharedState.globalPositions || []).filter(
+        (p) => p && p.id && !remoteIds.has(p.id) && !recentlyClosedIds.has(p.id) && (nowTs - Number(p.createdAt || 0) < 30000)
       );
 
-      sharedState.globalPositions = [...recentLocalOnly, ...remotePos]
+      sharedState.globalPositions = [...pendingSyncPos, ...remotePos]
         .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     saveSharedState();
@@ -1778,6 +1829,7 @@ function initSheetsSync(onUpdate) {
 }
 
 window.addEventListener("storage", (e) => {
+  if (isSubmittingOrder) return;
   if (e.key === SHARED_STORAGE_KEY && e.newValue) {
     isApplyingRemoteSync = true;
     loadSharedState();
@@ -2263,96 +2315,119 @@ function computePositionPnL(pos) {
 }
 
 async function executeGlobalModeOrder(directionOverride) {
+  if (isSubmittingOrder) return;
   if (!requireGoogleLogin()) return;
-  const uid = ensureGoogleUser(getAuthenticatedUid());
-  const walletKey = sharedState.walletMode === "demo" ? "demo" : "real";
-  const mode = document.getElementById("gmModeSelect").value || "spot";
-  const size = Number(document.getElementById("gmOrderSizeInput").value);
-  if (!size || size <= 0) return;
 
-  const feeRate = getActiveFeeRate();
-  const feeUsd = Number((size * feeRate).toFixed(4));
-  const totalDeduction = Number((size + feeUsd).toFixed(4));
+  isSubmittingOrder = true;
+  setOrderButtonsDisabled(true);
 
-  const bal = Number((sharedState.users[uid] && sharedState.users[uid][walletKey]) || 0);
-  if (totalDeduction > bal) {
-    showToast(t("insufficientToast"));
-    return;
+  try {
+    const uid = ensureGoogleUser(getAuthenticatedUid());
+    const walletKey = sharedState.walletMode === "demo" ? "demo" : "real";
+    const mode = document.getElementById("gmModeSelect").value || "spot";
+    const size = Number(document.getElementById("gmOrderSizeInput").value);
+    if (!size || size <= 0) return;
+
+    const feeRate = getActiveFeeRate();
+    const feeUsd = Number((size * feeRate).toFixed(4));
+    const totalDeduction = Number((size + feeUsd).toFixed(4));
+
+    const bal = Number((sharedState.users[uid] && sharedState.users[uid][walletKey]) || 0);
+    if (totalDeduction > bal) {
+      showToast(t("insufficientToast"));
+      return;
+    }
+
+    const coin = getSelectedCoinObj();
+    let side = directionOverride || "BUY";
+    let extra = "";
+
+    if (mode === "futures") {
+      const lev = document.getElementById("gmLeverageSelect").value;
+      side = directionOverride === "SHORT" ? "SHORT" : "LONG";
+      extra = `${lev}x Leverage`;
+    } else if (mode === "options") {
+      const optDir = directionOverride === "PUT" ? "PUT" : document.getElementById("gmOptionDirSelect").value;
+      const exp = document.getElementById("gmExpirySelect").value;
+      side = optDir;
+      extra = `Expiry ${exp}`;
+    } else if (mode === "copy") {
+      const trader = document.getElementById("gmTraderSelect").value;
+      side = "COPY";
+      extra = trader;
+    } else if (mode === "bot") {
+      const bType = document.getElementById("gmBotTypeSelect").value;
+      const step = document.getElementById("gmGridStepInput").value;
+      side = "BOT";
+      extra = `${bType} (${step}%)`;
+    } else {
+      side = directionOverride === "SELL" ? "SELL" : "BUY";
+      const coinQty = (size / coin.price).toFixed(6);
+      extra = `${walletKey.toUpperCase()} Spot (${coinQty} ${coin.sym})`;
+    }
+
+    const posItem = {
+      id: "gpos_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      uid,
+      walletMode: walletKey,
+      mode,
+      coin: coin.sym,
+      side,
+      size,
+      fee: feeUsd,
+      entryPrice: coin.price,
+      extra,
+      createdAt: Date.now()
+    };
+
+    recentlyClosedIds.delete(posItem.id);
+    sharedState.users[uid][walletKey] = Number((bal - totalDeduction).toFixed(4));
+    sharedState.globalPositions.unshift(posItem);
+    saveSharedState();
+    renderUserAll();
+
+    await syncUserWalletToSheets(uid, sharedState.users[uid]);
+    await syncPositionToSheets(posItem);
+    showToast(`${t("gmOrderSuccess")} (Fee: $${feeUsd.toFixed(4)})`);
+  } finally {
+    isSubmittingOrder = false;
+    setOrderButtonsDisabled(false);
   }
-
-  const coin = getSelectedCoinObj();
-  let side = directionOverride || "BUY";
-  let extra = "";
-
-  if (mode === "futures") {
-    const lev = document.getElementById("gmLeverageSelect").value;
-    side = directionOverride === "SHORT" ? "SHORT" : "LONG";
-    extra = `${lev}x Leverage`;
-  } else if (mode === "options") {
-    const optDir = directionOverride === "PUT" ? "PUT" : document.getElementById("gmOptionDirSelect").value;
-    const exp = document.getElementById("gmExpirySelect").value;
-    side = optDir;
-    extra = `Expiry ${exp}`;
-  } else if (mode === "copy") {
-    const trader = document.getElementById("gmTraderSelect").value;
-    side = "COPY";
-    extra = trader;
-  } else if (mode === "bot") {
-    const bType = document.getElementById("gmBotTypeSelect").value;
-    const step = document.getElementById("gmGridStepInput").value;
-    side = "BOT";
-    extra = `${bType} (${step}%)`;
-  } else {
-    side = directionOverride === "SELL" ? "SELL" : "BUY";
-    const coinQty = (size / coin.price).toFixed(6);
-    extra = `${walletKey.toUpperCase()} Spot (${coinQty} ${coin.sym})`;
-  }
-
-  sharedState.users[uid][walletKey] = Number((bal - totalDeduction).toFixed(4));
-  const posItem = {
-    id: "gpos_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    uid,
-    walletMode: walletKey,
-    mode,
-    coin: coin.sym,
-    side,
-    size,
-    fee: feeUsd,
-    entryPrice: coin.price,
-    extra,
-    createdAt: Date.now()
-  };
-  sharedState.globalPositions.unshift(posItem);
-
-  saveSharedState();
-  await syncUserWalletToSheets(uid, sharedState.users[uid]);
-  await syncPositionToSheets(posItem);
-  showToast(`${t("gmOrderSuccess")} (Fee: $${feeUsd.toFixed(4)})`);
-  renderUserAll();
 }
 
 async function closeGlobalPosition(posId) {
+  if (isSubmittingOrder) return;
   if (!requireGoogleLogin()) return;
+
   const idx = sharedState.globalPositions.findIndex((p) => p.id === posId);
   if (idx === -1) return;
   const pos = sharedState.globalPositions[idx];
   const uid = ensureGoogleUser(getAuthenticatedUid());
   if (pos.uid !== uid) return;
 
-  const { pnlUsd } = computePositionPnL(pos);
-  const wKey = pos.walletMode === "demo" ? "demo" : "real";
-  const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
-  const payout = Math.max(0, Number(pos.size || 0) + pnlUsd);
+  isSubmittingOrder = true;
+  setOrderButtonsDisabled(true);
 
-  sharedState.users[uid][wKey] = Number((curBal + payout).toFixed(4));
-  sharedState.globalPositions.splice(idx, 1);
+  try {
+    recentlyClosedIds.set(posId, Date.now());
+    const { pnlUsd } = computePositionPnL(pos);
+    const wKey = pos.walletMode === "demo" ? "demo" : "real";
+    const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
+    const payout = Math.max(0, Number(pos.size || 0) + pnlUsd);
 
-  saveSharedState();
-  await syncUserWalletToSheets(uid, sharedState.users[uid]);
-  await deletePositionFromSheets(posId);
-  const pnlSign = pnlUsd >= 0 ? "+" : "";
-  showToast(`${t("gmPositionClosed")} (${pnlSign}$${pnlUsd.toFixed(2)})`);
-  renderUserAll();
+    sharedState.users[uid][wKey] = Number((curBal + payout).toFixed(4));
+    sharedState.globalPositions.splice(idx, 1);
+    saveSharedState();
+    renderUserAll();
+
+    await syncUserWalletToSheets(uid, sharedState.users[uid]);
+    await deletePositionFromSheets(posId);
+    const pnlSign = pnlUsd >= 0 ? "+" : "";
+    showToast(`${t("gmPositionClosed")} (${pnlSign}$${pnlUsd.toFixed(2)})`);
+  } finally {
+    isSubmittingOrder = false;
+    setOrderButtonsDisabled(false);
+  }
 }
 
 function renderGlobalPositions() {
