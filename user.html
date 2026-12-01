@@ -292,13 +292,13 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         <div style="display:flex;gap:8px;align-items:flex-end;">
           <label style="flex:1;">
             <span data-i18n="userRoomLabel">User Room / Account</span>
-            <select id="userRoomSelect"></select>
+            <select id="userRoomSelect" disabled></select>
           </label>
-          <button id="addUserRoomBtn" class="btn-ghost" type="button" data-i18n="addRoomBtn">+ Add Room</button>
+          <button id="addUserRoomBtn" class="btn-ghost" type="button" style="display:none;" data-i18n="addRoomBtn">+ Add Room</button>
         </div>
         <label>
           <span data-i18n="userIdLabel">User ID / Username</span>
-          <input id="userIdInput" type="text" value="user_saisathone" />
+          <input id="userIdInput" type="text" value="google_guest" readonly />
         </label>
       </div>
       <div class="balance-box">
@@ -562,14 +562,14 @@ const I18N = {
     modeReal: "ກະເປົາ REAL",
     modeDemo: "ກະເປົາ DEMO",
     userWalletTitle: "ຂໍ້ມູນບັນຊີ & ຍອດເງິນ",
-    userRoomLabel: "ຫ້ອງຜູ້ໃຊ້ / ບັນຊີ (User Room)",
+    userRoomLabel: "ບັນຊີ Google ທີ່ເຊື່ອມຕໍ່",
     addRoomBtn: "+ ເພີ່ມຫ້ອງ",
-    roomBadgePrefix: "ຫ້ອງ: ",
+    roomBadgePrefix: "ບັນຊີ: ",
     newRoomPrompt: "ປ້ອນຊື່ຫ້ອງ / ລະຫັດຜູ້ໃຊ້ໃໝ່ (ເຊັ່ນ user_room_02):",
-    userIdLabel: "ລະຫັດຜູ້ໃຊ້ / ຊື່ບັນຊີ",
+    userIdLabel: "ລະຫັດບັນຊີ Google (Google UID)",
     realBalanceLabel: "ຍອດເງິນ REAL (USD)",
     demoBalanceLabel: "ຍອດເງິນ DEMO (USD)",
-    balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ.",
+    balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ. ໃຊ້ງານໄດ້ສະເພາະບັນຊີ Google ເທົ່ານັ້ນ.",
     submitRequestTitle: "ສົ່ງຄຳຂໍຝາກ-ຖອນ ພ້ອມແນບບິນ",
     typeLabel: "ປະເພດລາຍການ",
     typeDeposit: "ຝາກເງິນ (Deposit)",
@@ -595,7 +595,7 @@ const I18N = {
     insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ.",
     googleSignInBtn: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google",
     googleSignOutBtn: "ອອກຈາກລະບົບ",
-    notSignedIn: "ຍັງບໍ່ໄດ້ເຂົ້າສູ່ລະບົບ Google",
+    notSignedIn: "ກະລຸນາເຂົ້າສູ່ລະບົບດ້ວຍ Google ກ່ອນ",
     signedInAs: "ເຂົ້າສູ່ລະບົບແລ້ວ: ",
     googleLoginSuccess: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google ສຳເລັດແລ້ວ",
     googleLoginFail: "ເຂົ້າສູ່ລະບົບດ້ວຍ Google ບໍ່ສຳເລັດ",
@@ -640,14 +640,14 @@ const I18N = {
     modeReal: "กระเป๋า REAL",
     modeDemo: "กระเป๋า DEMO",
     userWalletTitle: "ข้อมูลบัญชี & ยอดคงเหลือ",
-    userRoomLabel: "ห้องผู้ใช้ / บัญชี (User Room)",
+    userRoomLabel: "บัญชี Google ที่เชื่อมต่อ",
     addRoomBtn: "+ เพิ่มห้อง",
-    roomBadgePrefix: "ห้อง: ",
+    roomBadgePrefix: "บัญชี: ",
     newRoomPrompt: "กรอกชื่อห้อง / รหัสผู้ใช้ใหม่ (เช่น user_room_02):",
-    userIdLabel: "รหัสผู้ใช้ / ชื่อบัญชี",
+    userIdLabel: "รหัสบัญชี Google (Google UID)",
     realBalanceLabel: "ยอดเงิน REAL (USD)",
     demoBalanceLabel: "ยอดเงิน DEMO (USD)",
-    balanceRuleHint: "รายการฝาก-ถอนจะค้างสถานะ PENDING จนกว่าแอดมินจะตรวจสลิปและอนุมัติ",
+    balanceRuleHint: "รายการฝาก-ถอนจะค้างสถานะ PENDING จนกว่าแอดมินจะตรวจสลิปและอนุมัติ ใช้งานได้เฉพาะบัญชี Google เท่านั้น",
     submitRequestTitle: "ส่งคำขอฝาก-ถอน พร้อมแนบสลิป",
     typeLabel: "ประเภทรายการ",
     typeDeposit: "ฝากเงิน (Deposit)",
@@ -673,7 +673,7 @@ const I18N = {
     insufficientToast: "ยอดเงินไม่เพียงพอ",
     googleSignInBtn: "เข้าสู่ระบบด้วย Google",
     googleSignOutBtn: "ออกจากระบบ",
-    notSignedIn: "ยังไม่ได้เข้าสู่ระบบ Google",
+    notSignedIn: "กรุณาเข้าสู่ระบบด้วย Google ก่อน",
     signedInAs: "เข้าสู่ระบบแล้ว: ",
     googleLoginSuccess: "เข้าสู่ระบบด้วย Google สำเร็จแล้ว",
     googleLoginFail: "เข้าสู่ระบบด้วย Google ไม่สำเร็จ",
@@ -718,14 +718,14 @@ const I18N = {
     modeReal: "Ví REAL",
     modeDemo: "Ví DEMO",
     userWalletTitle: "Tài khoản & Số dư",
-    userRoomLabel: "Phòng người dùng / Tài khoản (User Room)",
+    userRoomLabel: "Tài khoản Google đã liên kết",
     addRoomBtn: "+ Thêm phòng",
-    roomBadgePrefix: "Phòng: ",
+    roomBadgePrefix: "Tài khoản: ",
     newRoomPrompt: "Nhập tên phòng / mã người dùng mới (vd: user_room_02):",
-    userIdLabel: "Mã người dùng / Tên tài khoản",
+    userIdLabel: "Mã tài khoản Google (Google UID)",
     realBalanceLabel: "Số dư REAL (USD)",
     demoBalanceLabel: "Số dư DEMO (USD)",
-    balanceRuleHint: "Yêu cầu nạp/rút ở trạng thái PENDING cho đến khi Admin kiểm tra biên lai và duyệt.",
+    balanceRuleHint: "Yêu cầu nạp/rút ở trạng thái PENDING cho đến khi Admin kiểm tra biên lai và duyệt. Chỉ hỗ trợ đăng nhập Google.",
     submitRequestTitle: "Gửi yêu cầu Nạp/Rút + Biên lai",
     typeLabel: "Loại giao dịch",
     typeDeposit: "Nạp tiền (Deposit)",
@@ -751,7 +751,7 @@ const I18N = {
     insufficientToast: "Số dư không đủ.",
     googleSignInBtn: "Đăng nhập bằng Google",
     googleSignOutBtn: "Đăng xuất",
-    notSignedIn: "Chưa đăng nhập Google",
+    notSignedIn: "Vui lòng đăng nhập bằng Google trước",
     signedInAs: "Đã đăng nhập: ",
     googleLoginSuccess: "Đăng nhập Google thành công",
     googleLoginFail: "Đăng nhập Google thất bại",
@@ -796,14 +796,14 @@ const I18N = {
     modeReal: "REAL Wallet",
     modeDemo: "DEMO Wallet",
     userWalletTitle: "Account & Balances",
-    userRoomLabel: "User Room / Account",
+    userRoomLabel: "Linked Google Account",
     addRoomBtn: "+ Add Room",
-    roomBadgePrefix: "Room: ",
+    roomBadgePrefix: "Account: ",
     newRoomPrompt: "Enter new User Room / ID (e.g. user_room_02):",
-    userIdLabel: "User ID / Username",
+    userIdLabel: "Google Account ID (Google UID)",
     realBalanceLabel: "REAL Balance (USD)",
     demoBalanceLabel: "DEMO Balance (USD)",
-    balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves.",
+    balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves. Google Sign-In only.",
     submitRequestTitle: "Submit Deposit / Withdraw + Slip",
     typeLabel: "Transaction Type",
     typeDeposit: "Deposit",
@@ -829,7 +829,7 @@ const I18N = {
     insufficientToast: "Insufficient balance.",
     googleSignInBtn: "Sign in with Google",
     googleSignOutBtn: "Sign out",
-    notSignedIn: "Not signed in with Google",
+    notSignedIn: "Please sign in with Google first",
     signedInAs: "Signed in: ",
     googleLoginSuccess: "Signed in with Google",
     googleLoginFail: "Google Sign-In failed",
@@ -874,14 +874,14 @@ const I18N = {
     modeReal: "真实钱包 REAL",
     modeDemo: "模拟钱包 DEMO",
     userWalletTitle: "账户信息与余额",
-    userRoomLabel: "用户房间 / 账号 (User Room)",
+    userRoomLabel: "已绑定 Google 账号",
     addRoomBtn: "+ 添加房间",
-    roomBadgePrefix: "房间：",
+    roomBadgePrefix: "账号：",
     newRoomPrompt: "输入新的用户房间 / ID（例如 user_room_02）：",
-    userIdLabel: "用户 ID / 用户名",
+    userIdLabel: "Google 账号 ID (Google UID)",
     realBalanceLabel: "真实余额 REAL (USD)",
     demoBalanceLabel: "模拟余额 DEMO (USD)",
-    balanceRuleHint: "充值与提现将保持 PENDING 状态，直至管理员核对凭证并批准。",
+    balanceRuleHint: "充值与提现将保持 PENDING 状态，直至管理员核对凭证并批准。仅限 Google 登录。",
     submitRequestTitle: "提交充提申请并上传凭证",
     typeLabel: "交易类型",
     typeDeposit: "充值 (Deposit)",
@@ -907,7 +907,7 @@ const I18N = {
     insufficientToast: "余额不足。",
     googleSignInBtn: "使用 Google 登录",
     googleSignOutBtn: "退出登录",
-    notSignedIn: "尚未登录 Google",
+    notSignedIn: "请先使用 Google 登录",
     signedInAs: "已登录：",
     googleLoginSuccess: "Google 登录成功",
     googleLoginFail: "Google 登录失败",
@@ -952,14 +952,14 @@ const I18N = {
     modeReal: "실거래 지갑 REAL",
     modeDemo: "모의 지갑 DEMO",
     userWalletTitle: "계정 및 잔액",
-    userRoomLabel: "사용자 룸 / 계정 (User Room)",
+    userRoomLabel: "연결된 Google 계정",
     addRoomBtn: "+ 룸 추가",
-    roomBadgePrefix: "룸: ",
+    roomBadgePrefix: "계정: ",
     newRoomPrompt: "새 사용자 룸 / ID 입력 (예: user_room_02):",
-    userIdLabel: "사용자 ID / 계정명",
+    userIdLabel: "Google 계정 ID (Google UID)",
     realBalanceLabel: "실거래 잔액 REAL (USD)",
     demoBalanceLabel: "모의 잔액 DEMO (USD)",
-    balanceRuleHint: "입출금 요청은 관리자가 이체 증빙을 확인하고 승인할 때까지 PENDING 상태로 유지됩니다.",
+    balanceRuleHint: "입출금 요청은 관리자가 이체 증빙을 확인하고 승인할 때까지 PENDING 상태로 유지됩니다. Google 로그인만 허용됩니다.",
     submitRequestTitle: "입출금 요청 및 증빙 업로드",
     typeLabel: "거래 유형",
     typeDeposit: "입금 (Deposit)",
@@ -985,7 +985,7 @@ const I18N = {
     insufficientToast: "잔액이 부족합니다.",
     googleSignInBtn: "Google로 로그인",
     googleSignOutBtn: "로그아웃",
-    notSignedIn: "Google 로그인 안 됨",
+    notSignedIn: "먼저 Google로 로그인하세요",
     signedInAs: "로그인됨: ",
     googleLoginSuccess: "Google 로그인 성공",
     googleLoginFail: "Google 로그인 실패",
@@ -1030,9 +1030,7 @@ const I18N = {
 const sharedState = {
   lang: "lo",
   walletMode: "real",
-  users: {
-    user_saisathone: { real: 250.0, demo: 10000.0 }
-  },
+  users: {},
   requests: [],
   globalPositions: []
 };
@@ -1160,12 +1158,50 @@ function showToast(msg) {
   setTimeout(() => el.remove(), 4200);
 }
 
-function ensureUser(uid) {
-  const clean = (uid || "guest_user").trim();
+function getAuthenticatedUid() {
+  if (!currentGoogleUser || !currentGoogleUser.uid) return "";
+  return "google_" + String(currentGoogleUser.uid).trim();
+}
+
+function ensureGoogleUser(uid) {
+  const clean = String(uid || "").trim();
+  if (!clean.startsWith("google_")) return "";
   if (!sharedState.users[clean]) {
     sharedState.users[clean] = { real: 0, demo: 10000 };
   }
   return clean;
+}
+
+function requireGoogleLogin() {
+  const uid = getAuthenticatedUid();
+  if (!uid) {
+    showToast(t("notSignedIn"));
+    return false;
+  }
+  ensureGoogleUser(uid);
+  return true;
+}
+
+function setAppLockedByGoogleAuth(isAuthenticated) {
+  const mainEl = document.querySelector("main.container");
+  const uidInput = document.getElementById("userIdInput");
+  const roomSelect = document.getElementById("userRoomSelect");
+  const addRoomBtn = document.getElementById("addUserRoomBtn");
+
+  if (mainEl) {
+    mainEl.style.opacity = isAuthenticated ? "1" : "0.35";
+    mainEl.style.pointerEvents = isAuthenticated ? "auto" : "none";
+  }
+  if (uidInput) {
+    uidInput.readOnly = true;
+    if (!isAuthenticated) uidInput.value = "google_not_signed_in";
+  }
+  if (roomSelect) {
+    roomSelect.disabled = true;
+  }
+  if (addRoomBtn) {
+    addRoomBtn.style.display = "none";
+  }
 }
 
 function broadcastLocalStateSync() {
@@ -1207,9 +1243,19 @@ function loadSharedState() {
     const parsed = JSON.parse(raw);
     if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
     if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
-    if (parsed.users) sharedState.users = parsed.users;
-    if (Array.isArray(parsed.requests)) sharedState.requests = parsed.requests;
-    if (Array.isArray(parsed.globalPositions)) sharedState.globalPositions = parsed.globalPositions;
+    if (parsed.users) {
+      const cleanUsers = {};
+      Object.keys(parsed.users).forEach((k) => {
+        if (String(k).startsWith("google_")) cleanUsers[k] = parsed.users[k];
+      });
+      sharedState.users = cleanUsers;
+    }
+    if (Array.isArray(parsed.requests)) {
+      sharedState.requests = parsed.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
+    }
+    if (Array.isArray(parsed.globalPositions)) {
+      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
+    }
   } catch (_) {}
 }
 
@@ -1237,9 +1283,19 @@ function initBroadcastRealtimeSync(onUpdate) {
       isApplyingRemoteSync = true;
       if (msg.payload.lang && I18N[msg.payload.lang]) sharedState.lang = msg.payload.lang;
       if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
-      if (msg.payload.users) sharedState.users = msg.payload.users;
-      if (Array.isArray(msg.payload.requests)) sharedState.requests = msg.payload.requests;
-      if (Array.isArray(msg.payload.globalPositions)) sharedState.globalPositions = msg.payload.globalPositions;
+      if (msg.payload.users) {
+        const cleanUsers = {};
+        Object.keys(msg.payload.users).forEach((k) => {
+          if (String(k).startsWith("google_")) cleanUsers[k] = msg.payload.users[k];
+        });
+        sharedState.users = cleanUsers;
+      }
+      if (Array.isArray(msg.payload.requests)) {
+        sharedState.requests = msg.payload.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
+      }
+      if (Array.isArray(msg.payload.globalPositions)) {
+        sharedState.globalPositions = msg.payload.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
+      }
       saveSharedState();
       if (typeof onUpdate === "function") onUpdate();
       isApplyingRemoteSync = false;
@@ -1263,11 +1319,12 @@ async function sheetsPost(payload) {
 }
 
 async function syncUserWalletToSheets(uid, walletObj) {
-  if (!uid) return;
+  const cleanUid = ensureGoogleUser(uid);
+  if (!cleanUid) return;
   await sheetsPost({
     action: "upsertWallet",
     wallet: {
-      uid,
+      uid: cleanUid,
       real: Number(walletObj.real || 0),
       demo: Number(walletObj.demo || 0),
       updatedAt: Date.now()
@@ -1276,7 +1333,7 @@ async function syncUserWalletToSheets(uid, walletObj) {
 }
 
 async function syncPositionToSheets(posItem) {
-  if (!posItem || !posItem.id) return;
+  if (!posItem || !posItem.id || !String(posItem.uid || "").startsWith("google_")) return;
   await sheetsPost({
     action: "addPosition",
     position: posItem
@@ -1304,7 +1361,7 @@ async function syncFromGoogleSheets(onUpdate) {
     isApplyingRemoteSync = true;
     if (Array.isArray(data.requests)) {
       sharedState.requests = data.requests
-        .filter((r) => r && r.id)
+        .filter((r) => r && r.id && String(r.uid || "").startsWith("google_"))
         .map((r) => ({
           ...r,
           amount: Number(r.amount || 0),
@@ -1318,6 +1375,7 @@ async function syncFromGoogleSheets(onUpdate) {
       data.wallets.forEach((w) => {
         if (!w || !w.uid) return;
         const uid = String(w.uid).trim();
+        if (!uid.startsWith("google_")) return;
         sharedState.users[uid] = {
           real: Number(w.real ?? 0),
           demo: Number(w.demo ?? 10000)
@@ -1325,14 +1383,21 @@ async function syncFromGoogleSheets(onUpdate) {
       });
     }
     if (Array.isArray(data.positions)) {
-      sharedState.globalPositions = data.positions
-        .filter((p) => p && (p.id || p.coin))
+      const remotePos = data.positions
+        .filter((p) => p && (p.id || p.coin) && String(p.uid || "").startsWith("google_"))
         .map((p) => ({
           ...p,
           size: Number(p.size || 0),
           entryPrice: Number(p.entryPrice || 0),
           createdAt: Number(p.createdAt || Date.now())
-        }))
+        }));
+
+      const remoteIds = new Set(remotePos.map((p) => p.id));
+      const recentLocalOnly = (sharedState.globalPositions || []).filter(
+        (p) => p && p.id && !remoteIds.has(p.id) && (Date.now() - Number(p.createdAt || 0) < 15000)
+      );
+
+      sharedState.globalPositions = [...recentLocalOnly, ...remotePos]
         .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     saveSharedState();
@@ -1426,15 +1491,20 @@ function renderGoogleAuthUI() {
   const inBtn = document.getElementById("googleSignInBtn");
   const outBtn = document.getElementById("googleSignOutBtn");
   const badge = document.getElementById("googleUserBadge");
-  if (currentGoogleUser) {
+  const isAuthed = Boolean(currentGoogleUser && currentGoogleUser.uid);
+
+  if (isAuthed) {
     if (inBtn) inBtn.style.display = "none";
     if (outBtn) outBtn.style.display = "inline-block";
-    if (badge) badge.textContent = t("signedInAs") + (currentGoogleUser.email || currentGoogleUser.displayName || currentGoogleUser.uid);
+    if (badge) {
+      badge.textContent = t("signedInAs") + (currentGoogleUser.email || currentGoogleUser.displayName || currentGoogleUser.uid);
+    }
   } else {
     if (inBtn) inBtn.style.display = "inline-block";
     if (outBtn) outBtn.style.display = "none";
     if (badge) badge.textContent = t("notSignedIn");
   }
+  setAppLockedByGoogleAuth(isAuthed);
 }
 
 async function signInWithGoogle() {
@@ -1444,10 +1514,11 @@ async function signInWithGoogle() {
   }
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
     const result = await auth.signInWithPopup(provider);
     const gUser = result.user;
     if (gUser) {
-      const uid = ensureUser("google_" + gUser.uid);
+      const uid = ensureGoogleUser("google_" + gUser.uid);
       document.getElementById("userIdInput").value = uid;
       saveSharedState();
       await syncUserWalletToSheets(uid, sharedState.users[uid]);
@@ -1471,7 +1542,7 @@ if (auth) {
   auth.onAuthStateChanged((user) => {
     currentGoogleUser = user || null;
     if (user) {
-      const uid = ensureUser("google_" + user.uid);
+      const uid = ensureGoogleUser("google_" + user.uid);
       document.getElementById("userIdInput").value = uid;
     }
     renderUserAll();
@@ -1480,16 +1551,24 @@ if (auth) {
 
 function syncUserRoomSelect() {
   const sel = document.getElementById("userRoomSelect");
-  const currentUid = ensureUser(document.getElementById("userIdInput").value);
-  const rooms = Object.keys(sharedState.users);
-  if (!rooms.includes(currentUid)) rooms.unshift(currentUid);
-  sel.innerHTML = rooms.map((r) => `<option value="${r.replace(/"/g, "&quot;")}">${t("roomBadgePrefix")}${r}</option>`).join("");
-  sel.value = currentUid;
+  const uid = getAuthenticatedUid();
+  if (!uid) {
+    sel.innerHTML = `<option value="">${t("notSignedIn")}</option>`;
+    return;
+  }
+  ensureGoogleUser(uid);
+  sel.innerHTML = `<option value="${uid}">${t("roomBadgePrefix")}${uid}</option>`;
+  sel.value = uid;
 }
 
 function renderBalances() {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  const u = sharedState.users[uid];
+  const uid = getAuthenticatedUid();
+  if (!uid) {
+    document.getElementById("realBalanceVal").textContent = "$0.00";
+    document.getElementById("demoBalanceVal").textContent = "$0.00";
+    return;
+  }
+  const u = sharedState.users[ensureGoogleUser(uid)];
   document.getElementById("realBalanceVal").textContent = "$" + Number(u.real || 0).toFixed(2);
   document.getElementById("demoBalanceVal").textContent = "$" + Number(u.demo || 0).toFixed(2);
 }
@@ -1500,8 +1579,12 @@ function renderSlipCell(slipBase64) {
 }
 
 function renderUserTable() {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
+  const uid = getAuthenticatedUid();
   const tbody = document.getElementById("userRequestsBody");
+  if (!uid) {
+    tbody.innerHTML = `<tr><td colspan="7" class="hint">${t("notSignedIn")}</td></tr>`;
+    return;
+  }
   const rows = sharedState.requests.filter((r) => r.uid === uid);
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="7" class="hint">${t("emptyText")}</td></tr>`;
@@ -1620,7 +1703,8 @@ function syncGlobalModeControls() {
 }
 
 async function executeGlobalModeOrder(directionOverride) {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
+  if (!requireGoogleLogin()) return;
+  const uid = ensureGoogleUser(getAuthenticatedUid());
   const walletKey = sharedState.walletMode === "demo" ? "demo" : "real";
   const mode = document.getElementById("gmModeSelect").value || "spot";
   const size = Number(document.getElementById("gmOrderSizeInput").value);
@@ -1682,10 +1766,12 @@ async function executeGlobalModeOrder(directionOverride) {
 }
 
 async function closeGlobalPosition(posId) {
+  if (!requireGoogleLogin()) return;
   const idx = sharedState.globalPositions.findIndex((p) => p.id === posId);
   if (idx === -1) return;
   const pos = sharedState.globalPositions[idx];
-  const uid = ensureUser(pos.uid);
+  const uid = ensureGoogleUser(getAuthenticatedUid());
+  if (pos.uid !== uid) return;
   const wKey = pos.walletMode === "demo" ? "demo" : "real";
   const curBal = Number((sharedState.users[uid] && sharedState.users[uid][wKey]) || 0);
   sharedState.users[uid][wKey] = Number((curBal + Number(pos.size || 0)).toFixed(2));
@@ -1701,7 +1787,12 @@ async function closeGlobalPosition(posId) {
 function renderGlobalPositions() {
   const tbody = document.getElementById("gmPositionsBody");
   const cntEl = document.getElementById("gmPositionsCount");
-  const uid = ensureUser(document.getElementById("userIdInput").value);
+  const uid = getAuthenticatedUid();
+  if (!uid) {
+    cntEl.textContent = "0";
+    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("notSignedIn")}</td></tr>`;
+    return;
+  }
   const list = (sharedState.globalPositions || []).filter((p) => p.uid === uid);
   cntEl.textContent = String(list.length);
   if (!list.length) {
@@ -1835,8 +1926,9 @@ function renderUserAll() {
   renderTop100Table();
 }
 
-async function createPaymentRequest({ uid, type, amount, method, accountInfo, slipBase64, walletMode }) {
-  const cleanUid = ensureUser(uid);
+async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
+  if (!requireGoogleLogin()) return;
+  const cleanUid = ensureGoogleUser(getAuthenticatedUid());
   const numAmount = Number(amount);
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
 
@@ -1881,27 +1973,8 @@ document.getElementById("walletModeSelect").addEventListener("change", (e) => {
   renderUserAll();
 });
 
-document.getElementById("userRoomSelect").addEventListener("change", (e) => {
-  document.getElementById("userIdInput").value = ensureUser(e.target.value);
-  renderUserAll();
-});
-
-document.getElementById("addUserRoomBtn").addEventListener("click", async () => {
-  const raw = window.prompt(t("newRoomPrompt"), "");
-  if (!raw || !raw.trim()) return;
-  const uid = ensureUser(raw.trim());
-  document.getElementById("userIdInput").value = uid;
-  saveSharedState();
-  await syncUserWalletToSheets(uid, sharedState.users[uid]);
-  renderUserAll();
-});
-
-document.getElementById("userIdInput").addEventListener("input", () => {
-  ensureUser(document.getElementById("userIdInput").value);
-  renderUserAll();
-});
-
 document.getElementById("txSlipFile").addEventListener("change", async (e) => {
+  if (!requireGoogleLogin()) return;
   const file = e.target.files && e.target.files[0];
   const preview = document.getElementById("slipPreview");
   if (!file) {
@@ -1917,8 +1990,8 @@ document.getElementById("txSlipFile").addEventListener("change", async (e) => {
 
 document.getElementById("paymentForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!requireGoogleLogin()) return;
   await createPaymentRequest({
-    uid: document.getElementById("userIdInput").value,
     type: document.getElementById("txType").value,
     amount: document.getElementById("txAmount").value,
     method: document.getElementById("txMethod").value,
@@ -1926,9 +1999,9 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
     slipBase64: currentSlipBase64,
     walletMode: sharedState.walletMode
   });
-  const keepUser = document.getElementById("userIdInput").value;
+  const keepUid = getAuthenticatedUid();
   e.target.reset();
-  document.getElementById("userIdInput").value = keepUser;
+  document.getElementById("userIdInput").value = keepUid || "google_not_signed_in";
   currentSlipBase64 = "";
   const preview = document.getElementById("slipPreview");
   preview.style.display = "none";
