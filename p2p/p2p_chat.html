@@ -52,7 +52,7 @@
         .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20">
+<body class="min-h-screen flex flex-col bg-white dark:bg-bgMain text-[#1e2329] dark:text-textPrimary pb-20">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
@@ -109,29 +109,29 @@
         </div>
     </main>
 
-   <!-- Bottom Navigation Bar -->
+    <!-- Bottom Navigation Bar -->
     <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
-            <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="users" class="w-4 h-4"></i>
                 <span>P2P</span>
             </a>
-            <a href="order.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <a href="order.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="file-clock" class="w-4 h-4"></i>
                 <span>ຄຳສັ່ງ</span>
             </a>
-            <button type="button" onclick="renderAdsList()" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+            <a href="my_ads.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="megaphone" class="w-4 h-4"></i>
                 <span>ໂຄສະນາ</span>
-            </button>
-            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            </a>
+            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
                 <div class="relative">
                     <i data-lucide="message-square" class="w-4 h-4"></i>
-                    <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
+                    <span id="bottom-unread-badge" class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
                 </div>
                 <span>ສົນທະນາ</span>
             </a>
-            <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary transition">
                 <i data-lucide="user" class="w-4 h-4"></i>
                 <span>ໂປຣໄຟລ໌</span>
             </a>
@@ -258,7 +258,6 @@
             ]
         };
 
-        // ສະແດງຂໍ້ຄວາມແຈ້ງເຕືອນ
         function showToast(msg, type = 'success') {
             const box = document.getElementById('toast-box');
             if (!box) return;
@@ -269,12 +268,10 @@
             setTimeout(() => el.remove(), 2500);
         }
 
-        // ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
         }
 
-        // ອັບເດດຈຳນວນຂໍ້ຄວາມທີ່ຍັງບໍ່ໄດ້ອ່ານ
         function updateUnreadBadge() {
             const totalUnread = chatState.rooms.reduce((sum, r) => sum + (r.unread || 0), 0);
             const badge = document.getElementById('bottom-unread-badge');
@@ -284,7 +281,6 @@
             }
         }
 
-        // ໝາຍວ່າອ່ານຂໍ້ຄວາມທັງໝົດແລ້ວ
         function markAllRead() {
             chatState.rooms.forEach(r => { r.unread = 0; });
             renderChatRooms();
@@ -300,7 +296,6 @@
             document.getElementById('new-chat-modal')?.classList.add('hidden');
         }
 
-        // ສ້າງຫ້ອງສົນທະນາໃໝ່
         function createChatRoom() {
             try {
                 const nameInp = document.getElementById('new-chat-name');
@@ -333,7 +328,6 @@
             }
         }
 
-        // ເປີດຫ້ອງສົນທະນາ
         function openChatRoom(roomId) {
             const room = chatState.rooms.find(r => r.id === roomId);
             if (!room) return;
@@ -374,7 +368,6 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        // ສົ່ງຂໍ້ຄວາມໃນຫ້ອງ
         function sendChatMessage(e) {
             e.preventDefault();
             const inp = document.getElementById('chat-msg-input');
@@ -389,7 +382,6 @@
             renderChatRooms();
         }
 
-        // ສະແດງລາຍຊື່ຫ້ອງຂໍ້ຄວາມ
         function renderChatRooms() {
             const list = document.getElementById('chat-rooms-list');
             if (!list) return;
