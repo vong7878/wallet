@@ -57,23 +57,23 @@
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-b border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto px-4 h-12 flex items-center justify-between gap-2">
-            <a href="p2p.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບໄປ P2P">
+            <a href="../p2p.html" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ກັບໄປ P2P">
                 <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </a>
 
             <h1 class="text-base font-extrabold text-[#1e2329] dark:text-textPrimary">ໂຄສະນາຂອງຂ້ອຍ</h1>
 
             <div class="flex items-center gap-2 text-[#1e2329] dark:text-textPrimary">
-                <button onclick="openCreateAdModal()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ສ້າງໂຄສະນາໃໝ່">
+                <button type="button" onclick="openCreateAdModal()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ສ້າງໂຄສະນາໃໝ່">
                     <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
-                <button onclick="showToast('ສະຖິຕິໂຄສະນາ ແລະ ຄ່າທຳນຽມ', 'success')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ລາຍງານ">
+                <button type="button" onclick="showToast('ສະຖິຕິໂຄສະນາ ແລະ ຄ່າທຳນຽມ', 'success')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ລາຍງານ">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                 </button>
-                <button onclick="showToast('ປະຫວັດໂຄສະນາ', 'success')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ປະຫວັດ">
+                <button type="button" onclick="showToast('ປະຫວັດໂຄສະນາ', 'success')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover transition" title="ປະຫວັດ">
                     <i data-lucide="file-clock" class="w-4 h-4"></i>
                 </button>
-                <button onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500 dark:text-textSecondary transition" title="ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ">
+                <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500 dark:text-textSecondary transition" title="ສະຫຼັບໂໝດມືດ/ສະຫວ່າງ">
                     <i data-lucide="sun-moon" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -122,11 +122,11 @@
     <!-- Bottom Navigation Bar -->
     <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
-            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+            <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
                 <i data-lucide="users" class="w-4 h-4"></i>
                 <span>P2P</span>
             </a>
-            <a href="p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
+            <a href="order.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
                 <i data-lucide="file-clock" class="w-4 h-4"></i>
                 <span>ຄຳສັ່ງ</span>
             </a>
@@ -134,26 +134,46 @@
                 <i data-lucide="megaphone" class="w-4 h-4"></i>
                 <span>ໂຄສະນາ</span>
             </button>
-            <button type="button" onclick="showToast('ກ່ອງຂໍ້ຄວາມສົນທະນາ (5)', 'success')" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
                 <div class="relative">
                     <i data-lucide="message-square" class="w-4 h-4"></i>
                     <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
                 </div>
                 <span>ສົນທະນາ</span>
-            </button>
-            <button type="button" onclick="showToast('ໂປຣໄຟລ໌ຜູ້ຄ້າ P2P', 'success')" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary">
+            </a>
+            <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329]">
                 <i data-lucide="user" class="w-4 h-4"></i>
                 <span>ໂປຣໄຟລ໌</span>
-            </button>
+            </a>
         </div>
     </footer>
+
+    <!-- Edit Ad Price Modal -->
+    <div id="edit-ad-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-3.5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 id="edit-ad-title" class="font-extrabold text-sm">ແກ້ໄຂລາຄາໂຄສະນາ</h3>
+                <button type="button" onclick="closeEditAdModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="edit-ad-id" type="hidden">
+            <div class="space-y-1">
+                <label class="text-[11px] text-gray-500 dark:text-textSecondary">ລາຄາໃໝ່</label>
+                <input id="edit-ad-price-input" type="number" step="any" min="0.01" class="w-full bg-gray-100 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl px-3 py-2 text-xs font-bold num outline-none">
+            </div>
+            <button type="button" onclick="saveEditedAdPrice()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
+                ບັນທຶກລາຄາໃໝ່
+            </button>
+        </div>
+    </div>
 
     <!-- Create Ad Modal -->
     <div id="create-ad-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-2xl max-w-sm w-full p-5 space-y-3.5 animate-fade-in">
             <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-sm">ສ້າງໂຄສະນາ P2P ໃໝ່</h3>
-                <button onclick="closeCreateAdModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
+                <button type="button" onclick="closeCreateAdModal()" class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-bgHover text-gray-500">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -188,7 +208,7 @@
                 </div>
             </div>
 
-            <button onclick="addNewAd()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
+            <button type="button" onclick="addNewAd()" class="w-full py-2.5 rounded-xl bg-accent hover:bg-accentHover text-bgMain font-extrabold text-xs transition">
                 ຢືນຢັນສ້າງໂຄສະນາ
             </button>
         </div>
@@ -277,6 +297,45 @@
             showToast(`ລຶບໂຄສະນາ ${removed.asset} ອອກແລ້ວ`, 'success');
         }
 
+        // ເປີດ Modal ແກ້ໄຂລາຄາໂຄສະນາ
+        function editAdPrice(id) {
+            const ad = adsState.ads.find(a => a.id === id);
+            if (!ad) return;
+            const numericPrice = parseFloat(String(ad.priceText).replace(/,/g, '')) || 0;
+            const idInp = document.getElementById('edit-ad-id');
+            const priceInp = document.getElementById('edit-ad-price-input');
+            const titleEl = document.getElementById('edit-ad-title');
+            if (idInp) idInp.value = ad.id;
+            if (priceInp) priceInp.value = numericPrice;
+            if (titleEl) titleEl.textContent = `ແກ້ໄຂລາຄາໂຄສະນາ ${ad.asset} (${ad.fiat})`;
+            document.getElementById('edit-ad-modal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeEditAdModal() {
+            document.getElementById('edit-ad-modal')?.classList.add('hidden');
+        }
+
+        // ບັນທຶກລາຄາໃໝ່ຂອງໂຄສະນາ
+        function saveEditedAdPrice() {
+            try {
+                const id = document.getElementById('edit-ad-id')?.value;
+                const newVal = Number(document.getElementById('edit-ad-price-input')?.value) || 0;
+                if (newVal <= 0) {
+                    showToast('ກະລຸນາປ້ອນລາຄາທີ່ຖືກຕ້ອງ', 'error');
+                    return;
+                }
+                const ad = adsState.ads.find(a => a.id === id);
+                if (!ad) return;
+                ad.priceText = newVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                closeEditAdModal();
+                renderAdsList();
+                showToast(`ອັບເດດລາຄາໂຄສະນາ ${ad.asset} ສຳເລັດແລ້ວ`, 'success');
+            } catch (err) {
+                showToast('ເກີດຂໍ້ຜິດພາດໃນການບັນທຶກລາຄາ', 'error');
+            }
+        }
+
         function openCreateAdModal() {
             document.getElementById('create-ad-modal')?.classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
@@ -351,7 +410,7 @@
                 const sideLabel = ad.side === 'sell' ? 'ຂາຍ' : 'ຊື້';
                 return `
                 <div class="bg-white dark:bg-bgCard rounded-2xl p-4 space-y-2.5 shadow-2xs border border-gray-100 dark:border-borderMain/70">
-                    <!-- Top Row: Side + Asset + Fiat + Status Switch + Menu -->
+                    <!-- Top Row: Side + Asset + Fiat + Status Switch + Actions -->
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 text-sm font-extrabold">
                             <span class="${sideColor}">${sideLabel}</span>
@@ -366,8 +425,11 @@
                             <button type="button" onclick="toggleAdOnline('${ad.id}')" class="relative w-10 h-5 rounded-full transition ${ad.online ? 'bg-[#0ecb81]' : 'bg-gray-200 dark:bg-bgInput'}">
                                 <span class="w-4 h-4 rounded-full bg-white shadow-xs block transition-transform ${ad.online ? 'translate-x-5' : 'translate-x-0.5'}"></span>
                             </button>
+                            <button type="button" onclick="editAdPrice('${ad.id}')" class="p-1 text-gray-500 hover:text-amber-500" title="ແກ້ໄຂລາຄາໂຄສະນາ">
+                                <i data-lucide="square-pen" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" onclick="deleteAd('${ad.id}')" class="p-1 text-gray-500 hover:text-[#f6465d]" title="ລຶບໂຄສະນາ">
-                                <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
