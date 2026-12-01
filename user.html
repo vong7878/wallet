@@ -1045,13 +1045,12 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
       </div>
 
       <div class="grid-2" style="margin-bottom:14px;">
-        <!-- Chart & Market High/Low Panel -->
-        <div class="card" id="gmChartCard">
+        <div class="card" id="gmChartCard" style="grid-column: 1 / -1;">
           <h2 class="card-title">
             <span data-i18n="globalChartTitle">ກາຟແທ່ງທຽນສົດຕະຫຼາດໂລກ (Candlestick + EMA + Volume)</span>
             <div class="actions">
-              <select id="gmCoinSelect" aria-label="Coin"></select>
-              <select id="gmTimeframeSelect" aria-label="Timeframe">
+              <select id="gmCoinSelect" aria-label="Select Coin"></select>
+              <select id="gmTimeframeSelect" aria-label="Select Timeframe">
                 <option value="15s">15s</option>
                 <option value="30s">30s</option>
                 <option value="1m">1m</option>
@@ -1072,92 +1071,88 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             </div>
           </h2>
 
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <strong id="gmSelectedCoinName">Bitcoin (BTC)</strong>
               <span class="hint" id="gmSelectedCoinSymbol">BTC/USD</span>
-              <strong id="gmSelectedCoinPrice" style="color:#38bdf8;">$91,450.00</strong>
+              <strong id="gmSelectedCoinPrice" style="font-size:1.1rem;color:#38bdf8;">$91,450.00</strong>
               <span id="gmSelectedCoinChange" class="status-pill st-approved">+2.45%</span>
             </div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>Bull</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>Bear</span>
               <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>EMA(9)</span>
               <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>EMA(21)</span>
+              <span class="hint" id="chartHoverReadout">O: — | H: — | L: — | C: —</span>
             </div>
           </div>
-
-          <div class="hint" id="chartHoverReadout" style="margin-bottom:8px;">O: — | H: — | L: — | C: —</div>
 
           <div class="chart-wrap">
             <canvas id="globalPriceCanvas"></canvas>
           </div>
 
-          <!-- Mountain Chart -->
           <div class="mountain-card" style="margin-top:12px;">
             <div class="mountain-header">
               <div>
-                <strong>🏔️ ກາຟພູ (Mountain Chart)</strong>
-                <span class="hint" id="gmMountainSubtitle" style="margin-left:6px;">Bitcoin (BTC/USD)</span>
+                <strong>🏔️ ພູກາຟລາຄາສົດ (Live Mountain / Area Chart)</strong>
+                <span class="hint" id="gmMountainSubtitle" style="margin-left:8px;">Bitcoin (BTC/USD) • 24h: +2.45%</span>
               </div>
-              <span class="hint" id="gmMountainHoverInfo">ລາຄາປັດຈຸບັນ</span>
+              <span class="hint" id="gmMountainHoverInfo">ລາຄາປັດຈຸບັນ: —</span>
             </div>
             <div class="mountain-wrap">
               <canvas id="globalMountainCanvas"></canvas>
             </div>
           </div>
 
-          <!-- Multi-Timeframe High/Low Summary -->
           <div class="hl-summary-box" style="margin-top:12px;">
             <div class="hl-summary-top">
-              <strong>📊 ຈຸດສູງສຸດ - ຕ່ຳສຸດ ຫຼາຍໄລຍະເວລາ (High / Low Tracker)</strong>
-              <span class="hint">ລາຄາສົດ: <strong id="gmLiveMarketPriceVal" style="color:#38bdf8;">$91,450.00 (BTC)</strong></span>
+              <strong>📊 ສະຫຼຸບຈຸດສູງສຸດ - ຕ່ຳສຸດ (High / Low Tracker)</strong>
+              <span class="hint">ລາຄາປັດຈຸບັນ: <strong id="gmLiveMarketPriceVal" style="color:#38bdf8;">$91,450.00 (BTC)</strong></span>
             </div>
-            <div class="hl-summary-grid" id="gmMarketHlGrid"></div>
+            <div id="gmMarketHlGrid" class="hl-summary-grid"></div>
           </div>
         </div>
 
-        <!-- Order Execution & Live Order Book Panel -->
         <div class="card">
           <h2 class="card-title">
             <span data-i18n="marketModeTitle">ຮູບແບບການເທຣດ</span>
             <span class="hint" id="gmMinOrderBadge">Min: $1.00</span>
           </h2>
-
           <div class="form-grid">
             <label>
-              <span>ເລືອກໂໝດການເທຣດ</span>
+              <span>ເລືອກຮູບແບບການເທຣດ (Mode)</span>
               <select id="gmModeSelect">
                 <option value="spot" data-i18n="modeSpot">Spot (ເທຣດສະປັອດ)</option>
                 <option value="futures" data-i18n="modeFutures">Futures (ຟິວເຈີ)</option>
-                <option value="options" data-i18n="modeOptions">Options (ອັອບຊັນ Call/Put)</option>
-                <option value="copy" data-i18n="modeCopy">Copy Trading (ກັອບປີ້ເທຣດ)</option>
                 <option value="bot" data-i18n="modeBot">Trading Bot (ບ໋ອດເທຣດ Grid/DCA)</option>
+                <option value="copy" data-i18n="modeCopy">Copy Trading (ກັອບປີ້ເທຣດ)</option>
+                <option value="options" data-i18n="modeOptions">Options (ອັອບຊັນ Call/Put)</option>
               </select>
             </label>
 
             <div id="gmOrderTypeWrap" style="display:grid;gap:6px;">
               <span class="hint" data-i18n="orderTypeLabel">ປະເພດອໍເດີ (Limit / Market):</span>
               <div class="order-type-tabs">
-                <button id="orderTypeMarketBtn" type="button" class="order-type-btn active" onclick="setOrderExecutionType('market')">Market (ລາຄາຕະຫຼາດ)</button>
-                <button id="orderTypeLimitBtn" type="button" class="order-type-btn" onclick="setOrderExecutionType('limit')">Limit (ຕັ້ງລາຄາເອງ)</button>
+                <button id="orderTypeMarketBtn" class="order-type-btn active" type="button" onclick="setOrderExecutionType('market')">Market</button>
+                <button id="orderTypeLimitBtn" class="order-type-btn" type="button" onclick="setOrderExecutionType('limit')">Limit</button>
               </div>
             </div>
 
             <div id="gmLimitPriceWrap" style="display:none;gap:6px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <span class="hint" data-i18n="limitPriceLabel">ລາຄາ Limit (USD)</span>
-                <button type="button" class="btn-copy" onclick="fillLimitPriceWithMarket()">ໃຊ້ລາຄາຕະຫຼາດ</button>
+                <button type="button" class="btn-copy" onclick="fillLimitPriceWithMarket()">Use Market</button>
               </div>
-              <input id="gmLimitPriceInput" type="number" step="any" min="0.0000001" placeholder="0.00" />
+              <input id="gmLimitPriceInput" type="number" min="0.0000001" step="any" placeholder="0.00" />
             </div>
 
             <label>
-              <span data-i18n="gmOrderSizeLabel">ຈຳນວນເງິນຊື້ / Margin (USD)</span>
-              <input id="gmOrderSizeInput" type="number" step="0.01" min="1" value="10" />
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span data-i18n="gmOrderSizeLabel">ຈຳນວນເງິນຊື້ / Margin (USD)</span>
+                <span class="hint" id="gmAvailBudgetHint">Available: $0.00</span>
+              </div>
+              <input id="gmOrderSizeInput" type="number" min="1" step="0.01" value="10.00" required />
             </label>
 
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <div style="display:grid;gap:6px;">
               <span class="hint" data-i18n="budgetSplitLabel">ແບ່ງງົບການຊື້ (DCA / Split Budget):</span>
               <div class="actions">
                 <button type="button" class="btn-pct" onclick="applyBudgetPercentage(0.25)">25%</button>
@@ -1168,17 +1163,15 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             </div>
 
             <div id="gmLeverageWrap" style="display:none;gap:6px;">
-              <label>
-                <span data-i18n="gmLeverageLabel">Leverage (ຟິວເຈີ)</span>
-                <select id="gmLeverageSelect">
-                  <option value="2">2x</option>
-                  <option value="5">5x</option>
-                  <option value="10" selected>10x</option>
-                  <option value="20">20x</option>
-                  <option value="50">50x</option>
-                  <option value="100">100x</option>
-                </select>
-              </label>
+              <span class="hint" data-i18n="gmLeverageLabel">Leverage (ຟິວເຈີ)</span>
+              <select id="gmLeverageSelect">
+                <option value="2">2x Leverage</option>
+                <option value="5">5x Leverage</option>
+                <option value="10" selected>10x Leverage</option>
+                <option value="20">20x Leverage</option>
+                <option value="50">50x Leverage</option>
+                <option value="100">100x Leverage</option>
+              </select>
             </div>
 
             <div id="gmOptionsWrap" style="display:none;gap:8px;">
@@ -1192,22 +1185,20 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <label>
                 <span data-i18n="gmExpiryLabel">ໄລຍະໝົດອາຍຸ</span>
                 <select id="gmExpirySelect">
-                  <option value="5m" selected>5 Minutes (5m)</option>
-                  <option value="15m">15 Minutes (15m)</option>
-                  <option value="1h">1 Hour (1h)</option>
+                  <option value="5m" selected>5m (5 ນາທີ)</option>
+                  <option value="15m">15m (15 ນາທີ)</option>
+                  <option value="1h">1h (1 ຊົ່ວໂມງ)</option>
                 </select>
               </label>
             </div>
 
             <div id="gmCopyWrap" style="display:none;gap:6px;">
-              <label>
-                <span data-i18n="gmTraderLabel">ເທຣດເດີຕົ້ນແບບ (Master Trader)</span>
-                <select id="gmTraderSelect">
-                  <option value="AlphaWhale_99 (+68.4%)">AlphaWhale_99 (+68.4%)</option>
-                  <option value="SatoshiGrid_Pro (+44.2%)">SatoshiGrid_Pro (+44.2%)</option>
-                  <option value="MekongTrend (+52.9%)">MekongTrend (+52.9%)</option>
-                </select>
-              </label>
+              <span class="hint" data-i18n="gmTraderLabel">ເທຣດເດີຕົ້ນແບບ (Master Trader)</span>
+              <select id="gmTraderSelect">
+                <option value="AlphaWhale_Pro (+84.2%)">AlphaWhale_Pro (+84.2%)</option>
+                <option value="SatoshiGrid_AI (+61.5%)">SatoshiGrid_AI (+61.5%)</option>
+                <option value="MekongTrend_99 (+47.8%)">MekongTrend_99 (+47.8%)</option>
+              </select>
             </div>
 
             <div id="gmBotWrap" style="display:none;gap:8px;">
@@ -1216,12 +1207,11 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
                 <select id="gmBotTypeSelect">
                   <option value="Spot Grid Bot">Spot Grid Bot</option>
                   <option value="DCA Smart Bot">DCA Smart Bot</option>
-                  <option value="Futures Grid Bot">Futures Grid Bot</option>
                 </select>
               </label>
               <label>
                 <span data-i18n="gmGridStepLabel">ໄລຍະ Grid / ຮອບ (%)</span>
-                <input id="gmGridStepInput" type="number" step="0.1" min="0.1" value="1.5" />
+                <input id="gmGridStepInput" type="number" min="0.1" max="50" step="0.1" value="1.5" />
               </label>
             </div>
 
@@ -1231,85 +1221,83 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
                 <strong id="gmMinOrderDisplay">$1.00 (SPOT)</strong>
               </div>
               <div class="fee-row">
-                <span class="hint" id="gmAvailBudgetHint">Available: $0.00</span>
-                <span class="hint"><span data-i18n="feeRateLabel">ອັດຕາຄ່າທຳນຽມ:</span> <strong id="gmFeeRateDisplay">0.10%</strong></span>
+                <span class="hint" data-i18n="feeRateLabel">ອັດຕາຄ່າທຳນຽມ (Fee Rate):</span>
+                <strong id="gmFeeRateDisplay">0.10% (MARKET)</strong>
               </div>
               <div class="fee-row">
-                <span class="hint" data-i18n="estFeeLabel">ຄ່າທຳນຽມເທຣດ:</span>
+                <span class="hint" data-i18n="estFeeLabel">ຄ່າທຳນຽມເທຣດ (Trading Fee):</span>
                 <strong id="gmEstFeeDisplay" style="color:#fcd34d;">$0.0100</strong>
               </div>
               <div class="fee-row" id="gmEstCoinsRow">
-                <span class="hint" data-i18n="estCoinQtyLabel">ຈຳນວນຫຼຽນທີ່ຈະໄດ້ຮັບ:</span>
+                <span class="hint" data-i18n="estCoinQtyLabel">ຈຳນວນຫຼຽນທີ່ຈະໄດ້ຮັບ (Est. Qty):</span>
                 <strong id="gmEstCoinQtyDisplay" style="color:#86efac;">0.000109 BTC</strong>
               </div>
-              <div class="fee-row" style="border-top:1px solid var(--border);padding-top:6px;">
-                <span data-i18n="totalDeductionLabel">ຍອດຫັກລວມທັງໝົດ:</span>
+              <div class="fee-row" style="border-top:1px solid var(--border);padding-top:5px;margin-top:2px;">
+                <span class="hint" data-i18n="totalDeductionLabel">ຍອດຫັກລວມທັງໝົດ (Order + Fee):</span>
                 <strong id="gmTotalCostDisplay" style="color:#38bdf8;">$10.0100</strong>
               </div>
             </div>
 
             <div class="actions">
-              <button id="gmPrimaryActionBtn" class="btn-ok" type="button" style="flex:1;" data-i18n="executeOrderBtn">ຊື້ / ເປີດ Long</button>
-              <button id="gmSecondaryActionBtn" class="btn-bad" type="button" style="flex:1;" data-i18n="shortOrPutBtn">ຂາຍ / ເປີດ Short</button>
+              <button id="gmPrimaryActionBtn" class="btn-ok" style="flex:1;" type="button" data-i18n="executeOrderBtn">ຊື້ / ເປີດ Long</button>
+              <button id="gmSecondaryActionBtn" class="btn-bad" style="flex:1;" type="button" data-i18n="shortOrPutBtn">ຂາຍ / ເປີດ Short</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span data-i18n="orderBookTitle">ກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask)</span>
+            <span class="hint" id="obSpreadBadge">Spread: $0.00 (0.000%)</span>
+          </h2>
+          <p class="hint" style="margin:0 0 10px;" data-i18n="obClickHint">ຄລິກແຖວລາຄາເພື່ອໃສ່ລາຄາ Limit / ງົບ</p>
+
+          <div class="ob-pressure-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+              <span id="obBuyRatioText" style="color:#4ade80;">B 50.0%</span>
+              <span class="hint">Buy / Sell Depth</span>
+              <span id="obSellRatioText" style="color:#f87171;">50.0% S</span>
+            </div>
+            <div class="ob-pressure-bar">
+              <div id="obPressureBuyFill" class="ob-pressure-buy" style="width:50%;"></div>
             </div>
           </div>
 
-          <!-- Live Order Book -->
-          <div style="margin-top:14px;">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
-              <strong data-i18n="orderBookTitle">ກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask)</strong>
-              <span class="hint" id="obSpreadBadge">Spread: —</span>
-            </div>
-            <div class="hint" style="margin-bottom:8px;" data-i18n="obClickHint">ຄລິກແຖວລາຄາເພື່ອໃສ່ລາຄາ Limit / ງົບ</div>
-
-            <div class="ob-pressure-wrap">
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
-                <span id="obBuyRatioText" style="color:#4ade80;">B 50.0%</span>
-                <span id="obSellRatioText" style="color:#f87171;">50.0% S</span>
+          <div class="ob-grid">
+            <div class="ob-side-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="color:#4ade80;font-size:0.84rem;" data-i18n="obBuySideTitle">ຝັ່ງຜູ້ຊື້ (Bids / Buy Orders)</strong>
+                <span class="hint" id="obTotalBidVol" style="font-size:0.74rem;">Total: $0</span>
               </div>
-              <div class="ob-pressure-bar">
-                <div id="obPressureBuyFill" class="ob-pressure-buy" style="width:50%;"></div>
+              <div class="ob-header-row">
+                <span data-i18n="obColBidPrice">ລາຄາຮັບຊື້ (Bid)</span>
+                <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນຫຼຽນ</span>
+                <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ (USD)</span>
               </div>
+              <div id="obBidsList"></div>
             </div>
 
-            <div class="ob-grid">
-              <div class="ob-side-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                  <strong style="color:#4ade80;font-size:0.84rem;" data-i18n="obBuySideTitle">ຝັ່ງຜູ້ຊື້ (Bids)</strong>
-                  <span class="hint" id="obTotalBidVol">Total: $0</span>
-                </div>
-                <div class="ob-header-row">
-                  <span data-i18n="obColBidPrice">ລາຄາຮັບຊື້</span>
-                  <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນ</span>
-                  <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ</span>
-                </div>
-                <div id="obBidsList"></div>
+            <div class="ob-side-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong style="color:#f87171;font-size:0.84rem;" data-i18n="obSellSideTitle">ຝັ່ງຜູ້ຂາຍ (Asks / Sell Orders)</strong>
+                <span class="hint" id="obTotalAskVol" style="font-size:0.74rem;">Total: $0</span>
               </div>
-
-              <div class="ob-side-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                  <strong style="color:#f87171;font-size:0.84rem;" data-i18n="obSellSideTitle">ຝັ່ງຜູ້ຂາຍ (Asks)</strong>
-                  <span class="hint" id="obTotalAskVol">Total: $0</span>
-                </div>
-                <div class="ob-header-row">
-                  <span data-i18n="obColAskPrice">ລາຄາສະເໜີຂາຍ</span>
-                  <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນ</span>
-                  <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ</span>
-                </div>
-                <div id="obAsksList"></div>
+              <div class="ob-header-row">
+                <span data-i18n="obColAskPrice">ລາຄາສະເໜີຂາຍ (Ask)</span>
+                <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນຫຼຽນ</span>
+                <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ (USD)</span>
               </div>
+              <div id="obAsksList"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Active Positions & Open Orders Table -->
-      <div style="margin-top:14px;">
-        <h3 class="card-title">
+      <div class="card" style="margin-bottom:14px;">
+        <h2 class="card-title">
           <span data-i18n="activePositionsTitle">ພ໋ອດທີ່ຊື້, ອໍເດີ Limit, Copy &amp; Bot (ຜົນກຳໄລສົດ)</span>
           <span class="hint" id="gmPositionsCount">0</span>
-        </h3>
-
+        </h2>
         <div class="pnl-summary-grid">
           <div class="pnl-card">
             <div class="stat-label" data-i18n="portfolioInvestedLabel">ຕົ້ນທຶນພ໋ອດທີ່ເປີດ (Invested)</div>
@@ -1324,23 +1312,22 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             <div class="stat-val" id="pfTotalPnlVal">+$0.00 (0.00%)</div>
           </div>
         </div>
-
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th data-i18n="colTime">ເວລາ</th>
-                <th data-i18n="colMode">ຮູບແບບ</th>
-                <th data-i18n="colOrderType">ປະເພດອໍເດີ</th>
-                <th data-i18n="colCoin">ຫຼຽນ</th>
-                <th data-i18n="colSide">ຝັ່ງ</th>
-                <th data-i18n="colSize">ຂະໜາດ</th>
-                <th data-i18n="colFee">ຄ່າທຳນຽມ</th>
-                <th data-i18n="colEntry">ລາຄາເຂົ້າ / Limit</th>
-                <th data-i18n="colMarkPrice">ລາຄາປັດຈຸບັນ</th>
-                <th data-i18n="colLivePnl">ກຳໄລ / ຂາດທຶນ (ROI)</th>
-                <th data-i18n="colExtra">ລາຍລະອຽດ</th>
-                <th data-i18n="colActions">ຈັດການ</th>
+                <th data-i18n="colTime">Time</th>
+                <th data-i18n="colMode">Mode</th>
+                <th data-i18n="colOrderType">Order Type</th>
+                <th data-i18n="colCoin">Coin</th>
+                <th data-i18n="colSide">Side</th>
+                <th data-i18n="colSize">Size</th>
+                <th data-i18n="colFee">Fee</th>
+                <th data-i18n="colEntry">Entry / Limit</th>
+                <th data-i18n="colMarkPrice">Mark Price</th>
+                <th data-i18n="colLivePnl">Live PnL (ROI %)</th>
+                <th data-i18n="colExtra">Details</th>
+                <th data-i18n="colActions">Actions</th>
               </tr>
             </thead>
             <tbody id="gmPositionsBody"></tbody>
@@ -1348,22 +1335,21 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         </div>
       </div>
 
-      <!-- Top 100 Global Coins Table -->
-      <div style="margin-top:18px;">
-        <h3 class="card-title">
+      <div class="card">
+        <h2 class="card-title">
           <span data-i18n="top100Title">100 ອັນດັບຫຼຽນຄຣິບໂຕຂອງໂລກ (Top 100 Global Coins)</span>
-          <input id="top100SearchInput" type="search" placeholder="ຄົ້ນຫາຫຼຽນ (BTC, ETH, SOL...)" style="max-width:240px;" />
-        </h3>
+          <input id="top100SearchInput" type="search" placeholder="Search BTC, ETH, SOL..." style="max-width:220px;" />
+        </h2>
         <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
           <table>
             <thead>
               <tr>
                 <th>#</th>
-                <th data-i18n="colCoin">ຫຼຽນ</th>
-                <th data-i18n="colPrice">ລາຄາໂລກ (USD)</th>
-                <th data-i18n="colChange24h">ປ່ຽນແປງ 24ຊມ.</th>
-                <th data-i18n="colMarketCap">ມູນຄ່າຕະຫຼາດ</th>
-                <th data-i18n="colActions">ຈັດການ</th>
+                <th data-i18n="colCoin">Coin</th>
+                <th data-i18n="colPrice">Global Price (USD)</th>
+                <th data-i18n="colChange24h">24h %</th>
+                <th data-i18n="colMarketCap">Market Cap</th>
+                <th data-i18n="colActions">Actions</th>
               </tr>
             </thead>
             <tbody id="top100Body"></tbody>
@@ -1526,7 +1512,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <th data-i18n="colStatus">Status</th>
             </tr>
           </thead>
-          </tbody>
+          <tbody id="overviewRequestsBody"></tbody>
         </table>
       </div>
     </div>
@@ -2336,12 +2322,11 @@ function ensureGoogleUser(uid) {
   const clean = String(uid || "").trim();
   if (!clean) return "";
   if (!sharedState.users[clean]) {
-    sharedState.users[clean] = clean === GUEST_DEMO_UID
-      ? { real: 0, demo: 10000 }
-      : { real: 0, demo: 10000 };
-  }
-  if (clean === GUEST_DEMO_UID) {
-    sharedState.users[clean].real = 0;
+    sharedState.users[clean] = { real: 0, demo: 10000 };
+  } else {
+    if (typeof sharedState.users[clean].real !== "number" || isNaN(sharedState.users[clean].real)) {
+      sharedState.users[clean].real = 0;
+    }
     if (typeof sharedState.users[clean].demo !== "number" || isNaN(sharedState.users[clean].demo)) {
       sharedState.users[clean].demo = 10000;
     }
@@ -2424,6 +2409,34 @@ function broadcastLocalStateSync() {
 
 function saveSharedState() {
   try {
+    const existingRaw = localStorage.getItem(SHARED_STORAGE_KEY);
+    const existingParsed = existingRaw ? JSON.parse(existingRaw) : {};
+    const prevUsers = (existingParsed && typeof existingParsed.users === "object") ? existingParsed.users : {};
+    const prevRequests = Array.isArray(existingParsed?.requests) ? existingParsed.requests : [];
+    const prevPositions = Array.isArray(existingParsed?.globalPositions) ? existingParsed.globalPositions : [];
+    const prevHistory = Array.isArray(existingParsed?.tradeHistory) ? existingParsed.tradeHistory : [];
+
+    const mergedUsers = { ...prevUsers, ...(sharedState.users || {}) };
+    sharedState.users = mergedUsers;
+
+    const mergeById = (prevArr, curArr) => {
+      const map = new Map();
+      (Array.isArray(prevArr) ? prevArr : []).forEach((item) => {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      (Array.isArray(curArr) ? curArr : []).forEach((item) => {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      return Array.from(map.values());
+    };
+
+    sharedState.requests = mergeById(prevRequests, sharedState.requests)
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    sharedState.globalPositions = mergeById(prevPositions, sharedState.globalPositions)
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    sharedState.tradeHistory = mergeById(prevHistory, sharedState.tradeHistory)
+      .sort((a, b) => Number(b.openedAt || b.createdAt || 0) - Number(a.openedAt || a.createdAt || 0));
+
     localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify({
       lang: sharedState.lang,
       walletMode: sharedState.walletMode,
@@ -2451,21 +2464,17 @@ function loadSharedState() {
     if (parsed.receivingAccounts && typeof parsed.receivingAccounts === "object") {
       sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...parsed.receivingAccounts };
     }
-    if (parsed.users) {
-      const cleanUsers = {};
-      Object.keys(parsed.users).forEach((k) => {
-        if (String(k).startsWith("google_") || String(k) === GUEST_DEMO_UID) cleanUsers[k] = parsed.users[k];
-      });
-      sharedState.users = cleanUsers;
+    if (parsed.users && typeof parsed.users === "object") {
+      sharedState.users = { ...parsed.users };
     }
     if (Array.isArray(parsed.requests)) {
-      sharedState.requests = parsed.requests.filter((r) => r && (String(r.uid || "").startsWith("google_") || String(r.uid || "") === GUEST_DEMO_UID));
+      sharedState.requests = parsed.requests.filter((r) => r && r.id);
     }
     if (Array.isArray(parsed.globalPositions)) {
-      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && (String(p.uid || "").startsWith("google_") || String(p.uid || "") === GUEST_DEMO_UID));
+      sharedState.globalPositions = parsed.globalPositions.filter((p) => p && p.id);
     }
     if (Array.isArray(parsed.tradeHistory)) {
-      sharedState.tradeHistory = parsed.tradeHistory.filter((h) => h && h.id && (String(h.uid || "").startsWith("google_") || String(h.uid || "") === GUEST_DEMO_UID));
+      sharedState.tradeHistory = parsed.tradeHistory.filter((h) => h && h.id);
     }
   } catch (_) {}
 }
@@ -2630,26 +2639,34 @@ function initBroadcastRealtimeSync(onUpdate) {
       if (msg.payload.receivingAccounts && typeof msg.payload.receivingAccounts === "object") {
         sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...msg.payload.receivingAccounts };
       }
-      if (msg.payload.users) {
-        const cleanUsers = {};
-        Object.keys(msg.payload.users).forEach((k) => {
-          if (String(k).startsWith("google_")) cleanUsers[k] = msg.payload.users[k];
-        });
-        sharedState.users = cleanUsers;
+      if (msg.payload.users && typeof msg.payload.users === "object") {
+        sharedState.users = { ...(sharedState.users || {}), ...msg.payload.users };
       }
       if (Array.isArray(msg.payload.requests)) {
-        sharedState.requests = msg.payload.requests.filter((r) => r && String(r.uid || "").startsWith("google_"));
+        const reqMap = new Map();
+        (sharedState.requests || []).forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
+        msg.payload.requests.forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
+        sharedState.requests = Array.from(reqMap.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
       }
       if (Array.isArray(msg.payload.tradeHistory)) {
-        sharedState.tradeHistory = msg.payload.tradeHistory.filter((h) => h && h.id && (String(h.uid || "").startsWith("google_") || String(h.uid || "") === GUEST_DEMO_UID));
+        const histMap = new Map();
+        (sharedState.tradeHistory || []).forEach((h) => { if (h && h.id) histMap.set(String(h.id), h); });
+        msg.payload.tradeHistory.forEach((h) => { if (h && h.id) histMap.set(String(h.id), h); });
+        sharedState.tradeHistory = Array.from(histMap.values()).sort((a, b) => Number(b.openedAt || b.createdAt || 0) - Number(a.openedAt || a.createdAt || 0));
       }
       if (Array.isArray(msg.payload.globalPositions)) {
         const nowTs = Date.now();
-        sharedState.globalPositions = msg.payload.globalPositions.filter((p) => {
-          if (!p || !p.id || !String(p.uid || "").startsWith("google_")) return false;
-          const closedAt = recentlyClosedIds.get(p.id);
-          return !(closedAt && nowTs - closedAt < 30000);
+        const posMap = new Map();
+        (sharedState.globalPositions || []).forEach((p) => {
+          if (p && p.id && !recentlyClosedIds.has(String(p.id))) posMap.set(String(p.id), p);
         });
+        msg.payload.globalPositions.forEach((p) => {
+          if (!p || !p.id) return;
+          const closedAt = recentlyClosedIds.get(String(p.id));
+          if (closedAt && nowTs - closedAt < 30000) return;
+          posMap.set(String(p.id), p);
+        });
+        sharedState.globalPositions = Array.from(posMap.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
       }
       saveSharedState();
       detectAndNotifyBalanceChange();
@@ -2722,26 +2739,31 @@ async function syncFromGoogleSheets(onUpdate) {
       sharedState.receivingAccounts = { ...DEFAULT_RECEIVING_ACCOUNTS, ...data.receivingAccounts };
     }
     if (Array.isArray(data.requests)) {
-      sharedState.requests = data.requests
-        .filter((r) => r && r.id && String(r.uid || "").startsWith("google_"))
-        .map((r) => ({
-          ...r,
-          amount: Number(r.amount || 0),
-          rate: Number(r.rate || 0),
-          createdAt: Number(r.createdAt || Date.now()),
-          updatedAt: Number(r.updatedAt || Date.now()),
-          status: String(r.status || "pending")
-        }))
+      const reqMap = new Map();
+      (sharedState.requests || []).forEach((r) => { if (r && r.id) reqMap.set(String(r.id), r); });
+      data.requests
+        .filter((r) => r && r.id)
+        .forEach((r) => {
+          reqMap.set(String(r.id), {
+            ...r,
+            amount: Number(r.amount || 0),
+            rate: Number(r.rate || 0),
+            createdAt: Number(r.createdAt || Date.now()),
+            updatedAt: Number(r.updatedAt || Date.now()),
+            status: String(r.status || "pending")
+          });
+        });
+      sharedState.requests = Array.from(reqMap.values())
         .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     if (Array.isArray(data.wallets)) {
+      sharedState.users = { ...(sharedState.users || {}) };
       data.wallets.forEach((w) => {
         if (!w || !w.uid) return;
         const uid = String(w.uid).trim();
-        if (!uid.startsWith("google_")) return;
         sharedState.users[uid] = {
-          real: Number(w.real ?? 0),
-          demo: Number(w.demo ?? 10000)
+          real: Number(w.real ?? sharedState.users[uid]?.real ?? 0),
+          demo: Number(w.demo ?? sharedState.users[uid]?.demo ?? 10000)
         };
       });
     }
@@ -2751,29 +2773,33 @@ async function syncFromGoogleSheets(onUpdate) {
         if (nowTs - tsVal > 30000) recentlyClosedIds.delete(idKey);
       }
 
-      const remotePos = data.positions
+      const posMap = new Map();
+      (sharedState.globalPositions || []).forEach((p) => {
+        if (p && p.id && !recentlyClosedIds.has(String(p.id))) {
+          posMap.set(String(p.id), p);
+        }
+      });
+
+      data.positions
         .filter((p) => {
-          if (!p || !p.id || !String(p.uid || "").startsWith("google_")) return false;
+          if (!p || !p.id) return false;
           const closedAt = recentlyClosedIds.get(String(p.id));
           return !(closedAt && nowTs - closedAt < 30000);
         })
-        .map((p) => ({
-          ...p,
-          orderType: p.orderType === "limit" ? "limit" : "market",
-          limitPrice: Number(p.limitPrice || 0),
-          status: p.status === "pending_limit" ? "pending_limit" : "open",
-          size: Number(p.size || 0),
-          fee: Number(p.fee || 0),
-          entryPrice: Number(p.entryPrice || 0),
-          createdAt: Number(p.createdAt || Date.now())
-        }));
+        .forEach((p) => {
+          posMap.set(String(p.id), {
+            ...p,
+            orderType: p.orderType === "limit" ? "limit" : "market",
+            limitPrice: Number(p.limitPrice || 0),
+            status: p.status === "pending_limit" ? "pending_limit" : "open",
+            size: Number(p.size || 0),
+            fee: Number(p.fee || 0),
+            entryPrice: Number(p.entryPrice || 0),
+            createdAt: Number(p.createdAt || Date.now())
+          });
+        });
 
-      const remoteIds = new Set(remotePos.map((p) => p.id));
-      const pendingSyncPos = (sharedState.globalPositions || []).filter(
-        (p) => p && p.id && !remoteIds.has(p.id) && !recentlyClosedIds.has(p.id) && (nowTs - Number(p.createdAt || 0) < 30000)
-      );
-
-      sharedState.globalPositions = [...pendingSyncPos, ...remotePos]
+      sharedState.globalPositions = Array.from(posMap.values())
         .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
     saveSharedState();
@@ -2984,11 +3010,45 @@ function renderSlipCell(slipBase64) {
 
 function renderUserTable() {
   const uid = getAuthenticatedUid();
-  const tbody = document.getElementById("userRequestsBody");
-  if (!uid || isGuestMode()) {
-    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("notSignedIn")} (DEMO ບໍ່ມີການຝາກ-ຖອນ)</td></tr>`;
+  const bodies = [
+    document.getElementById("userRequestsBody"),
+    document.getElementById("overviewRequestsBody")
+  ].filter(Boolean);
+  if (!bodies.length) return;
+
+  if (!uid) {
+    const emptyHtml = `<tr><td colspan="8" class="hint">${t("notSignedIn")}</td></tr>`;
+    bodies.forEach((tb) => { tb.innerHTML = emptyHtml; });
     return;
   }
+  const rows = sharedState.requests.filter((r) => r.uid === uid);
+  if (!rows.length) {
+    const emptyHtml = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
+    bodies.forEach((tb) => { tb.innerHTML = emptyHtml; });
+    return;
+  }
+  const html = rows.map((r) => {
+    const meta = getRateMetaForMethod(r.method, r.type);
+    const rateVal = Number(r.rate || meta.rate || 1);
+    const curr = r.currency || meta.currency;
+    return `
+      <tr>
+        <td>${formatTime(r.createdAt)}</td>
+        <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
+        <td>${String(r.walletMode || "real").toUpperCase()}</td>
+        <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
+        <td>${formatConvertedCurrency(rateVal, curr)} ${curr}</td>
+        <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
+        <td>${renderSlipCell(r.slipBase64)}</td>
+        <td>
+          <span class="status-pill st-${r.status}">${r.status}</span>
+          ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
+        </td>
+      </tr>
+    `;
+  }).join("");
+  bodies.forEach((tb) => { tb.innerHTML = html; });
+}
   const rows = sharedState.requests.filter((r) => r.uid === uid);
   if (!rows.length) {
     tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
@@ -4091,7 +4151,7 @@ function syncWithdrawAccountInputForCurrentUser(forceOverwrite = false) {
 }
 
 async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
-  if (!requireGoogleLogin()) return;
+  const cleanUid = ensureGoogleUser(getAuthenticatedUid() || GUEST_DEMO_UID);
   const effectiveWallet = walletMode === "demo" ? "demo" : "real";
   if (type === "withdraw" && effectiveWallet === "demo") {
     showToast("ບໍ່ສາມາດຖອນເງິນຈາກບັນຊີ DEMO ໄດ້ — ຖອນໄດ້ສະເພາະບັນຊີ REAL ເທົ່ານັ້ນ");
@@ -4101,7 +4161,6 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
     showToast("ບໍ່ຮັບຝາກ ແລະ ຖອນຜ່ານ USDT — ໃຊ້ໄດ້ສະເພາະຊ່ອງທາງທະນາຄານເທົ່ານັ້ນ");
     return;
   }
-  const cleanUid = ensureGoogleUser(getAuthenticatedUid());
   const numAmount = Number(amount);
   const { rate: numRate, currency } = syncLockedRateFromAdmin();
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
@@ -4119,7 +4178,7 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
     method,
     accountInfo,
     slipBase64: slipBase64 || "",
-    walletMode: walletMode === "demo" ? "demo" : "real",
+    walletMode: effectiveWallet,
     status: "pending",
     rejectReason: "",
     createdAt: Date.now(),
@@ -4169,7 +4228,6 @@ document.getElementById("txMethod")?.addEventListener("change", () => {
 document.getElementById("txAmount")?.addEventListener("input", updateDepositRatePreview);
 
 document.getElementById("txSlipFile")?.addEventListener("change", async (e) => {
-  if (!requireGoogleLogin()) return;
   const file = e.target.files && e.target.files[0];
   const preview = document.getElementById("slipPreview");
   if (!file) {
@@ -4189,7 +4247,6 @@ document.getElementById("txSlipFile")?.addEventListener("change", async (e) => {
 
 document.getElementById("paymentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!requireGoogleLogin()) return;
   await createPaymentRequest({
     type: document.getElementById("txType").value,
     amount: document.getElementById("txAmount").value,
@@ -4895,6 +4952,16 @@ renderUserAll();
 </script>
 <script>
 (function initMarketHighLowTracker() {
+  function safeFormatCoinPrice(p) {
+    if (typeof window.formatCoinPrice === "function") {
+      return window.formatCoinPrice(p);
+    }
+    const num = Number(p) || 0;
+    if (num < 0.001) return "$" + num.toFixed(7);
+    if (num < 1) return "$" + num.toFixed(5);
+    return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   const KNOWN_RANGES = {
     BTC: {
       hour:  { low: 61020.86, high: 61304.40 },
@@ -4941,10 +5008,10 @@ renderUserAll();
       : 0;
     const rawPrice = Number(coin.price) || latestCandleClose || 0;
     const curPrice = Math.max(0.0000001, rawPrice);
-    priceEl.textContent = `${formatCoinPrice(curPrice)} (${coin.sym})`;
+    priceEl.textContent = `${safeFormatCoinPrice(curPrice)} (${coin.sym})`;
     const headerPriceEl = document.getElementById("gmSelectedCoinPrice");
     if (headerPriceEl) {
-      headerPriceEl.textContent = formatCoinPrice(curPrice);
+      headerPriceEl.textContent = safeFormatCoinPrice(curPrice);
     }
 
     const base = KNOWN_RANGES[coin.sym] || buildDynamicRanges(coin);
@@ -4962,11 +5029,11 @@ renderUserAll();
         <strong style="color:#e2e8f0;">${r.label}</strong>
         <div class="hl-tf-line">
           <span class="hint">ຕ່ຳສຸດ (Low):</span>
-          <strong style="color:#f87171;">${formatCoinPrice(r.low)}</strong>
+          <strong style="color:#f87171;">${safeFormatCoinPrice(r.low)}</strong>
         </div>
         <div class="hl-tf-line">
           <span class="hint">ສູງສຸດ (High):</span>
-          <strong style="color:#4ade80;">${formatCoinPrice(r.high)}</strong>
+          <strong style="color:#4ade80;">${safeFormatCoinPrice(r.high)}</strong>
         </div>
       </div>
     `).join("");
