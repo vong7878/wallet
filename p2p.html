@@ -315,4 +315,568 @@
                 { id: 'm1', name: 'maxfast-p2p', orders: 12979, rate: '99.10%', thumb: '99.43%', badgeType: 'gold', isPro: true, offsetVND: 0, minVND: 20000000, maxVND: 43291910, avail: 1649.09, payments: ['Bank Transfer'], payTime: '15 ນາທີ', online: true },
                 { id: 'm2', name: 'GiaoNhanh_TuDong_247', orders: 8767, rate: '99.90%', thumb: '98.36%', badgeType: 'diamond', isPro: true, offsetVND: 1, minVND: 1000000, maxVND: 49000000, avail: 8174.44, payments: ['Bank Transfer', 'Bank Transfer (...'], payTime: '15 ນາທີ', online: true },
                 { id: 'm3', name: 'NHANH_SIEU_TOC_247', orders: 8954, rate: '99.40%', thumb: '82.37%', badgeType: 'gold', isPro: true, offsetVND: 2, minVND: 5000000, maxVND: 30000000, avail: 1649.90, payments: ['Bank Transfer', 'Bank Transfer (...'], payTime: '15 ນາທີ', online: true },
-                { id: 'm4', name: 'ThuyTrang-P2P', orders: 6420, rate: '99.60%', thumb: '97.80%', badgeType: 'diamond', isPro: false, offsetVND: 4, min
+                { id: 'm4', name: 'ThuyTrang-P2P', orders: 6420, rate: '99.60%', thumb: '97.80%', badgeType: 'diamond', isPro: false, offsetVND: 4, minVND: 2000000, maxVND: 60000000, avail: 3420.50, payments: ['Bank Transfer', 'BCEL One'], payTime: '15 ນາທີ', online: true }
+            ],
+            orderMainTab: 'completed',
+            orderSubStatus: 'all',
+            orderSideFilter: 'all',
+            seedOrders: [
+                {
+                    id: 'ord-1',
+                    side: 'sell',
+                    asset: 'USDT',
+                    status: 'completed',
+                    statusLabel: 'ສຳເລັດແລ້ວ',
+                    fiatAmountText: '₫ 1,336,045',
+                    unitPriceText: '₫ 26,378',
+                    totalAssetText: '50.72 USDT',
+                    orderNo: '22960196328053096448',
+                    merchant: 'UyTin_La_Vang24K',
+                    unreadChat: 3,
+                    dateTime: '11-29 10:24:08'
+                },
+                {
+                    id: 'ord-2',
+                    side: 'sell',
+                    asset: 'USDT',
+                    status: 'completed',
+                    statusLabel: 'ສຳເລັດແລ້ວ',
+                    fiatAmountText: '₫ 812,329',
+                    unitPriceText: '₫ 26,306',
+                    totalAssetText: '30.95 USDT',
+                    orderNo: '22958829358857715712',
+                    merchant: 'MeoMeo2211',
+                    unreadChat: 0,
+                    dateTime: '11-25 15:52:17'
+                }
+            ]
+        };
+
+        function setOrderMainTab(tab) {
+            p2pState.orderMainTab = tab;
+            document.querySelectorAll('.omtab-btn').forEach(btn => {
+                const active = btn.dataset.omtab === tab;
+                btn.className = active
+                    ? 'omtab-btn font-extrabold text-[#1e2329] dark:text-textPrimary relative pb-1'
+                    : 'omtab-btn font-medium text-gray-500 dark:text-textSecondary relative pb-1';
+                const line = btn.querySelector('.omtab-line');
+                if (line) line.classList.toggle('hidden', !active);
+            });
+            renderOrdersHistory();
+        }
+
+        function setOrderSubStatus(sub) {
+            p2pState.orderSubStatus = sub;
+            document.querySelectorAll('.osub-btn').forEach(btn => {
+                const active = btn.dataset.osub === sub;
+                btn.className = active
+                    ? 'osub-btn px-3 py-1 rounded-lg bg-gray-100 dark:bg-bgInput text-[#1e2329] dark:text-textPrimary font-bold whitespace-nowrap'
+                    : 'osub-btn px-3 py-1 rounded-lg text-gray-500 dark:text-textSecondary hover:text-[#1e2329] whitespace-nowrap';
+            });
+            renderOrdersHistory();
+        }
+
+        function toggleOrderSearchBar() {
+            document.getElementById('order-search-box')?.classList.toggle('hidden');
+        }
+
+        function cycleOrderSideFilter() {
+            const order = ['all', 'buy', 'sell'];
+            const next = order[(order.indexOf(p2pState.orderSideFilter) + 1) % order.length];
+            p2pState.orderSideFilter = next;
+            const label = next === 'all' ? 'ທັງໝົດ (ຊື້/ຂາຍ)' : (next === 'buy' ? 'ສະເພາະ ຊື້' : 'ສະເພາະ ຂາຍ');
+            showToast(`ກອງຄຳສັ່ງ: ${label}`, 'success');
+            renderOrdersHistory();
+        }
+
+        function copyOrderNumber(orderNo) {
+            const temp = document.createElement('textarea');
+            temp.value = orderNo;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`ກັອບປີ້ເລກຄຳສັ່ງ ${orderNo} ແລ້ວ`, 'success');
+        }
+
+        function setTopMode(mode) {
+            document.querySelectorAll('.topmode-btn').forEach(btn => {
+                const active = btn.dataset.topmode === mode;
+                btn.className = active
+                    ? 'topmode-btn font-extrabold text-[#1e2329] dark:text-textPrimary whitespace-nowrap'
+                    : 'topmode-btn font-medium text-gray-500 dark:text-textSecondary whitespace-nowrap';
+            });
+            if (mode !== 'p2p') {
+                const names = { express: 'Express', block: 'ບລັອກການຊື້ຂາຍ', lifestyle: 'ໄລຟ໌ສະໄຕລ໌' };
+                showToast(`ສະຫຼັບໄປໂໝດ ${names[mode] || mode}`, 'success');
+            }
+        }
+
+        function toggleAmountFilterBar() {
+            document.getElementById('amount-filter-box')?.classList.toggle('hidden');
+        }
+
+        function updateAmountFilterLabel() {
+            const val = Number(document.getElementById('amount-filter')?.value) || 0;
+            const lbl = document.getElementById('amount-filter-label');
+            if (lbl) lbl.textContent = val > 0 ? `${val.toLocaleString('en-US')}` : 'ຈຳນວນ';
+        }
+
+        function clearAmountFilter() {
+            const inp = document.getElementById('amount-filter');
+            if (inp) inp.value = '';
+            updateAmountFilterLabel();
+            renderMerchants();
+        }
+
+        function setBottomNav(nav) {
+            document.querySelectorAll('.bnav-btn').forEach(btn => {
+                const active = btn.dataset.bnav === nav;
+                btn.className = active
+                    ? 'bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary'
+                    : 'bnav-btn relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary';
+            });
+            const ordersSec = document.getElementById('p2p-orders-section');
+            const merchantsBox = document.getElementById('merchants-container');
+            if (nav === 'orders') {
+                ordersSec?.classList.remove('hidden');
+                merchantsBox?.classList.add('hidden');
+            } else {
+                ordersSec?.classList.add('hidden');
+                merchantsBox?.classList.remove('hidden');
+                if (nav !== 'p2p') {
+                    const labels = { ads: 'ໂຄສະນາຂອງຂ້ອຍ', chat: 'ກ່ອງຂໍ້ຄວາມສົນທະນາ (5)', profile: 'ໂປຣໄຟລ໌ P2P' };
+                    showToast(`ເປີດໜ້າ ${labels[nav] || nav}`, 'success');
+                }
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = `${type === 'error' ? 'bg-[#f6465d] text-white' : 'bg-white dark:bg-bgCard border border-amber-400/50 text-[#1e2329] dark:text-textPrimary'} px-4 py-2 rounded-xl shadow-lg text-xs font-bold animate-fade-in`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        function setSide(side) {
+            p2pState.side = side;
+            p2pState.selectedMerchantId = null;
+            const buyBtn = document.getElementById('btn-side-buy');
+            const sellBtn = document.getElementById('btn-side-sell');
+            buyBtn.className = side === 'buy'
+                ? 'px-4 py-1 rounded-full text-xs font-extrabold bg-[#1e2329] dark:bg-accent text-white dark:text-bgMain transition'
+                : 'px-4 py-1 rounded-full text-xs font-bold text-gray-500 dark:text-textSecondary transition';
+            sellBtn.className = side === 'sell'
+                ? 'px-4 py-1 rounded-full text-xs font-extrabold bg-[#1e2329] dark:bg-accent text-white dark:text-bgMain transition'
+                : 'px-4 py-1 rounded-full text-xs font-bold text-gray-500 dark:text-textSecondary transition';
+            renderMerchants();
+        }
+
+        function setAsset(asset) {
+            p2pState.asset = asset;
+            p2pState.selectedMerchantId = null;
+            renderMerchants();
+        }
+
+        function setFiat(fiat) {
+            p2pState.fiat = fiat;
+            p2pState.selectedMerchantId = null;
+            renderMerchants();
+        }
+
+        function toggleMerchantBox(id) {
+            p2pState.selectedMerchantId = p2pState.selectedMerchantId === id ? null : id;
+            renderMerchants();
+        }
+
+        function getUnitPrice(merchant) {
+            const raw = p2pState.baseRates[p2pState.asset]?.[p2pState.fiat] || 26252;
+            const sideAdj = p2pState.side === 'sell' ? -0.0015 : 0;
+            const scale = raw / 26252;
+            const price = raw * (1 + sideAdj) + (merchant.offsetVND * scale);
+            if (p2pState.fiat === 'VND' || p2pState.fiat === 'LAK') return Math.round(price);
+            return Number(price.toFixed(2));
+        }
+
+        function formatLimitAmount(amount) {
+            const f = p2pState.fiat;
+            if (f === 'VND') return `${Math.round(amount).toLocaleString('en-US')} VND`;
+            if (f === 'LAK') return `${Math.round(amount).toLocaleString('en-US')} LAK`;
+            if (f === 'THB') return `${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} THB`;
+            return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function openTransferModal() {
+            document.getElementById('transfer-modal')?.classList.remove('hidden');
+        }
+
+        function closeTransferModal() {
+            document.getElementById('transfer-modal')?.classList.add('hidden');
+        }
+
+        function addFundingBalance() {
+            const amt = Number(document.getElementById('transfer-usdt-input')?.value) || 0;
+            if (amt <= 0) {
+                showToast('ກະລຸນາປ້ອນຈຳນວນ USDT ໃຫ້ຖືກຕ້ອງ', 'error');
+                return;
+            }
+            p2pState.fundingUSDT += amt;
+            updateFundingDisplay();
+            closeTransferModal();
+            showToast(`ໂອນເງິນ +${amt.toFixed(2)} USDT ເຂົ້າ Funding ສຳເລັດ`, 'success');
+        }
+
+        function updateFundingDisplay() {
+            const el = document.getElementById('funding-bal-display');
+            if (el) {
+                el.textContent = p2pState.fundingUSDT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        }
+
+        function confirmP2POrder(merchantId) {
+            const m = p2pState.merchants.find(x => x.id === merchantId);
+            if (!m) return;
+
+            const fiatInp = document.getElementById(`m-fiat-${merchantId}`);
+            const assetInp = document.getElementById(`m-asset-${merchantId}`);
+            const unitPrice = getUnitPrice(m);
+
+            let assetAmt = Number(assetInp?.value) || 0;
+            let fiatAmt = Number(fiatInp?.value) || 0;
+
+            if (assetAmt <= 0 && fiatAmt > 0) {
+                assetAmt = fiatAmt / unitPrice;
+            } else if (fiatAmt <= 0 && assetAmt > 0) {
+                fiatAmt = assetAmt * unitPrice;
+            }
+
+            if (assetAmt <= 0 || fiatAmt <= 0) {
+                showToast('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ', 'error');
+                return;
+            }
+
+            if (assetAmt > m.avail) {
+                showToast(`ຍອດ ${p2pState.asset} ຂອງ ${m.name} ມີພຽງ ${m.avail.toFixed(2)}`, 'error');
+                return;
+            }
+
+            if (p2pState.side === 'buy') {
+                if (p2pState.asset === 'USDT') {
+                    p2pState.fundingUSDT += assetAmt;
+                }
+                m.avail = Math.max(0, Number((m.avail - assetAmt).toFixed(2)));
+                showToast(`ຊື້ ${assetAmt.toFixed(2)} ${p2pState.asset} ຈາກ ${m.name} ສຳເລັດ`, 'success');
+            } else {
+                if (p2pState.asset === 'USDT' && p2pState.fundingUSDT < assetAmt) {
+                    showToast('ຍອດ USDT ໃນກະເປົາ Funding ບໍ່ພຽງພໍ', 'error');
+                    return;
+                }
+                if (p2pState.asset === 'USDT') {
+                    p2pState.fundingUSDT = Math.max(0, p2pState.fundingUSDT - assetAmt);
+                }
+                m.avail = Number((m.avail + assetAmt).toFixed(2));
+                showToast(`ຂາຍ ${assetAmt.toFixed(2)} ${p2pState.asset} ໃຫ້ ${m.name} ສຳເລັດ`, 'success');
+            }
+
+            const symbolPrefix = p2pState.fiat === 'VND' ? '₫ ' : (p2pState.fiat === 'USD' ? '$' : '');
+            const priceFormatted = (p2pState.fiat === 'VND' || p2pState.fiat === 'LAK')
+                ? Math.round(unitPrice).toLocaleString('en-US')
+                : Number(unitPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const fiatFormatted = (p2pState.fiat === 'VND' || p2pState.fiat === 'LAK')
+                ? Math.round(fiatAmt).toLocaleString('en-US')
+                : Number(fiatAmt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            p2pState.orders.unshift({
+                id: 'ord-' + Date.now(),
+                side: p2pState.side,
+                asset: p2pState.asset,
+                status: 'active',
+                statusLabel: 'ກຳລັງດຳເນີນຢູ່',
+                fiatAmountText: `${symbolPrefix}${fiatFormatted}`,
+                unitPriceText: `${symbolPrefix}${priceFormatted}`,
+                totalAssetText: `${assetAmt.toFixed(2)} ${p2pState.asset}`,
+                orderNo: String(Date.now()) + String(Math.floor(100000 + Math.random() * 900000)),
+                merchant: m.name,
+                unreadChat: 1,
+                dateTime: new Date().toLocaleString('lo-LA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            });
+
+            p2pState.selectedMerchantId = null;
+            updateFundingDisplay();
+            renderMerchants();
+            renderOrdersHistory();
+        }
+
+        function renderMerchants() {
+            const container = document.getElementById('merchants-container');
+            if (!container) return;
+
+            const amtFilter = Number(document.getElementById('amount-filter')?.value) || 0;
+            const payFilter = document.getElementById('payment-filter')?.value || 'all';
+            const proOnly = Boolean(document.getElementById('pro-only-check')?.checked);
+
+            const rateScale = (p2pState.baseRates[p2pState.asset]?.[p2pState.fiat] || 26252) / 26252;
+
+            const list = p2pState.merchants.filter(m => {
+                if (proOnly && !m.isPro) return false;
+                if (payFilter !== 'all' && !m.payments.some(p => p.includes(payFilter))) return false;
+                if (amtFilter > 0) {
+                    const minVal = m.minVND * rateScale;
+                    const maxVal = m.maxVND * rateScale;
+                    if (amtFilter < minVal || amtFilter > maxVal) return false;
+                }
+                return true;
+            });
+
+            if (!list.length) {
+                container.innerHTML = `<div class="py-10 text-center text-xs text-gray-500 dark:text-textSecondary">ບໍ່ພົບລາຍການຜູ້ຄ້າ P2P ທີ່ກົງກັບເງື່ອນໄຂ</div>`;
+                return;
+            }
+
+            const isBuy = p2pState.side === 'buy';
+            const currencySymbol = p2pState.fiat === 'VND' ? '₫' : (p2pState.fiat === 'USD' ? '$' : p2pState.fiat);
+
+            container.innerHTML = list.map(m => {
+                const unitPrice = getUnitPrice(m);
+                const priceDisplay = (p2pState.fiat === 'VND' || p2pState.fiat === 'LAK')
+                    ? Math.round(unitPrice).toLocaleString('en-US')
+                    : Number(unitPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                const minLim = formatLimitAmount(m.minVND * rateScale);
+                const maxLim = formatLimitAmount(m.maxVND * rateScale);
+                const isOpen = p2pState.selectedMerchantId === m.id;
+                const defAsset = Math.min(10, m.avail);
+                const defFiat = (p2pState.fiat === 'VND' || p2pState.fiat === 'LAK')
+                    ? Math.round(defAsset * unitPrice)
+                    : Number((defAsset * unitPrice).toFixed(2));
+
+                const badgeHtml = m.badgeType === 'gold'
+                    ? `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-amber-400 text-white text-[9px] font-bold">★</span>`
+                    : `<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-purple-500 text-white text-[9px] font-bold">◆</span>`;
+
+                return `
+                <div class="py-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="relative shrink-0">
+                                <span class="w-6 h-6 rounded-full bg-[#1e2329] dark:bg-bgInput text-white dark:text-textPrimary font-extrabold text-[11px] flex items-center justify-center">
+                                    ${m.name.charAt(0).toUpperCase()}
+                                </span>
+                                ${m.online ? '<span class="w-2 h-2 rounded-full bg-[#0ecb81] ring-2 ring-white dark:ring-bgMain absolute -bottom-0.5 -right-0.5"></span>' : ''}
+                            </div>
+                            <span class="font-bold text-xs sm:text-sm text-[#1e2329] dark:text-textPrimary truncate">${m.name}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="text-[11px] text-gray-500 dark:text-textSecondary num shrink-0 flex items-center gap-1.5">
+                            <span>ການຊື້ຂາຍ: ${m.orders} ການຊື້ຂາຍ (${m.rate})</span>
+                            <span>|</span>
+                            <span>👍 ${m.thumb}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-end justify-between gap-3">
+                        <div class="space-y-1 text-xs num">
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-xs font-bold text-[#1e2329] dark:text-textPrimary">${currencySymbol}</span>
+                                <span class="text-lg font-extrabold text-[#1e2329] dark:text-textPrimary">${priceDisplay}</span>
+                                <span class="text-[11px] text-gray-500 dark:text-textSecondary">/${p2pState.asset}</span>
+                            </div>
+                            <div class="text-[11px] text-gray-500 dark:text-textSecondary">
+                                ລີດຈຳກັດ <span class="text-[#1e2329] dark:text-textPrimary font-medium">${minLim} - ${maxLim}</span>
+                            </div>
+                            <div class="text-[11px] text-gray-500 dark:text-textSecondary">
+                                ມີພ້ອມ <span class="text-[#1e2329] dark:text-textPrimary font-medium">${m.avail.toLocaleString('en-US', { minimumFractionDigits: 2 })} ${p2pState.asset}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <div class="text-right space-y-0.5">
+                                ${m.payments.map(p => `
+                                    <div class="text-[11px] text-gray-700 dark:text-textPrimary flex items-center justify-end gap-1">
+                                        <span>${p}</span>
+                                        <span class="w-0.5 h-3 rounded-full bg-amber-400 inline-block"></span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="text-[11px] text-gray-500 dark:text-textSecondary flex items-center gap-1 num">
+                                <i data-lucide="clock" class="w-3 h-3"></i>
+                                <span>${m.payTime}</span>
+                            </div>
+                            <button type="button" onclick="toggleMerchantBox('${m.id}')" class="mt-0.5 px-6 py-1.5 rounded-lg text-xs font-extrabold text-white transition ${isBuy ? 'bg-[#0ecb81] hover:opacity-90' : 'bg-[#f6465d] hover:opacity-90'}">
+                                ${isBuy ? 'ຊື້' : 'ຂາຍ'}
+                            </button>
+                        </div>
+                    </div>
+
+                    ${isOpen ? `
+                    <div class="bg-gray-50 dark:bg-bgInput border border-gray-200 dark:border-borderMain rounded-xl p-3 space-y-2.5 animate-fade-in">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs num">
+                            <div>
+                                <label class="text-[11px] text-gray-500 dark:text-textSecondary block mb-1">ຈຳນວນເງິນ (${p2pState.fiat})</label>
+                                <input id="m-fiat-${m.id}" type="number" step="any" value="${defFiat}" oninput="
+                                    const fv = Number(this.value) || 0;
+                                    const ae = document.getElementById('m-asset-${m.id}');
+                                    if (ae) ae.value = (fv / ${unitPrice}).toFixed(2);
+                                " class="w-full bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-lg px-3 py-1.5 font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-gray-500 dark:text-textSecondary block mb-1">ປະລິມານ (${p2pState.asset})</label>
+                                <input id="m-asset-${m.id}" type="number" step="any" value="${defAsset.toFixed(2)}" oninput="
+                                    const av = Number(this.value) || 0;
+                                    const fe = document.getElementById('m-fiat-${m.id}');
+                                    if (fe) fe.value = (av * ${unitPrice}).toFixed(${(p2pState.fiat === 'VND' || p2pState.fiat === 'LAK') ? 0 : 2});
+                                " class="w-full bg-white dark:bg-bgCard border border-gray-200 dark:border-borderMain rounded-lg px-3 py-1.5 font-bold outline-none">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <button type="button" onclick="toggleMerchantBox('${m.id}')" class="px-3 py-1.5 rounded-lg bg-gray-200 dark:bg-bgHover text-xs font-bold">ຍົກເລີກ</button>
+                            <button type="button" onclick="confirmP2POrder('${m.id}')" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-white ${isBuy ? 'bg-[#0ecb81]' : 'bg-[#f6465d]'}">
+                                ຢືນຢັນ${isBuy ? 'ຊື້' : 'ຂາຍ'} ${p2pState.asset}
+                            </button>
+                        </div>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function openOrderRoomChat(orderNo, merchant) {
+            showToast(`ເຂົ້າສູ່ຫ້ອງສົນທະນາຄຳສັ່ງ #${orderNo.slice(-6)} (${merchant})`, 'success');
+            window.location.href = 'p2p/p2p_chat.html';
+        }
+
+        function openCreateOrderRoomModal() {
+            const inp = document.getElementById('new-room-merchant');
+            if (inp && !inp.value) {
+                const roomNum = Math.floor(100 + Math.random() * 900);
+                inp.value = `Vong_P2P_Room_${roomNum}`;
+            }
+            document.getElementById('create-room-modal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeCreateOrderRoomModal() {
+            document.getElementById('create-room-modal')?.classList.add('hidden');
+        }
+
+        function createOrderRoom() {
+            const side = document.getElementById('new-room-side')?.value || 'buy';
+            const status = document.getElementById('new-room-status')?.value || 'active';
+            const merchant = (document.getElementById('new-room-merchant')?.value || '').trim() || `P2P_Room_${Math.floor(10 + Math.random() * 89)}`;
+            const fiatVal = Number(document.getElementById('new-room-fiat')?.value) || 1000000;
+            const usdtVal = Number(document.getElementById('new-room-usdt')?.value) || Number((fiatVal / 26252).toFixed(2));
+            const unitPrice = usdtVal > 0 ? Math.round(fiatVal / usdtVal) : 26252;
+
+            const newOrder = {
+                id: 'room-' + Date.now(),
+                side,
+                asset: p2pState.asset || 'USDT',
+                status,
+                statusLabel: status === 'active' ? 'ກຳລັງດຳເນີນຢູ່' : 'ສຳເລັດແລ້ວ',
+                fiatAmountText: `₫ ${Math.round(fiatVal).toLocaleString('en-US')}`,
+                unitPriceText: `₫ ${unitPrice.toLocaleString('en-US')}`,
+                totalAssetText: `${usdtVal.toFixed(2)} ${p2pState.asset || 'USDT'}`,
+                orderNo: String(Date.now()) + String(Math.floor(100000 + Math.random() * 900000)),
+                merchant,
+                unreadChat: 1,
+                dateTime: new Date().toLocaleString('lo-LA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+
+            p2pState.orders.unshift(newOrder);
+            closeCreateOrderRoomModal();
+            setOrderMainTab(status);
+            renderOrdersHistory();
+            showToast(`ສ້າງຫ້ອງໃໝ່ "${merchant}" ໃນຄຳສັ່ງສຳເລັດແລ້ວ`, 'success');
+        }
+
+        function renderOrdersHistory() {
+            const list = document.getElementById('order-history-list');
+            if (!list) return;
+
+            const searchQ = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
+            const combined = [...p2pState.orders, ...p2pState.seedOrders];
+
+            const filtered = combined.filter(o => {
+                const matchesMain = p2pState.orderMainTab === 'active'
+                    ? o.status === 'active'
+                    : o.status !== 'active';
+                const matchesSub = p2pState.orderSubStatus === 'all' || o.status === p2pState.orderSubStatus;
+                const matchesSide = p2pState.orderSideFilter === 'all' || o.side === p2pState.orderSideFilter;
+                const matchesSearch = !searchQ ||
+                    o.orderNo.toLowerCase().includes(searchQ) ||
+                    o.merchant.toLowerCase().includes(searchQ);
+                return matchesMain && matchesSub && matchesSide && matchesSearch;
+            });
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="text-gray-500 dark:text-textSecondary text-xs text-center py-8">ບໍ່ມີລາຍການຄຳສັ່ງໃນໝວດນີ້</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(o => {
+                const isSell = o.side === 'sell';
+                return `
+                <div class="py-4 space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-sm ${isSell ? 'text-[#f6465d]' : 'text-[#0ecb81]'}">
+                            ${isSell ? 'ຂາຍ' : 'ຊື້'} ${o.asset}
+                        </span>
+                        <span class="text-gray-500 dark:text-textSecondary font-medium">${o.statusLabel}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between num">
+                        <span class="text-gray-500 dark:text-textSecondary">ຈຳນວນ</span>
+                        <span class="font-extrabold text-sm text-[#1e2329] dark:text-textPrimary">${o.fiatAmountText}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between num">
+                        <span class="text-gray-500 dark:text-textSecondary">ລາຄາ</span>
+                        <span class="font-semibold text-[#1e2329] dark:text-textPrimary">${o.unitPriceText}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between num">
+                        <span class="text-gray-500 dark:text-textSecondary">ປະລິມານທັງໝົດ</span>
+                        <span class="font-semibold text-[#1e2329] dark:text-textPrimary">${o.totalAssetText}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between num">
+                        <span class="text-gray-500 dark:text-textSecondary">ຄຳສັ່ງ</span>
+                        <button type="button" onclick="copyOrderNumber('${o.orderNo}')" class="inline-flex items-center gap-1.5 font-semibold text-[#1e2329] dark:text-textPrimary hover:opacity-75">
+                            <span>${o.orderNo}</span>
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-gray-500"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <button type="button" onclick="openOrderRoomChat('${o.orderNo}', '${o.merchant}')" class="inline-flex items-center gap-1.5 bg-gray-100 dark:bg-bgInput px-2.5 py-1 rounded-lg font-bold text-[#1e2329] dark:text-textPrimary">
+                            <span>${o.merchant}</span>
+                            <span class="relative inline-flex items-center">
+                                <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
+                                ${o.unreadChat > 0 ? `<span class="ml-0.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">${o.unreadChat}</span>` : ''}
+                            </span>
+                        </button>
+                        <span class="text-[11px] text-gray-400 dark:text-textSecondary num">${o.dateTime}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateFundingDisplay();
+            renderMerchants();
+            renderOrdersHistory();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
