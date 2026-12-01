@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VongTrade Global — International Deposit/Withdraw & Admin Approval</title>
+<title>VongTrade Global — Portal Hub</title>
 <style>
   :root {
     --bg: #0b101b;
@@ -16,30 +16,26 @@
     --accent: #38bdf8;
     --accent-2: #818cf8;
     --ok: #22c55e;
-    --warn: #f59e0b;
-    --bad: #ef4444;
-    --radius: 14px;
+    --radius: 16px;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Lao", "Noto Sans Thai", sans-serif;
-    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%), var(--bg);
+    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 45%), var(--bg);
     color: var(--text);
-    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
   header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 20px;
+    padding: 16px 24px;
     background: rgba(11, 16, 27, 0.9);
-    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
   .brand {
@@ -47,7 +43,7 @@
     align-items: center;
     gap: 10px;
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 1.08rem;
   }
   .brand-dot {
     width: 10px;
@@ -56,210 +52,79 @@
     background: linear-gradient(135deg, var(--accent), var(--ok));
     box-shadow: 0 0 12px var(--accent);
   }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
-  select, input, textarea, button {
+  select, button {
     font-family: inherit;
     color: var(--text);
     background: var(--panel-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 9px 12px;
+    padding: 9px 13px;
     font-size: 0.92rem;
-  }
-  select:focus, input:focus, textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  button {
     cursor: pointer;
-    font-weight: 600;
-    transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
   }
-  button:active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border: none;
-    color: #061021;
+  .hero {
+    max-width: 960px;
+    width: 100%;
+    margin: 44px auto 24px;
+    padding: 0 20px;
+    text-align: center;
   }
-  .btn-ok {
-    background: rgba(34, 197, 94, 0.16);
-    border-color: rgba(34, 197, 94, 0.45);
-    color: #86efac;
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
   }
-  .btn-bad {
-    background: rgba(239, 68, 68, 0.16);
-    border-color: rgba(239, 68, 68, 0.45);
-    color: #fca5a5;
+  .hero p {
+    margin: 0 auto;
+    max-width: 660px;
+    color: var(--muted);
   }
-  .btn-ghost {
-    background: transparent;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 7px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: var(--bad);
-    color: #fff;
-  }
-  .badge.zero { background: rgba(148, 163, 184, 0.25); color: var(--muted); }
-  .container {
-    max-width: 1240px;
-    margin: 22px auto;
-    padding: 0 18px 48px;
+  .cards {
+    max-width: 960px;
+    width: 100%;
+    margin: 12px auto 56px;
+    padding: 0 20px;
     display: grid;
-    gap: 20px;
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
     gap: 20px;
   }
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  }
-  .card-title {
-    margin: 0 0 14px;
-    font-size: 1.05rem;
+    padding: 24px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   }
-  .balance-box {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .stat {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .stat-label { font-size: 0.8rem; color: var(--muted); }
-  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
-  .form-grid {
-    display: grid;
-    gap: 12px;
-  }
-  label {
-    display: grid;
-    gap: 6px;
-    font-size: 0.86rem;
-    color: var(--muted);
-  }
-  .slip-preview {
-    margin-top: 6px;
-    max-height: 190px;
+  .card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .btn-primary {
     width: 100%;
-    object-fit: contain;
-    border-radius: 10px;
-    border: 1px dashed var(--border);
-    background: #090e18;
-    display: none;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-  }
-  th, td {
-    text-align: left;
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  th { color: var(--muted); font-weight: 600; }
-  .status-pill {
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.78rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #061021;
     font-weight: 700;
-    text-transform: uppercase;
+    padding: 11px 16px;
   }
-  .st-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-  .st-approved { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-  .st-rejected { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-  .thumb {
-    width: 46px;
-    height: 46px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-  }
-  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .toast-wrap {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 50;
-    display: grid;
-    gap: 8px;
-    max-width: 360px;
-  }
-  .toast {
+  .btn-secondary {
+    width: 100%;
     background: var(--panel-2);
-    border: 1px solid var(--accent);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 0.88rem;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  }
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(3, 7, 18, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 60;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-card {
-    background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    max-width: 680px;
-    width: 100%;
-    padding: 18px;
+    color: var(--text);
+    font-weight: 700;
+    padding: 11px 16px;
   }
-  .modal-card img {
-    max-height: 70vh;
-    width: 100%;
-    object-fit: contain;
-    border-radius: 10px;
-  }
-  .hint { font-size: 0.8rem; color: var(--muted); }
-  .hidden { display: none !important; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand">
     <span class="brand-dot"></span>
-    <span data-i18n="appTitle">VongTrade Global — Deposit/Withdraw & Admin</span>
+    <span>VongTrade Global</span>
   </div>
-
-  <div class="controls">
+  <div>
     <select id="langSelect" aria-label="Language">
       <option value="lo">🇱🇦 ລາວ</option>
       <option value="th">🇹🇭 ไทย</option>
@@ -268,1050 +133,124 @@
       <option value="zh">🇨🇳 中文</option>
       <option value="ko">🇰🇷 한국어</option>
     </select>
-
-    <select id="roleSelect" aria-label="Role">
-      <option value="user" data-i18n="roleUser">User View</option>
-      <option value="admin" data-i18n="roleAdmin">Admin View</option>
-    </select>
-
-    <select id="walletModeSelect" aria-label="Wallet Mode">
-      <option value="real" data-i18n="modeReal">REAL Wallet</option>
-      <option value="demo" data-i18n="modeDemo">DEMO Wallet</option>
-    </select>
-
-    <button id="adminAlertBtn" class="btn-ghost" type="button">
-      <span data-i18n="adminAlerts">Admin Alerts</span>
-      <span id="pendingBadge" class="badge zero">0</span>
-    </button>
   </div>
 </header>
 
-<main class="container">
-  <!-- USER SECTION -->
-  <section id="userSection" class="grid-2">
-    <div class="card">
-      <h2 class="card-title">
-        <span data-i18n="userWalletTitle">User Account & Balances</span>
-        <span class="hint" id="syncStatusText">Local / Firestore Ready</span>
-      </h2>
+<section class="hero">
+  <h1 id="heroTitle">VongTrade Global — Portal</h1>
+  <p id="heroDesc">ເລືອກໜ້າເຂົ້າໃຊ້ງານພາຍໃນໂປຣເຈັກດຽວກັນ: ໜ້າຜູ້ໃຊ້ (User) ສຳລັບຝາກ-ຖອນແລະຈັດການຫ້ອງ ຫຼື ໜ້າແອັດມິນ (Admin) ສຳລັບກວດສອບບິນແລະອະນຸມັດ.</p>
+</section>
 
-      <div class="form-grid" style="margin-bottom:14px;">
-        
-        <div style="display:flex;gap:8px;align-items:flex-end;">
-          <label style="flex:1;">
-            <span data-i18n="userRoomLabel">User Room / Account</span>
-            <select id="userRoomSelect"></select>
-          </label>
-          <button id="addUserRoomBtn" class="btn-ghost" type="button" data-i18n="addRoomBtn">+ Add Room</button>
-        </div>
-
-        <label>
-          <span data-i18n="userIdLabel">User ID / Username</span>
-          <input id="userIdInput" type="text" value="user_saisathone" />
-        </label>
-        <label>
-          <span data-i18n="userPasscodeLabel">User Access Code / PIN (Optional)</span>
-          <input id="userPasscodeInput" type="password" placeholder="••••" autocomplete="off" />
-        </label>
-      </div>
-
-      <div class="balance-box">
-        <div class="stat">
-          <div class="stat-label" data-i18n="realBalanceLabel">REAL Balance (USD)</div>
-          <div class="stat-val" id="realBalanceVal">$0.00</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label" data-i18n="demoBalanceLabel">DEMO Balance (USD)</div>
-          <div class="stat-val" id="demoBalanceVal">$10,000.00</div>
-        </div>
-      </div>
-
-      <p class="hint" data-i18n="balanceRuleHint">
-        Deposits and withdrawals stay PENDING until Admin reviews and approves the transfer slip.
-      </p>
+<section class="cards">
+  <div class="card">
+    <div>
+      <h2 id="userCardTitle">ໜ້າຜູ້ໃຊ້ (User Portal)</h2>
+      <p id="userCardDesc">ເລືອກ/ເພີ່ມຫ້ອງຜູ້ໃຊ້, ຕັ້ງ/ກວດສອບລະຫັດ PIN, ສົ່ງຄຳຂໍຝາກ-ຖອນພ້ອມແນບບິນ ແລະ ຕິດຕາມສະຖານະ.</p>
     </div>
-
-    <div class="card">
-      <h2 class="card-title" data-i18n="submitRequestTitle">Submit Deposit / Withdraw + Slip</h2>
-      <form id="paymentForm" class="form-grid">
-        <div class="grid-2" style="gap:10px;">
-          <label>
-            <span data-i18n="typeLabel">Transaction Type</span>
-            <select id="txType">
-              <option value="deposit" data-i18n="typeDeposit">Deposit (ຝາກເງິນ)</option>
-              <option value="withdraw" data-i18n="typeWithdraw">Withdraw (ຖອນເງິນ)</option>
-            </select>
-          </label>
-          <label>
-            <span data-i18n="amountLabel">Amount (USD)</span>
-            <input id="txAmount" type="number" min="1" step="0.01" placeholder="100.00" required />
-          </label>
-        </div>
-
-        <div class="grid-2" style="gap:10px;">
-          <label>
-            <span data-i18n="methodLabel">Channel / Method</span>
-            <select id="txMethod">
-              <option value="BCEL / Bank Transfer">BCEL / Bank Transfer</option>
-              <option value="QR PromptPay / VietQR">QR PromptPay / VietQR</option>
-              <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
-            </select>
-          </label>
-          <label>
-            <span data-i18n="accountInfoLabel">Account / Wallet / Ref Note</span>
-            <input id="txAccount" type="text" placeholder="ACC-123456 / TXID..." required />
-          </label>
-        </div>
-
-        <label>
-          <span data-i18n="slipLabel">Upload Transfer Slip / Proof Image</span>
-          <input id="txSlipFile" type="file" accept="image/*" />
-          <img id="slipPreview" class="slip-preview" alt="Slip Preview" />
-        </label>
-
-        <button class="btn-primary" type="submit" data-i18n="sendRequestBtn">Send Request to Admin</button>
-      </form>
-    </div>
-
-    <div class="card" style="grid-column: 1 / -1;">
-      <h2 class="card-title" data-i18n="myRequestsTitle">My Deposit / Withdraw Requests</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="colTime">Time</th>
-              <th data-i18n="colType">Type</th>
-              <th data-i18n="colWallet">Wallet</th>
-              <th data-i18n="colAmount">Amount</th>
-              <th data-i18n="colMethod">Method & Ref</th>
-              <th data-i18n="colSlip">Slip</th>
-              <th data-i18n="colStatus">Status</th>
-            </tr>
-          </thead>
-          <tbody id="userRequestsBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ADMIN SECTION -->
-  <section id="adminSection" class="card hidden">
-    <h2 class="card-title">
-      <span>
-        <span data-i18n="adminPanelTitle">Admin Verification & Approval Queue</span>
-        <span id="adminQueueBadge" class="badge zero" style="margin-left:8px;">0</span>
-      </span>
-      <button id="soundToggleBtn" class="btn-ghost" type="button" data-i18n="soundOn">Alert Sound: ON</button>
-    </h2>
-
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="colTime">Time</th>
-            <th data-i18n="colUser">User</th>
-            <th data-i18n="colType">Type</th>
-            <th data-i18n="colWallet">Wallet</th>
-            <th data-i18n="colAmount">Amount</th>
-            <th data-i18n="colMethod">Method & Ref</th>
-            <th data-i18n="colSlip">Slip</th>
-            <th data-i18n="colStatus">Status</th>
-            <th data-i18n="colActions">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="adminRequestsBody"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
-
-<!-- SLIP LIGHTBOX MODAL -->
-<div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong id="modalTitle" data-i18n="slipModalTitle">Transfer Slip</strong>
-      <button id="closeModalBtn" class="btn-ghost" type="button">✕</button>
-    </div>
-    <img id="modalSlipImg" src="" alt="Full Slip" />
+    <a href="user.html"><button class="btn-primary" type="button" id="openUserBtn">ເຂົ້າສູ່ໜ້າ User</button></a>
   </div>
-</div>
 
-
-<!-- PASSCODE VERIFICATION MODAL -->
-<div id="passcodeModal" class="modal-backdrop" role="dialog" aria-modal="true">
-  <div class="modal-card" style="max-width:420px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong data-i18n="verifyPasscodeTitle">Verify Passcode / PIN</strong>
-      <button id="closePasscodeModalBtn" class="btn-ghost" type="button">✕</button>
+  <div class="card">
+    <div>
+      <h2 id="adminCardTitle">ໜ້າແອັດມິນ (Admin Portal)</h2>
+      <p id="adminCardDesc">ກວດສອບຮູບບິນ, ອະນຸມັດ ຫຼື ປະຕິເສດລາຍການຝາກ-ຖອນ, ອັບເດດຍອດເງິນ ແລະ ເປີດ/ປິດສຽງແຈ້ງເຕືອນ.</p>
     </div>
-    <p class="hint" data-i18n="verifyPasscodeDesc" style="margin-top:0;">
-      This account has a passcode / PIN set. Enter it to view balances and submit requests.
-    </p>
-    <form id="passcodeVerifyForm" class="form-grid">
-      <input id="verifyPasscodeInput" type="password" placeholder="••••" autocomplete="off" required />
-      <div class="actions" style="justify-content:flex-end;">
-        <button id="cancelPasscodeBtn" class="btn-ghost" type="button" data-i18n="cancelBtn">Cancel</button>
-        <button id="unlockPasscodeBtn" class="btn-primary" type="submit" data-i18n="unlockBtn">Unlock</button>
-      </div>
-    </form>
+    <a href="admin.html"><button class="btn-secondary" type="button" id="openAdminBtn">ເຂົ້າສູ່ໜ້າ Admin</button></a>
   </div>
-</div>
-
-<div id="toastWrap" class="toast-wrap"></div>
-
-<!-- OPTIONAL FIREBASE SDK (Uncomment & add your config to enable live cloud sync)
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
--->
+</section>
 
 <script>
-const I18N = {
+const STORAGE_KEY = "vongtrade_shared_project_state_v1";
+const TEXTS = {
   lo: {
-    appTitle: "VongTrade Global — ຝາກ-ຖອນ & ແອັດມິນອະນຸມັດ",
-    roleUser: "ໜ້າຜູ້ໃຊ້ (User)",
-    roleAdmin: "ໜ້າແອັດມິນ (Admin)",
-    modeReal: "ກະເປົາ REAL",
-    modeDemo: "ກະເປົາ DEMO",
-    adminAlerts: "ແຈ້ງເຕືອນ Admin",
-    userWalletTitle: "ຂໍ້ມູນບັນຊີ & ຍອດເງິນ",
-    userIdLabel: "ລະຫັດຜູ້ໃຊ້ / ຊື່ບັນຊີ",
-    userPasscodeLabel: "ລະຫັດຜ່ານ / PIN ຜູ້ໃຊ້ (ຖ້າມີ)",
-    realBalanceLabel: "ຍອດເງິນ REAL (USD)",
-    demoBalanceLabel: "ຍອດເງິນ DEMO (USD)",
-    balanceRuleHint: "ລາຍການຝາກ-ຖອນຈະຢູ່ໃນສະຖານະ PENDING ຈົນກວ່າ Admin ຈະກວດສອບບິນແລະອະນຸມັດ.",
-    submitRequestTitle: "ສົ່ງຄຳຂໍຝາກ-ຖອນ ພ້ອມແນບບິນ",
-    typeLabel: "ປະເພດລາຍການ",
-    typeDeposit: "ຝາກເງິນ (Deposit)",
-    typeWithdraw: "ຖອນເງິນ (Withdraw)",
-    amountLabel: "ຈຳນວນເງິນ (USD)",
-    methodLabel: "ຊ່ອງທາງການໂອນ",
-    accountInfoLabel: "ເລກບັນຊີ / ກະເປົາ / ໝາຍເຫດ",
-    slipLabel: "ອັບໂຫຼດຮູບບິນໂອນເງິນ",
-    sendRequestBtn: "ສົ່ງຄຳຂໍໄປຫາ Admin",
-    myRequestsTitle: "ປະຫວັດຄຳຂໍຝາກ-ຖອນຂອງຂ້ອຍ",
-    adminPanelTitle: "ຄິວກວດສອບແລະອະນຸມັດຂອງ Admin",
-    soundOn: "ສຽງແຈ້ງເຕືອນ: ເປີດ",
-    soundOff: "ສຽງແຈ້ງເຕືອນ: ປິດ",
-    colTime: "ເວລາ",
-    colUser: "ຜູ້ໃຊ້",
-    colType: "ປະເພດ",
-    colWallet: "ກະເປົາ",
-    colAmount: "ຈຳນວນ",
-    colMethod: "ຊ່ອງທາງ & ຂໍ້ມູນ",
-    colSlip: "ບິນ",
-    colStatus: "ສະຖານະ",
-    colActions: "ຈັດການ",
-    slipModalTitle: "ຮູບບິນຫຼັກຖານການໂອນ",
-    approveBtn: "ອະນຸມັດ",
-    rejectBtn: "ປະຕິເສດ",
-    noSlip: "ບໍ່ມີບິນ",
-    emptyText: "ຍັງບໍ່ມີລາຍການ",
-    newAdminToast: "ມີຄຳຂໍຝາກ-ຖອນໃໝ່ເຂົ້າມາລໍຖ້າກວດສອບ!",
-    sentToast: "ສົ່ງຄຳຂໍສຳເລັດແລ້ວ! ລໍຖ້າ Admin ອະນຸມັດ.",
-    approvedToast: "ອະນຸມັດລາຍການແລະອັບເດດຍອດເງິນແລ້ວ.",
-    rejectedToast: "ປະຕິເສດລາຍການແລ້ວ.",
-    insufficientToast: "ຍອດເງິນຂອງຜູ້ໃຊ້ບໍ່ພຽງພໍສຳລັບການຖອນ.",
-    rejectPrompt: "ລະບຸເຫດຜົນການປະຕິເສດ (ຖ້າມີ):"
+    heroTitle: "VongTrade Global — ໜ້າຫຼັກໂປຣເຈັກ",
+    heroDesc: "ເລືອກໜ້າເຂົ້າໃຊ້ງານພາຍໃນໂປຣເຈັກດຽວກັນ: ໜ້າຜູ້ໃຊ້ (User) ສຳລັບຝາກ-ຖອນແລະຈັດການຫ້ອງ ຫຼື ໜ້າແອັດມິນ (Admin) ສຳລັບກວດສອບບິນແລະອະນຸມັດ.",
+    userCardTitle: "ໜ້າຜູ້ໃຊ້ (User Portal)",
+    userCardDesc: "ເລືອກ/ເພີ່ມຫ້ອງຜູ້ໃຊ້, ຕັ້ງ/ກວດສອບລະຫັດ PIN, ສົ່ງຄຳຂໍຝາກ-ຖອນພ້ອມແນບບິນ ແລະ ຕິດຕາມສະຖານະ.",
+    openUserBtn: "ເຂົ້າສູ່ໜ້າ User",
+    adminCardTitle: "ໜ້າແອັດມິນ (Admin Portal)",
+    adminCardDesc: "ກວດສອບຮູບບິນ, ອະນຸມັດ ຫຼື ປະຕິເສດລາຍການຝາກ-ຖອນ, ອັບເດດຍອດເງິນ ແລະ ເປີດ/ປິດສຽງແຈ້ງເຕືອນ.",
+    openAdminBtn: "ເຂົ້າສູ່ໜ້າ Admin"
   },
   th: {
-    appTitle: "VongTrade Global — ฝาก-ถอน & แอดมินอนุมัติ",
-    roleUser: "ฝั่งผู้ใช้งาน (User)",
-    roleAdmin: "ฝั่งแอดมิน (Admin)",
-    modeReal: "กระเป๋า REAL",
-    modeDemo: "กระเป๋า DEMO",
-    adminAlerts: "แจ้งเตือน Admin",
-    userWalletTitle: "ข้อมูลบัญชี & ยอดคงเหลือ",
-    userIdLabel: "รหัสผู้ใช้ / ชื่อบัญชี",
-    userPasscodeLabel: "รหัสผ่าน / PIN ผู้ใช้ (ถ้ามี)",
-    realBalanceLabel: "ยอดเงิน REAL (USD)",
-    demoBalanceLabel: "ยอดเงิน DEMO (USD)",
-    balanceRuleHint: "รายการฝาก-ถอนจะค้างสถานะ PENDING จนกว่าแอดมินจะตรวจสลิปและอนุมัติ",
-    submitRequestTitle: "ส่งคำขอฝาก-ถอน พร้อมแนบสลิป",
-    typeLabel: "ประเภทรายการ",
-    typeDeposit: "ฝากเงิน (Deposit)",
-    typeWithdraw: "ถอนเงิน (Withdraw)",
-    amountLabel: "จำนวนเงิน (USD)",
-    methodLabel: "ช่องทางการโอน",
-    accountInfoLabel: "เลขบัญชี / กระเป๋า / หมายเหตุ",
-    slipLabel: "อัปโหลดรูปสลิปโอนเงิน",
-    sendRequestBtn: "ส่งคำขอให้ Admin",
-    myRequestsTitle: "รายการฝาก-ถอนของฉัน",
-    adminPanelTitle: "คิวตรวจสอบและอนุมัติของ Admin",
-    soundOn: "เสียงแจ้งเตือน: เปิด",
-    soundOff: "เสียงแจ้งเตือน: ปิด",
-    colTime: "เวลา",
-    colUser: "ผู้ใช้",
-    colType: "ประเภท",
-    colWallet: "กระเป๋า",
-    colAmount: "จำนวน",
-    colMethod: "ช่องทาง & รายละเอียด",
-    colSlip: "สลิป",
-    colStatus: "สถานะ",
-    colActions: "จัดการ",
-    slipModalTitle: "รูปสลิปหลักฐานการโอน",
-    approveBtn: "อนุมัติ",
-    rejectBtn: "ปฏิเสธ",
-    noSlip: "ไม่มีสลิป",
-    emptyText: "ยังไม่มีรายการ",
-    newAdminToast: "มีคำขอฝาก-ถอนใหม่เข้ามา รอตรวจสอบ!",
-    sentToast: "ส่งคำขอเรียบร้อยแล้ว รอแอดมินอนุมัติ",
-    approvedToast: "อนุมัติรายการและอัปเดตยอดเงินแล้ว",
-    rejectedToast: "ปฏิเสธรายการเรียบร้อยแล้ว",
-    insufficientToast: "ยอดเงินของผู้ใช้ไม่เพียงพอสำหรับการถอน",
-    rejectPrompt: "ระบุเหตุผลการปฏิเสธ (ถ้ามี):"
+    heroTitle: "VongTrade Global — หน้าหลักโปรเจกต์",
+    heroDesc: "เลือกหน้าเข้าใช้งานในโปรเจกต์เดียวกัน: ฝั่งผู้ใช้งาน (User) สำหรับฝาก-ถอนและจัดการห้อง หรือฝั่งแอดมิน (Admin) สำหรับตรวจสลิปและอนุมัติ",
+    userCardTitle: "หน้าผู้ใช้งาน (User Portal)",
+    userCardDesc: "เลือก/เพิ่มห้องผู้ใช้ ตั้ง/ยืนยันรหัส PIN ส่งคำขอฝาก-ถอนพร้อมแนบสลิป และติดตามสถานะ",
+    openUserBtn: "เข้าสู่หน้า User",
+    adminCardTitle: "หน้าแอดมิน (Admin Portal)",
+    adminCardDesc: "ตรวจสอบรูปสลิป อนุมัติหรือปฏิเสธรายการฝาก-ถอน อัปเดตยอดเงิน และเปิด/ปิดเสียงแจ้งเตือน",
+    openAdminBtn: "เข้าสู่หน้า Admin"
   },
   vi: {
-    appTitle: "VongTrade Global — Nạp/Rút & Admin Duyệt",
-    roleUser: "Người dùng (User)",
-    roleAdmin: "Quản trị (Admin)",
-    modeReal: "Ví REAL",
-    modeDemo: "Ví DEMO",
-    adminAlerts: "Thông báo Admin",
-    userWalletTitle: "Tài khoản & Số dư",
-    userIdLabel: "Mã người dùng / Tên tài khoản",
-    userPasscodeLabel: "Mã truy cập / PIN người dùng (Tùy chọn)",
-    realBalanceLabel: "Số dư REAL (USD)",
-    demoBalanceLabel: "Số dư DEMO (USD)",
-    balanceRuleHint: "Yêu cầu nạp/rút ở trạng thái PENDING cho đến khi Admin kiểm tra biên lai và duyệt.",
-    submitRequestTitle: "Gửi yêu cầu Nạp/Rút + Biên lai",
-    typeLabel: "Loại giao dịch",
-    typeDeposit: "Nạp tiền (Deposit)",
-    typeWithdraw: "Rút tiền (Withdraw)",
-    amountLabel: "Số tiền (USD)",
-    methodLabel: "Kênh thanh toán",
-    accountInfoLabel: "Số tài khoản / Ví / Ghi chú",
-    slipLabel: "Tải ảnh biên lai chuyển tiền",
-    sendRequestBtn: "Gửi yêu cầu tới Admin",
-    myRequestsTitle: "Lịch sử Nạp/Rút của tôi",
-    adminPanelTitle: "Hàng chờ Admin kiểm tra & duyệt",
-    soundOn: "Âm thanh báo: BẬT",
-    soundOff: "Âm thanh báo: TẮT",
-    colTime: "Thời gian",
-    colUser: "Người dùng",
-    colType: "Loại",
-    colWallet: "Ví",
-    colAmount: "Số tiền",
-    colMethod: "Kênh & Chi tiết",
-    colSlip: "Biên lai",
-    colStatus: "Trạng thái",
-    colActions: "Thao tác",
-    slipModalTitle: "Ảnh biên lai giao dịch",
-    approveBtn: "Duyệt",
-    rejectBtn: "Từ chối",
-    noSlip: "Không có ảnh",
-    emptyText: "Chưa có giao dịch nào",
-    newAdminToast: "Có yêu cầu nạp/rút mới cần kiểm tra!",
-    sentToast: "Đã gửi yêu cầu! Đang chờ Admin duyệt.",
-    approvedToast: "Đã duyệt yêu cầu và cập nhật số dư.",
-    rejectedToast: "Đã từ chối yêu cầu.",
-    insufficientToast: "Số dư người dùng không đủ để rút tiền.",
-    rejectPrompt: "Nhập lý do từ chối (nếu có):"
+    heroTitle: "VongTrade Global — Trang chủ dự án",
+    heroDesc: "Chọn cổng truy cập trong cùng một dự án: Cổng Người dùng (User) để nạp/rút và quản lý phòng, hoặc Cổng Quản trị (Admin) để duyệt biên lai.",
+    userCardTitle: "Cổng Người dùng (User Portal)",
+    userCardDesc: "Chọn/thêm phòng người dùng, đặt/xác nhận mã PIN, gửi yêu cầu nạp/rút kèm biên lai và theo dõi trạng thái.",
+    openUserBtn: "Mở trang User",
+    adminCardTitle: "Cổng Quản trị (Admin Portal)",
+    adminCardDesc: "Kiểm tra biên lai, duyệt hoặc từ chối yêu cầu nạp/rút, cập nhật số dư và bật/tắt âm thanh thông báo.",
+    openAdminBtn: "Mở trang Admin"
   },
   en: {
-    appTitle: "VongTrade Global — Deposit/Withdraw & Admin Approval",
-    roleUser: "User View",
-    roleAdmin: "Admin View",
-    modeReal: "REAL Wallet",
-    modeDemo: "DEMO Wallet",
-    adminAlerts: "Admin Alerts",
-    userWalletTitle: "Account & Balances",
-    userIdLabel: "User ID / Username",
-    userPasscodeLabel: "User Passcode / PIN (Optional)",
-    realBalanceLabel: "REAL Balance (USD)",
-    demoBalanceLabel: "DEMO Balance (USD)",
-    balanceRuleHint: "Deposits and withdrawals stay PENDING until Admin reviews the slip and approves.",
-    submitRequestTitle: "Submit Deposit / Withdraw + Slip",
-    typeLabel: "Transaction Type",
-    typeDeposit: "Deposit",
-    typeWithdraw: "Withdraw",
-    amountLabel: "Amount (USD)",
-    methodLabel: "Channel / Method",
-    accountInfoLabel: "Account / Wallet / Reference Note",
-    slipLabel: "Upload Transfer Slip Image",
-    sendRequestBtn: "Send Request to Admin",
-    myRequestsTitle: "My Deposit / Withdraw Requests",
-    adminPanelTitle: "Admin Verification & Approval Queue",
-    soundOn: "Alert Sound: ON",
-    soundOff: "Alert Sound: OFF",
-    colTime: "Time",
-    colUser: "User",
-    colType: "Type",
-    colWallet: "Wallet",
-    colAmount: "Amount",
-    colMethod: "Method & Ref",
-    colSlip: "Slip",
-    colStatus: "Status",
-    colActions: "Actions",
-    slipModalTitle: "Transfer Slip Preview",
-    approveBtn: "Approve",
-    rejectBtn: "Reject",
-    noSlip: "No slip",
-    emptyText: "No requests yet",
-    newAdminToast: "New deposit/withdraw request awaiting review!",
-    sentToast: "Request submitted! Waiting for Admin approval.",
-    approvedToast: "Request approved and balance updated.",
-    rejectedToast: "Request rejected.",
-    insufficientToast: "Insufficient user balance for withdrawal.",
-    rejectPrompt: "Optional rejection reason:"
+    heroTitle: "VongTrade Global — Project Hub",
+    heroDesc: "Choose your portal within the same project: User Portal for deposits, withdrawals, and rooms, or Admin Portal for slip verification and approval.",
+    userCardTitle: "User Portal",
+    userCardDesc: "Select/add user rooms, set/verify PIN, submit deposit/withdraw requests with slip proof, and track status.",
+    openUserBtn: "Open User Portal",
+    adminCardTitle: "Admin Portal",
+    adminCardDesc: "Review transfer slips, approve or reject deposit/withdraw requests, update balances, and toggle alert sound.",
+    openAdminBtn: "Open Admin Portal"
   },
   zh: {
-    appTitle: "VongTrade Global — 充提凭证与管理员审核",
-    roleUser: "用户端 (User)",
-    roleAdmin: "管理端 (Admin)",
-    modeReal: "真实钱包 REAL",
-    modeDemo: "模拟钱包 DEMO",
-    adminAlerts: "管理员提醒",
-    userWalletTitle: "账户信息与余额",
-    userIdLabel: "用户 ID / 用户名",
-    userPasscodeLabel: "用户密码 / PIN（可选）",
-    realBalanceLabel: "真实余额 REAL (USD)",
-    demoBalanceLabel: "模拟余额 DEMO (USD)",
-    balanceRuleHint: "充值与提现将保持 PENDING 状态，直至管理员核对凭证并批准。",
-    submitRequestTitle: "提交充提申请并上传凭证",
-    typeLabel: "交易类型",
-    typeDeposit: "充值 (Deposit)",
-    typeWithdraw: "提现 (Withdraw)",
-    amountLabel: "金额 (USD)",
-    methodLabel: "转账渠道",
-    accountInfoLabel: "账号 / 钱包 / 备注",
-    slipLabel: "上传转账凭证图片",
-    sendRequestBtn: "发送申请给管理员",
-    myRequestsTitle: "我的充提记录",
-    adminPanelTitle: "管理员审核与批准队列",
-    soundOn: "提示音：开启",
-    soundOff: "提示音：关闭",
-    colTime: "时间",
-    colUser: "用户",
-    colType: "类型",
-    colWallet: "钱包",
-    colAmount: "金额",
-    colMethod: "渠道与详情",
-    colSlip: "凭证",
-    colStatus: "状态",
-    colActions: "操作",
-    slipModalTitle: "转账凭证预览",
-    approveBtn: "批准",
-    rejectBtn: "拒绝",
-    noSlip: "无凭证",
-    emptyText: "暂无记录",
-    newAdminToast: "收到新的充提申请，请及时审核！",
-    sentToast: "申请已提交，等待管理员审核。",
-    approvedToast: "已批准申请并更新余额。",
-    rejectedToast: "已拒绝该申请。",
-    insufficientToast: "用户余额不足，无法提现。",
-    rejectPrompt: "请输入拒绝原因（可选）："
+    heroTitle: "VongTrade Global — 项目导航主页",
+    heroDesc: "选择同一项目中的入口：用户端（User）用于充提与房间管理，管理端（Admin）用于核对凭证与审核。",
+    userCardTitle: "用户端 (User Portal)",
+    userCardDesc: "选择/添加用户房间、设置/验证 PIN、提交充提申请并上传凭证、查看状态。",
+    openUserBtn: "进入用户端",
+    adminCardTitle: "管理端 (Admin Portal)",
+    adminCardDesc: "审核转账凭证、批准或拒绝充提申请、更新余额以及开关提示音。",
+    openAdminBtn: "进入管理端"
   },
   ko: {
-    appTitle: "VongTrade Global — 입출금 증빙 & 관리자 승인",
-    roleUser: "사용자 화면 (User)",
-    roleAdmin: "관리자 화면 (Admin)",
-    modeReal: "실거래 지갑 REAL",
-    modeDemo: "모의 지갑 DEMO",
-    adminAlerts: "관리자 알림",
-    userWalletTitle: "계정 및 잔액",
-    userIdLabel: "사용자 ID / 계정명",
-    userPasscodeLabel: "사용자 비밀번호 / PIN (선택)",
-    realBalanceLabel: "실거래 잔액 REAL (USD)",
-    demoBalanceLabel: "모의 잔액 DEMO (USD)",
-    balanceRuleHint: "입출금 요청은 관리자가 이체 증빙을 확인하고 승인할 때까지 PENDING 상태로 유지됩니다.",
-    submitRequestTitle: "입출금 요청 및 증빙 업로드",
-    typeLabel: "거래 유형",
-    typeDeposit: "입금 (Deposit)",
-    typeWithdraw: "출금 (Withdraw)",
-    amountLabel: "금액 (USD)",
-    methodLabel: "결제/이체 수단",
-    accountInfoLabel: "계좌 / 지갑 / 메모",
-    slipLabel: "이체 확인증 이미지 업로드",
-    sendRequestBtn: "관리자에게 요청 전송",
-    myRequestsTitle: "내 입출금 내역",
-    adminPanelTitle: "관리자 확인 및 승인 대기열",
-    soundOn: "알림음: 켜짐",
-    soundOff: "알림음: 꺼짐",
-    colTime: "시간",
-    colUser: "사용자",
-    colType: "유형",
-    colWallet: "지갑",
-    colAmount: "금액",
-    colMethod: "수단 및 상세",
-    colSlip: "증빙",
-    colStatus: "상태",
-    colActions: "관리",
-    slipModalTitle: "이체 증빙 미리보기",
-    approveBtn: "승인",
-    rejectBtn: "거절",
-    noSlip: "증빙 없음",
-    emptyText: "내역이 없습니다",
-    newAdminToast: "새로운 입출금 요청이 도착했습니다!",
-    sentToast: "요청이 전송되었습니다. 관리자 승인을 기다려 주세요.",
-    approvedToast: "요청이 승인되고 잔액이 업데이트되었습니다.",
-    rejectedToast: "요청이 거절되었습니다.",
-    insufficientToast: "출금할 사용자 잔액이 부족합니다.",
-    rejectPrompt: "거절 사유 입력 (선택):"
+    heroTitle: "VongTrade Global — 프로젝트 포털 홈",
+    heroDesc: "동일 프로젝트 내 포털을 선택하세요: 입출금 및 룸 관리를 위한 사용자 포털, 증빙 확인 및 승인을 위한 관리자 포털.",
+    userCardTitle: "사용자 포털 (User Portal)",
+    userCardDesc: "사용자 룸 선택/추가, PIN 설정/확인, 증빙 첨부 입출금 요청 및 상태 확인.",
+    openUserBtn: "사용자 포털 열기",
+    adminCardTitle: "관리자 포털 (Admin Portal)",
+    adminCardDesc: "이체 증빙 확인, 입출금 요청 승인/거절, 잔액 업데이트 및 알림음 설정.",
+    openAdminBtn: "관리자 포털 열기"
   }
 };
 
-const STORAGE_KEY = "vongtrade_intl_payment_state_v2";
-
-const state = {
-  lang: "lo",
-  role: "user",
-  walletMode: "real",
-  soundEnabled: true,
-  currentSlipBase64: "",
-  users: {
-    user_saisathone: { real: 250.0, demo: 10000.0, passcode: "" }
-  },
-  requests: [],
-  knownPendingIds: new Set()
-};
-
-let db = null;
-
-function t(key) {
-  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
-}
-
-function showToast(msg) {
-  const wrap = document.getElementById("toastWrap");
-  const el = document.createElement("div");
-  el.className = "toast";
-  el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
-}
-
-function playAlertBeep() {
-  if (!state.soundEnabled) return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.18);
-  } catch (_) {}
-}
-
-function ensureUser(uid) {
-  const clean = (uid || "guest_user").trim();
-  if (!state.users[clean]) {
-    state.users[clean] = { real: 0, demo: 10000, passcode: "" };
-  }
-  return clean;
-}
-
-function saveLocalState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      lang: state.lang,
-      role: state.role,
-      walletMode: state.walletMode,
-      soundEnabled: state.soundEnabled,
-      users: state.users,
-      requests: state.requests
-    }));
-  } catch (_) {}
-}
-
-function loadLocalState() {
+function applyLang(lang) {
+  const dict = TEXTS[lang] || TEXTS.lo;
+  document.documentElement.lang = lang;
+  Object.keys(dict).forEach((k) => {
+    const el = document.getElementById(k);
+    if (el) el.textContent = dict[k];
+  });
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (parsed.lang && I18N[parsed.lang]) state.lang = parsed.lang;
-    if (parsed.role) state.role = parsed.role;
-    if (parsed.walletMode) state.walletMode = parsed.walletMode;
-    if (typeof parsed.soundEnabled === "boolean") state.soundEnabled = parsed.soundEnabled;
-    if (parsed.users) state.users = parsed.users;
-    if (Array.isArray(parsed.requests)) state.requests = parsed.requests;
+    const parsed = raw ? JSON.parse(raw) : {};
+    parsed.lang = lang;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
   } catch (_) {}
 }
 
-function compressSlipFile(file, maxWidth = 900, quality = 0.72) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / img.width);
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = ev.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-async function createPaymentRequest({ uid, passcode, type, amount, method, accountInfo, slipBase64, walletMode }) {
-  const cleanUid = ensureUser(uid);
-  const numAmount = Number(amount);
-  if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
-
-  if (passcode) {
-    state.users[cleanUid].passcode = passcode;
+const langSel = document.getElementById("langSelect");
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed.lang && TEXTS[parsed.lang]) langSel.value = parsed.lang;
   }
+} catch (_) {}
 
-  const reqItem = {
-    id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-    uid: cleanUid,
-    passcode: passcode || "",
-    type,
-    amount: numAmount,
-    method,
-    accountInfo,
-    slipBase64: slipBase64 || "",
-    walletMode: walletMode === "demo" ? "demo" : "real",
-    status: "pending",
-    rejectReason: "",
-    createdAt: Date.now(),
-    updatedAt: Date.now()
-  };
-
-  if (db) {
-    const docRef = await db.collection("payment_requests").add(reqItem);
-    reqItem.id = docRef.id;
-  } else {
-    state.requests.unshift(reqItem);
-    saveLocalState();
-  }
-
-  showToast(t("sentToast"));
-  renderAll();
-}
-
-async function reviewRequest(requestId, decision) {
-  const item = state.requests.find((r) => r.id === requestId);
-  if (!item || item.status !== "pending") return;
-
-  const uid = ensureUser(item.uid);
-  const walletKey = item.walletMode === "demo" ? "demo" : "real";
-
-  if (decision === "approve") {
-    const currentBal = Number(state.users[uid][walletKey] || 0);
-    const delta = item.type === "deposit" ? Number(item.amount) : -Number(item.amount);
-    const nextBal = Number((currentBal + delta).toFixed(2));
-    if (nextBal < 0) {
-      showToast(t("insufficientToast"));
-      return;
-    }
-    state.users[uid][walletKey] = nextBal;
-    item.status = "approved";
-    item.updatedAt = Date.now();
-
-    if (db) {
-      await db.collection("payment_requests").doc(requestId).update({
-        status: "approved",
-        updatedAt: item.updatedAt
-      });
-      await db.collection("vongtrade_user_profiles").doc(uid).set({
-        [`${walletKey}Balance`]: nextBal,
-        updatedAt: Date.now()
-      }, { merge: true });
-    }
-    showToast(t("approvedToast"));
-  } else {
-    const reason = window.prompt(t("rejectPrompt"), "") || "";
-    item.status = "rejected";
-    item.rejectReason = reason;
-    item.updatedAt = Date.now();
-
-    if (db) {
-      await db.collection("payment_requests").doc(requestId).update({
-        status: "rejected",
-        rejectReason: reason,
-        updatedAt: item.updatedAt
-      });
-    }
-    showToast(t("rejectedToast"));
-  }
-
-  saveLocalState();
-  renderAll();
-}
-
-function formatTime(ts) {
-  try {
-    return new Date(ts).toLocaleString();
-  } catch (_) {
-    return String(ts);
-  }
-}
-
-function renderI18n() {
-  document.documentElement.lang = state.lang;
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    el.textContent = t(key);
-  });
-  document.getElementById("soundToggleBtn").textContent = state.soundEnabled ? t("soundOn") : t("soundOff");
-}
-
-function renderBalances() {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  const u = state.users[uid];
-  document.getElementById("realBalanceVal").textContent = "$" + Number(u.real || 0).toFixed(2);
-  document.getElementById("demoBalanceVal").textContent = "$" + Number(u.demo || 0).toFixed(2);
-}
-
-function renderSlipCell(slipBase64) {
-  if (!slipBase64) return `<span class="hint">${t("noSlip")}</span>`;
-  return `<img class="thumb" src="${slipBase64}" alt="slip" onclick="openSlipModal('${slipBase64.replace(/'/g, "")}')" />`;
-}
-
-function renderUserTable() {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  const tbody = document.getElementById("userRequestsBody");
-  const rows = state.requests.filter((r) => r.uid === uid);
-
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = rows.map((r) => `
-    <tr>
-      <td>${formatTime(r.createdAt)}</td>
-      <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
-      <td>${r.walletMode.toUpperCase()}</td>
-      <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-      <td><div>${r.method}</div><div class="hint">${r.accountInfo || ""}</div></td>
-      <td>${renderSlipCell(r.slipBase64)}</td>
-      <td>
-        <span class="status-pill st-${r.status}">${r.status}</span>
-        ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-      </td>
-    </tr>
-  `).join("");
-}
-
-function renderAdminTable() {
-  const tbody = document.getElementById("adminRequestsBody");
-  const pendingItems = state.requests.filter((r) => r.status === "pending");
-
-  const currentPendingIds = new Set(pendingItems.map((x) => x.id));
-  let hasBrandNew = false;
-  pendingItems.forEach((x) => {
-    if (!state.knownPendingIds.has(x.id)) hasBrandNew = true;
-  });
-  state.knownPendingIds = currentPendingIds;
-
-  if (hasBrandNew) {
-    playAlertBeep();
-    showToast(t("newAdminToast"));
-  }
-
-  const count = pendingItems.length;
-  [document.getElementById("pendingBadge"), document.getElementById("adminQueueBadge")].forEach((b) => {
-    b.textContent = String(count);
-    b.classList.toggle("zero", count === 0);
-  });
-
-  if (!state.requests.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="hint">${t("emptyText")}</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = state.requests.map((r) => `
-    <tr>
-      <td>${formatTime(r.createdAt)}</td>
-      <td><strong>${r.uid}</strong></td>
-      <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
-      <td>${r.walletMode.toUpperCase()}</td>
-      <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-      <td><div>${r.method}</div><div class="hint">${r.accountInfo || ""}</div></td>
-      <td>${renderSlipCell(r.slipBase64)}</td>
-      <td>
-        <span class="status-pill st-${r.status}">${r.status}</span>
-        ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-      </td>
-      <td>
-        ${r.status === "pending" ? `
-          <div class="actions">
-            <button class="btn-ok" type="button" onclick="reviewRequest('${r.id}', 'approve')">${t("approveBtn")}</button>
-            <button class="btn-bad" type="button" onclick="reviewRequest('${r.id}', 'reject')">${t("rejectBtn")}</button>
-          </div>
-        ` : `<span class="hint">—</span>`}
-      </td>
-    </tr>
-  `).join("");
-}
-
-function renderRoleVisibility() {
-  const isAdmin = state.role === "admin";
-  document.getElementById("userSection").classList.toggle("hidden", isAdmin);
-  document.getElementById("adminSection").classList.toggle("hidden", !isAdmin);
-}
-
-function renderAll() {
-  renderI18n();
-  renderRoleVisibility();
-  renderBalances();
-  renderUserTable();
-  renderAdminTable();
-}
-
-function openSlipModal(src) {
-  document.getElementById("modalSlipImg").src = src;
-  document.getElementById("slipModal").classList.add("open");
-}
-
-function initFirestoreIfConfigured() {
-  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length > 0) {
-    db = firebase.firestore();
-    document.getElementById("syncStatusText").textContent = "Firestore Live";
-    db.collection("payment_requests")
-      .orderBy("createdAt", "desc")
-      .onSnapshot((snap) => {
-        state.requests = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderAll();
-      });
-  }
-}
-
-document.getElementById("langSelect").addEventListener("change", (e) => {
-  state.lang = e.target.value;
-  saveLocalState();
-  renderAll();
-});
-
-document.getElementById("roleSelect").addEventListener("change", (e) => {
-  state.role = e.target.value;
-  saveLocalState();
-  renderAll();
-});
-
-document.getElementById("walletModeSelect").addEventListener("change", (e) => {
-  state.walletMode = e.target.value;
-  saveLocalState();
-  renderAll();
-});
-
-document.getElementById("adminAlertBtn").addEventListener("click", () => {
-  state.role = "admin";
-  document.getElementById("roleSelect").value = "admin";
-  saveLocalState();
-  renderAll();
-});
-
-document.getElementById("soundToggleBtn").addEventListener("click", () => {
-  state.soundEnabled = !state.soundEnabled;
-  saveLocalState();
-  renderAll();
-});
-
-document.getElementById("userIdInput").addEventListener("input", () => {
-  ensureUser(document.getElementById("userIdInput").value);
-  renderAll();
-});
-
-document.getElementById("userPasscodeInput").addEventListener("input", (e) => {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  state.users[uid].passcode = e.target.value;
-  saveLocalState();
-});
-
-document.getElementById("txSlipFile").addEventListener("change", async (e) => {
-  const file = e.target.files && e.target.files[0];
-  const preview = document.getElementById("slipPreview");
-  if (!file) {
-    state.currentSlipBase64 = "";
-    preview.style.display = "none";
-    preview.src = "";
-    return;
-  }
-  const compressed = await compressSlipFile(file);
-  state.currentSlipBase64 = compressed;
-  preview.src = compressed;
-  preview.style.display = "block";
-});
-
-document.getElementById("paymentForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  await createPaymentRequest({
-    uid: document.getElementById("userIdInput").value,
-    passcode: document.getElementById("userPasscodeInput").value,
-    type: document.getElementById("txType").value,
-    amount: document.getElementById("txAmount").value,
-    method: document.getElementById("txMethod").value,
-    accountInfo: document.getElementById("txAccount").value,
-    slipBase64: state.currentSlipBase64,
-    walletMode: state.walletMode
-  });
-  const keepUser = document.getElementById("userIdInput").value;
-  const keepPass = document.getElementById("userPasscodeInput").value;
-  e.target.reset();
-  document.getElementById("userIdInput").value = keepUser;
-  document.getElementById("userPasscodeInput").value = keepPass;
-  state.currentSlipBase64 = "";
-  const preview = document.getElementById("slipPreview");
-  preview.style.display = "none";
-  preview.src = "";
-});
-
-document.getElementById("closeModalBtn").addEventListener("click", () => {
-  document.getElementById("slipModal").classList.remove("open");
-});
-
-document.getElementById("slipModal").addEventListener("click", (e) => {
-  if (e.target.id === "slipModal") {
-    e.currentTarget.classList.remove("open");
-  }
-});
-
-loadLocalState();
-document.getElementById("langSelect").value = state.lang;
-document.getElementById("roleSelect").value = state.role;
-document.getElementById("walletModeSelect").value = state.walletMode;
-document.getElementById("userPasscodeInput").value = ensureUser(document.getElementById("userIdInput").value) && state.users[document.getElementById("userIdInput").value].passcode || "";
-initFirestoreIfConfigured();
-state.knownPendingIds = new Set(state.requests.filter((r) => r.status === "pending").map((r) => r.id));
-renderAll();
+applyLang(langSel.value);
+langSel.addEventListener("change", (e) => applyLang(e.target.value));
 </script>
-
-const EXTRA_I18N = {"lo": {"verifyPasscodeTitle": "ຢືນຢັນລະຫັດຜ່ານ / PIN", "verifyPasscodeDesc": "ບັນຊີນີ້ມີການຕັ້ງລະຫັດ / PIN ໄວ້ ກະລຸນາປ້ອນລະຫັດເພື່ອເປີດເບິ່ງຍອດເງິນແລະສົ່ງຄຳຂໍ.", "unlockBtn": "ປົດລັອກ", "cancelBtn": "ຍົກເລີກ", "wrongPasscodeToast": "ລະຫັດຜ່ານ / PIN ບໍ່ຖືກຕ້ອງ!", "unlockedToast": "ປົດລັອກບັນຊີສຳເລັດແລ້ວ."}, "th": {"verifyPasscodeTitle": "ยืนยันรหัสผ่าน / PIN", "verifyPasscodeDesc": "บัญชีนี้มีการตั้งรหัสผ่าน / PIN ไว้ กรุณากรอกรหัสเพื่อดูยอดเงินและส่งคำขอ", "unlockBtn": "ปลดล็อก", "cancelBtn": "ยกเลิก", "wrongPasscodeToast": "รหัสผ่าน / PIN ไม่ถูกต้อง!", "unlockedToast": "ปลดล็อกบัญชีเรียบร้อยแล้ว"}, "vi": {"verifyPasscodeTitle": "Xác nhận Mã truy cập / PIN", "verifyPasscodeDesc": "Tài khoản này đã đặt mã / PIN. Vui lòng nhập để xem số dư và gửi yêu cầu.", "unlockBtn": "Mở khóa", "cancelBtn": "Hủy", "wrongPasscodeToast": "Mã truy cập / PIN không đúng!", "unlockedToast": "Đã mở khóa tài khoản."}, "en": {"verifyPasscodeTitle": "Verify Passcode / PIN", "verifyPasscodeDesc": "This account has a passcode / PIN set. Enter it to view balances and submit requests.", "unlockBtn": "Unlock", "cancelBtn": "Cancel", "wrongPasscodeToast": "Incorrect passcode / PIN!", "unlockedToast": "Account unlocked."}, "zh": {"verifyPasscodeTitle": "验证密码 / PIN", "verifyPasscodeDesc": "该账户已设置密码 / PIN，请输入以查看余额并提交申请。", "unlockBtn": "解锁", "cancelBtn": "取消", "wrongPasscodeToast": "密码 / PIN 错误！", "unlockedToast": "账户已解锁。"}, "ko": {"verifyPasscodeTitle": "비밀번호 / PIN 확인", "verifyPasscodeDesc": "이 계정에 비밀번호 / PIN이 설정되어 있습니다. 잔액 조회 및 요청 전송을 위해 입력하세요.", "unlockBtn": "잠금 해제", "cancelBtn": "취소", "wrongPasscodeToast": "비밀번호 / PIN이 올바르지 않습니다!", "unlockedToast": "계정 잠금이 해제되었습니다."}};
-Object.keys(EXTRA_I18N).forEach((lang) => {
-  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N[lang]);
-});
-
-state.unlockedUsers = new Set();
-
-function isUserLocked(uid) {
-  const clean = ensureUser(uid);
-  const savedPin = (state.users[clean] && state.users[clean].passcode) || "";
-  return Boolean(savedPin) && !state.unlockedUsers.has(clean);
-}
-
-function promptPasscodeIfLocked(uid, onSuccess) {
-  const clean = ensureUser(uid);
-  if (!isUserLocked(clean)) {
-    if (typeof onSuccess === "function") onSuccess();
-    return;
-  }
-  state.pendingUnlockCallback = onSuccess || null;
-  document.getElementById("verifyPasscodeInput").value = "";
-  document.getElementById("passcodeModal").classList.add("open");
-  setTimeout(() => document.getElementById("verifyPasscodeInput").focus(), 50);
-}
-
-const _origRenderBalances = renderBalances;
-renderBalances = function() {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  if (isUserLocked(uid)) {
-    document.getElementById("realBalanceVal").textContent = "••••";
-    document.getElementById("demoBalanceVal").textContent = "••••";
-    return;
-  }
-  _origRenderBalances();
-};
-
-const _origRenderUserTable = renderUserTable;
-renderUserTable = function() {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  if (isUserLocked(uid)) {
-    const tbody = document.getElementById("userRequestsBody");
-    tbody.innerHTML = `<tr><td colspan="7"><button type="button" class="btn-primary" onclick="promptPasscodeIfLocked('${uid.replace(/'/g, "")}', renderAll)">${t("unlockBtn")}</button></td></tr>`;
-    return;
-  }
-  _origRenderUserTable();
-};
-
-document.getElementById("passcodeVerifyForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  const entered = document.getElementById("verifyPasscodeInput").value;
-  const savedPin = (state.users[uid] && state.users[uid].passcode) || "";
-  if (entered === savedPin) {
-    state.unlockedUsers.add(uid);
-    document.getElementById("passcodeModal").classList.remove("open");
-    showToast(t("unlockedToast"));
-    const cb = state.pendingUnlockCallback;
-    state.pendingUnlockCallback = null;
-    renderAll();
-    if (typeof cb === "function") cb();
-  } else {
-    showToast(t("wrongPasscodeToast"));
-  }
-});
-
-document.getElementById("closePasscodeModalBtn").addEventListener("click", () => {
-  state.pendingUnlockCallback = null;
-  document.getElementById("passcodeModal").classList.remove("open");
-});
-
-document.getElementById("cancelPasscodeBtn").addEventListener("click", () => {
-  state.pendingUnlockCallback = null;
-  document.getElementById("passcodeModal").classList.remove("open");
-});
-
-const _paymentFormEl = document.getElementById("paymentForm");
-const _origPaymentSubmitListeners = [];
-_paymentFormEl.addEventListener("submit", function(e) {
-  const uid = ensureUser(document.getElementById("userIdInput").value);
-  if (isUserLocked(uid)) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    promptPasscodeIfLocked(uid, () => {
-      _paymentFormEl.requestSubmit();
-    });
-  }
-}, true);
-
-renderI18n();
-renderAll();
-
-
-const EXTRA_I18N_V4 = {"lo": {"userRoomLabel": "ຫ້ອງຜູ້ໃຊ້ / ບັນຊີ (User Room)", "addRoomBtn": "+ ເພີ່ມຫ້ອງ", "roomBadgePrefix": "ຫ້ອງ: ", "newRoomPrompt": "ປ້ອນຊື່ຫ້ອງ / ລະຫັດຜູ້ໃຊ້ໃໝ່ (ເຊັ່ນ user_room_02):"}, "th": {"userRoomLabel": "ห้องผู้ใช้ / บัญชี (User Room)", "addRoomBtn": "+ เพิ่มห้อง", "roomBadgePrefix": "ห้อง: ", "newRoomPrompt": "กรอกชื่อห้อง / รหัสผู้ใช้ใหม่ (เช่น user_room_02):"}, "vi": {"userRoomLabel": "Phòng người dùng / Tài khoản (User Room)", "addRoomBtn": "+ Thêm phòng", "roomBadgePrefix": "Phòng: ", "newRoomPrompt": "Nhập tên phòng / mã người dùng mới (vd: user_room_02):"}, "en": {"userRoomLabel": "User Room / Account", "addRoomBtn": "+ Add Room", "roomBadgePrefix": "Room: ", "newRoomPrompt": "Enter new User Room / ID (e.g. user_room_02):"}, "zh": {"userRoomLabel": "用户房间 / 账号 (User Room)", "addRoomBtn": "+ 添加房间", "roomBadgePrefix": "房间：", "newRoomPrompt": "输入新的用户房间 / ID（例如 user_room_02）："}, "ko": {"userRoomLabel": "사용자 룸 / 계정 (User Room)", "addRoomBtn": "+ 룸 추가", "roomBadgePrefix": "룸: ", "newRoomPrompt": "새 사용자 룸 / ID 입력 (예: user_room_02):"}};
-Object.keys(EXTRA_I18N_V4).forEach((lang) => {
-  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N_V4[lang]);
-});
-
-function syncUserRoomSelect() {
-  const sel = document.getElementById("userRoomSelect");
-  if (!sel) return;
-  const currentUid = ensureUser(document.getElementById("userIdInput").value);
-  const rooms = Object.keys(state.users);
-  if (!rooms.includes(currentUid)) rooms.unshift(currentUid);
-  sel.innerHTML = rooms.map((r) => `<option value="${r.replace(/"/g, "&quot;")}">${t("roomBadgePrefix")}${r}</option>`).join("");
-  sel.value = currentUid;
-  const passInput = document.getElementById("userPasscodeInput");
-  if (passInput) passInput.value = (state.users[currentUid] && state.users[currentUid].passcode) || "";
-}
-
-document.getElementById("userRoomSelect").addEventListener("change", (e) => {
-  const chosen = ensureUser(e.target.value);
-  document.getElementById("userIdInput").value = chosen;
-  renderAll();
-});
-
-document.getElementById("addUserRoomBtn").addEventListener("click", () => {
-  const raw = window.prompt(t("newRoomPrompt"), "");
-  if (!raw || !raw.trim()) return;
-  const newUid = ensureUser(raw.trim());
-  document.getElementById("userIdInput").value = newUid;
-  saveLocalState();
-  renderAll();
-});
-
-const _origRenderAllV4 = renderAll;
-renderAll = function() {
-  _origRenderAllV4();
-  syncUserRoomSelect();
-};
-
-renderAll();
-
 </body>
 </html>
 Chat
