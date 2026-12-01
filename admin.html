@@ -1351,6 +1351,51 @@ renderAdminAll();
 
   renderPms();
 })();
+  (function attachAdminPaymentMethodsGasSync() {
+  const GAS_URL = typeof SHEETS_WEB_APP_URL !== "undefined" ? SHEETS_WEB_APP_URL : "";
+  const PM_KEY = "vongtrade_payment_methods_v1";
+  const CH_NAME = "vongtrade_realtime_channel_v1";
+  if (!GAS_URL) return;
+
+  let lastJson = "";
+
+  function readPmLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function pushPaymentMethodsToSheets(force = false) {
+    const list = readPmLocal();
+    const serialized = JSON.stringify(list);
+    if (!force && serialized === lastJson) return;
+    lastJson = serialized;
+
+    try {
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "savePaymentMethods",
+          paymentMethods: list
+        })
+      });
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel(CH_NAME);
+        ch.postMessage({ type: "PAYMENT_METHODS_SYNC", paymentMethods: list, sentAt: Date.now() });
+        ch.close();
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("click", () => setTimeout(() => pushPaymentMethodsToSheets(false), 120));
+  document.addEventListener("change", () => setTimeout(() => pushPaymentMethodsToSheets(false), 120));
+  setInterval(() => pushPaymentMethodsToSheets(false), 2500);
+})();
     
 </script>
 </body>
