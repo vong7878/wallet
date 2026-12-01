@@ -296,6 +296,15 @@
       </h2>
 
       <div class="form-grid" style="margin-bottom:14px;">
+        
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <label style="flex:1;">
+            <span data-i18n="userRoomLabel">User Room / Account</span>
+            <select id="userRoomSelect"></select>
+          </label>
+          <button id="addUserRoomBtn" class="btn-ghost" type="button" data-i18n="addRoomBtn">+ Add Room</button>
+        </div>
+
         <label>
           <span data-i18n="userIdLabel">User ID / Username</span>
           <input id="userIdInput" type="text" value="user_saisathone" />
@@ -1260,6 +1269,47 @@ _paymentFormEl.addEventListener("submit", function(e) {
 }, true);
 
 renderI18n();
+renderAll();
+
+
+const EXTRA_I18N_V4 = {"lo": {"userRoomLabel": "ຫ້ອງຜູ້ໃຊ້ / ບັນຊີ (User Room)", "addRoomBtn": "+ ເພີ່ມຫ້ອງ", "roomBadgePrefix": "ຫ້ອງ: ", "newRoomPrompt": "ປ້ອນຊື່ຫ້ອງ / ລະຫັດຜູ້ໃຊ້ໃໝ່ (ເຊັ່ນ user_room_02):"}, "th": {"userRoomLabel": "ห้องผู้ใช้ / บัญชี (User Room)", "addRoomBtn": "+ เพิ่มห้อง", "roomBadgePrefix": "ห้อง: ", "newRoomPrompt": "กรอกชื่อห้อง / รหัสผู้ใช้ใหม่ (เช่น user_room_02):"}, "vi": {"userRoomLabel": "Phòng người dùng / Tài khoản (User Room)", "addRoomBtn": "+ Thêm phòng", "roomBadgePrefix": "Phòng: ", "newRoomPrompt": "Nhập tên phòng / mã người dùng mới (vd: user_room_02):"}, "en": {"userRoomLabel": "User Room / Account", "addRoomBtn": "+ Add Room", "roomBadgePrefix": "Room: ", "newRoomPrompt": "Enter new User Room / ID (e.g. user_room_02):"}, "zh": {"userRoomLabel": "用户房间 / 账号 (User Room)", "addRoomBtn": "+ 添加房间", "roomBadgePrefix": "房间：", "newRoomPrompt": "输入新的用户房间 / ID（例如 user_room_02）："}, "ko": {"userRoomLabel": "사용자 룸 / 계정 (User Room)", "addRoomBtn": "+ 룸 추가", "roomBadgePrefix": "룸: ", "newRoomPrompt": "새 사용자 룸 / ID 입력 (예: user_room_02):"}};
+Object.keys(EXTRA_I18N_V4).forEach((lang) => {
+  I18N[lang] = Object.assign({}, I18N[lang], EXTRA_I18N_V4[lang]);
+});
+
+function syncUserRoomSelect() {
+  const sel = document.getElementById("userRoomSelect");
+  if (!sel) return;
+  const currentUid = ensureUser(document.getElementById("userIdInput").value);
+  const rooms = Object.keys(state.users);
+  if (!rooms.includes(currentUid)) rooms.unshift(currentUid);
+  sel.innerHTML = rooms.map((r) => `<option value="${r.replace(/"/g, "&quot;")}">${t("roomBadgePrefix")}${r}</option>`).join("");
+  sel.value = currentUid;
+  const passInput = document.getElementById("userPasscodeInput");
+  if (passInput) passInput.value = (state.users[currentUid] && state.users[currentUid].passcode) || "";
+}
+
+document.getElementById("userRoomSelect").addEventListener("change", (e) => {
+  const chosen = ensureUser(e.target.value);
+  document.getElementById("userIdInput").value = chosen;
+  renderAll();
+});
+
+document.getElementById("addUserRoomBtn").addEventListener("click", () => {
+  const raw = window.prompt(t("newRoomPrompt"), "");
+  if (!raw || !raw.trim()) return;
+  const newUid = ensureUser(raw.trim());
+  document.getElementById("userIdInput").value = newUid;
+  saveLocalState();
+  renderAll();
+});
+
+const _origRenderAllV4 = renderAll;
+renderAll = function() {
+  _origRenderAllV4();
+  syncUserRoomSelect();
+};
+
 renderAll();
 
 </body>
