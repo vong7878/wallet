@@ -356,7 +356,7 @@
 
     <section class="card">
       <h2 class="card-title">
-        <span>ຕັ້ງຄ່າເລດຊ່ອງທາງຝາກ-ຖອນ (Deposit / Withdraw Channel Rates)</span>
+        <span>ແກ້ໄຂເລດຊ່ອງທາງຝາກ-ຖອນ (Edit Channel Exchange Rates)</span>
         <span class="hint" id="rateSyncBadge">ຊິ້ງໄປຫາ User & Google Sheets</span>
       </h2>
       <div class="grid-2" style="gap:12px;">
@@ -373,8 +373,10 @@
           <input id="rateUsdtInput" type="number" min="0.0001" step="0.0001" value="1" />
         </label>
       </div>
+      <div class="hint" id="activeRatesSummary" style="margin-top:10px;"></div>
       <div class="actions" style="margin-top:12px;">
         <button id="saveRatesBtn" class="btn-primary" type="button">ບັນທຶກ & ຊິ້ງເລດໄປ User</button>
+        <button id="resetRatesBtn" class="btn-ghost" type="button">ຄືນຄ່າເລດເລີ່ມຕົ້ນ</button>
       </div>
     </section>
 
@@ -442,7 +444,7 @@
               <th data-i18n="colType">Type</th>
               <th data-i18n="colWallet">Wallet</th>
               <th data-i18n="colAmount">Amount</th>
-              <th data-i18n="colRate">Rate</th>
+              <th data-i18n="colRate">Rate & Converted</th>
               <th data-i18n="colMethod">Method & Ref</th>
               <th data-i18n="colSlip">Slip</th>
               <th data-i18n="colStatus">Status</th>
@@ -557,7 +559,8 @@ const I18N = {
     rejectedToast: "ປະຕິເສດລາຍການແລ້ວ",
     insufficientToast: "ຍອດເງິນບໍ່ພຽງພໍ",
     adjSuccessToast: "ປັບຍອດເງິນສຳເລັດແລ້ວ",
-    ratesSavedToast: "ບັນທຶກແລະຊິ້ງເລດໄປຫາຝັ່ງ User ແລ້ວ"
+    ratesSavedToast: "ບັນທຶກແລະຊິ້ງເລດໄປຫາຝັ່ງ User ແລ້ວ",
+    ratesResetToast: "ຄືນຄ່າເລດເລີ່ມຕົ້ນແລ້ວ"
   },
   th: {
     lockTitle: "เข้าสู่ระบบ Admin",
@@ -612,7 +615,8 @@ const I18N = {
     rejectedToast: "ปฏิเสธรายการแล้ว",
     insufficientToast: "ยอดเงินไม่เพียงพอ",
     adjSuccessToast: "ปรับยอดเงินเรียบร้อยแล้ว",
-    ratesSavedToast: "บันทึกและซิงก์เรทไปฝั่ง User แล้ว"
+    ratesSavedToast: "บันทึกและซิงก์เรทไปฝั่ง User แล้ว",
+    ratesResetToast: "คืนค่าเรทเริ่มต้นแล้ว"
   },
   en: {
     lockTitle: "Admin Password Login",
@@ -667,7 +671,8 @@ const I18N = {
     rejectedToast: "Request rejected",
     insufficientToast: "Insufficient balance",
     adjSuccessToast: "Balance adjusted",
-    ratesSavedToast: "Exchange rates saved & synced to User"
+    ratesSavedToast: "Exchange rates saved & synced to User",
+    ratesResetToast: "Default exchange rates restored"
   }
 };
 I18N.vi = { ...I18N.en, colRate: "Tỷ giá & Quy đổi" };
@@ -813,12 +818,21 @@ function loadSharedState() {
 
 function renderRateInputs() {
   const rates = sharedState.channelRates || DEFAULT_CHANNEL_RATES;
+  const lak = Number(rates["BCEL / Bank Transfer"]?.rate ?? 21800);
+  const thb = Number(rates["QR PromptPay / VietQR"]?.rate ?? 34.5);
+  const usdt = Number(rates["USDT (TRC20 / BEP20)"]?.rate ?? 1);
+
   const lakEl = document.getElementById("rateLakInput");
   const thbEl = document.getElementById("rateThbInput");
   const usdtEl = document.getElementById("rateUsdtInput");
-  if (lakEl) lakEl.value = String(rates["BCEL / Bank Transfer"]?.rate ?? 21800);
-  if (thbEl) thbEl.value = String(rates["QR PromptPay / VietQR"]?.rate ?? 34.5);
-  if (usdtEl) usdtEl.value = String(rates["USDT (TRC20 / BEP20)"]?.rate ?? 1);
+  const summaryEl = document.getElementById("activeRatesSummary");
+
+  if (lakEl) lakEl.value = String(lak);
+  if (thbEl) thbEl.value = String(thb);
+  if (usdtEl) usdtEl.value = String(usdt);
+  if (summaryEl) {
+    summaryEl.textContent = `ເລດປັດຈຸບັນ: 1 USD = ${lak.toLocaleString()} LAK | ${thb.toLocaleString()} THB | ${usdt.toLocaleString()} USDT`;
+  }
 }
 
 function setSyncBadge(text, isLive = false) {
@@ -1161,18 +1175,11 @@ function bindLangSelector(elId) {
 bindLangSelector("langSelect");
 bindLangSelector("lockLangSelect");
 
-document.getElementById("saveRatesBtn").addEventListener("click", async () => {
-  const lak = Math.max(0.0001, Number(document.getElementById("rateLakInput").value) || 21800);
-  const thb = Math.max(0.0001, Number(document.getElementById("rateThbInput").value) || 34.5);
-  const usdt = Math.max(0.0001, Number(document.getElementById("rateUsdtInput").value) || 1);
-
-  sharedState.channelRates = {
-    "BCEL / Bank Transfer": { rate: lak, currency: "LAK" },
-    "QR PromptPay / VietQR": { rate: thb, currency: "THB" },
-    "USDT (TRC20 / BEP20)": { rate: usdt, currency: "USD" }
-  };
-
+async function commitChannelRates(nextRates, toastKey) {
+  sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...nextRates };
   saveSharedState();
+  renderRateInputs();
+  renderAdminRequestsTable();
   await sheetsPost({
     action: "updateRates",
     channelRates: sharedState.channelRates,
@@ -1184,7 +1191,23 @@ document.getElementById("saveRatesBtn").addEventListener("click", async () => {
     badge.textContent = "ຊິ້ງເລດແລ້ວ: " + new Date().toLocaleTimeString();
     badge.style.color = "#86efac";
   }
-  showToast(t("ratesSavedToast"));
+  showToast(t(toastKey));
+}
+
+document.getElementById("saveRatesBtn").addEventListener("click", async () => {
+  const lak = Math.max(0.0001, Number(document.getElementById("rateLakInput").value) || 21800);
+  const thb = Math.max(0.0001, Number(document.getElementById("rateThbInput").value) || 34.5);
+  const usdt = Math.max(0.0001, Number(document.getElementById("rateUsdtInput").value) || 1);
+
+  await commitChannelRates({
+    "BCEL / Bank Transfer": { rate: lak, currency: "LAK" },
+    "QR PromptPay / VietQR": { rate: thb, currency: "THB" },
+    "USDT (TRC20 / BEP20)": { rate: usdt, currency: "USD" }
+  }, "ratesSavedToast");
+});
+
+document.getElementById("resetRatesBtn").addEventListener("click", async () => {
+  await commitChannelRates({ ...DEFAULT_CHANNEL_RATES }, "ratesResetToast");
 });
 
 document.getElementById("applyAdjBtn").addEventListener("click", async () => {
