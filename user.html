@@ -109,6 +109,31 @@
   .btn-pct:hover {
     background: rgba(56, 189, 248, 0.25);
   }
+  .rate-box {
+    background: rgba(9, 14, 24, 0.82);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: grid;
+    gap: 6px;
+  }
+  .rate-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .rate-badge {
+    font-weight: 700;
+    color: #38bdf8;
+    font-size: 0.95rem;
+  }
+  .rate-calc {
+    font-size: 0.88rem;
+    color: #86efac;
+    font-weight: 700;
+  }
   .fee-summary-box {
     background: rgba(9, 14, 24, 0.75);
     border: 1px solid var(--border);
@@ -439,7 +464,10 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     </div>
 
     <div class="card">
-      <h2 class="card-title" data-i18n="submitRequestTitle">Submit Deposit / Withdraw + Slip</h2>
+      <h2 class="card-title">
+        <span data-i18n="submitRequestTitle">Submit Deposit / Withdraw + Slip</span>
+        <span class="rate-badge" id="depositHeaderRateBadge">1 USD = 21,800 LAK</span>
+      </h2>
       <form id="paymentForm" class="form-grid">
         <div class="grid-2" style="gap:10px;">
           <label>
@@ -454,20 +482,34 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             <input id="txAmount" type="number" min="1" step="0.01" placeholder="100.00" required />
           </label>
         </div>
+
         <div class="grid-2" style="gap:10px;">
           <label>
             <span data-i18n="methodLabel">Channel / Method</span>
             <select id="txMethod">
-              <option value="BCEL / Bank Transfer">BCEL / Bank Transfer</option>
-              <option value="QR PromptPay / VietQR">QR PromptPay / VietQR</option>
-              <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
+              <option value="BCEL / Bank Transfer">BCEL / Bank Transfer (LAK)</option>
+              <option value="QR PromptPay / VietQR">QR PromptPay / VietQR (THB)</option>
+              <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20) (USD)</option>
             </select>
           </label>
           <label>
-            <span data-i18n="accountInfoLabel">Account / Wallet / Ref Note</span>
-            <input id="txAccount" type="text" placeholder="ACC-123456 / TXID..." required />
+            <span data-i18n="rateInputLabel">Exchange Rate (Per 1 USD)</span>
+            <input id="txRateInput" type="number" min="0.0001" step="0.01" value="21800" required />
           </label>
         </div>
+
+        <div class="rate-box">
+          <div class="rate-top">
+            <span class="hint" id="txRateFormulaText">ເລດປະຈຸບັນ: 1 USD = 21,800 LAK</span>
+            <span class="rate-calc" id="txConvertedAmountText">ຍອດໂອນ/ຮັບ: 0 LAK</span>
+          </div>
+          <div class="hint" id="txRateHintText">ສາມາດປັບເລດໃຫ້ກົງກັບເລດຝັ່ງ Admin ຫຼື ເລດການໂອນຕົວຈິງໄດ້</div>
+        </div>
+
+        <label>
+          <span data-i18n="accountInfoLabel">Account / Wallet / Ref Note</span>
+          <input id="txAccount" type="text" placeholder="ACC-123456 / TXID..." required />
+        </label>
         <label>
           <span data-i18n="slipLabel">Upload Transfer Slip Image</span>
           <input id="txSlipFile" type="file" accept="image/*" />
@@ -746,6 +788,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <th data-i18n="colType">Type</th>
               <th data-i18n="colWallet">Wallet</th>
               <th data-i18n="colAmount">Amount</th>
+              <th data-i18n="colRate">Rate</th>
               <th data-i18n="colMethod">Method & Ref</th>
               <th data-i18n="colSlip">Slip</th>
               <th data-i18n="colStatus">Status</th>
@@ -775,6 +818,12 @@ const SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyN-r6ATlw0h
 const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
 const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
 
+const DEFAULT_CHANNEL_RATES = {
+  "BCEL / Bank Transfer": { rate: 21800, currency: "LAK" },
+  "QR PromptPay / VietQR": { rate: 34.5, currency: "THB" },
+  "USDT (TRC20 / BEP20)": { rate: 1, currency: "USD" }
+};
+
 const FEE_RATES = {
   spot: 0.001,
   futures: 0.0005,
@@ -802,6 +851,7 @@ const I18N = {
     typeDeposit: "ຝາກເງິນ (Deposit)",
     typeWithdraw: "ຖອນເງິນ (Withdraw)",
     amountLabel: "ຈຳນວນເງິນ (USD)",
+    rateInputLabel: "ເລດອັດຕາແລກປ່ຽນ (ຕໍ່ 1 USD)",
     methodLabel: "ຊ່ອງທາງການໂອນ",
     accountInfoLabel: "ເລກບັນຊີ / ກະເປົາ / ໝາຍເຫດ",
     slipLabel: "ອັບໂຫຼດຮູບບິນໂອນເງິນ",
@@ -811,6 +861,7 @@ const I18N = {
     colType: "ປະເພດ",
     colWallet: "ກະເປົາ",
     colAmount: "ຈຳນວນ",
+    colRate: "ເລດ",
     colMethod: "ຊ່ອງທາງ & ຂໍ້ມູນ",
     colSlip: "ບິນ",
     colStatus: "ສະຖານະ",
@@ -900,6 +951,7 @@ const I18N = {
     typeDeposit: "ฝากเงิน (Deposit)",
     typeWithdraw: "ถอนเงิน (Withdraw)",
     amountLabel: "จำนวนเงิน (USD)",
+    rateInputLabel: "เรทอัตราแลกเปลี่ยน (ต่อ 1 USD)",
     methodLabel: "ช่องทางการโอน",
     accountInfoLabel: "เลขบัญชี / กระเป๋า / หมายเหตุ",
     slipLabel: "อัปโหลดรูปสลิปโอนเงิน",
@@ -909,6 +961,7 @@ const I18N = {
     colType: "ประเภท",
     colWallet: "กระเป๋า",
     colAmount: "จำนวน",
+    colRate: "เรท",
     colMethod: "ช่องทาง & รายละเอียด",
     colSlip: "สลิป",
     colStatus: "สถานะ",
@@ -980,104 +1033,6 @@ const I18N = {
     liveFeedOk: "● ราคาตลาดโลกปัจจุบัน (Live)",
     liveFeedFallback: "● โหมดสำรองตลาดโลก"
   },
-  vi: {
-    roleUser: "Người dùng (User)",
-    modeReal: "Ví REAL",
-    modeDemo: "Ví DEMO",
-    userWalletTitle: "Tài khoản & Số dư",
-    userRoomLabel: "Tài khoản Google đã liên kết",
-    addRoomBtn: "+ Thêm phòng",
-    roomBadgePrefix: "Tài khoản: ",
-    newRoomPrompt: "Nhập tên phòng / mã người dùng mới (vd: user_room_02):",
-    userIdLabel: "Mã tài khoản Google (Google UID)",
-    realBalanceLabel: "Số dư REAL (USD)",
-    demoBalanceLabel: "Số dư DEMO (USD)",
-    balanceRuleHint: "Yêu cầu nạp/rút ở trạng thái PENDING cho đến khi Admin kiểm tra biên lai và duyệt. Chỉ hỗ trợ đăng nhập Google.",
-    submitRequestTitle: "Gửi yêu cầu Nạp/Rút + Biên lai",
-    typeLabel: "Loại giao dịch",
-    typeDeposit: "Nạp tiền (Deposit)",
-    typeWithdraw: "Rút tiền (Withdraw)",
-    amountLabel: "Số tiền (USD)",
-    methodLabel: "Kênh thanh toán",
-    accountInfoLabel: "Số tài khoản / Ví / Ghi chú",
-    slipLabel: "Tải ảnh biên lai chuyển tiền",
-    sendRequestBtn: "Gửi yêu cầu tới Admin",
-    myRequestsTitle: "Lịch sử Nạp/Rút của tôi",
-    colTime: "Thời gian",
-    colType: "Loại",
-    colWallet: "Ví",
-    colAmount: "Số tiền",
-    colMethod: "Kênh & Chi tiết",
-    colSlip: "Biên lai",
-    colStatus: "Trạng thái",
-    colActions: "Thao tác",
-    slipModalTitle: "Ảnh biên lai giao dịch",
-    noSlip: "Không có ảnh",
-    emptyText: "Chưa có giao dịch nào",
-    sentToast: "Đã gửi yêu cầu! Đang chờ Admin duyệt.",
-    insufficientToast: "Số dư không đủ (bao gồm cả phí giao dịch).",
-    balanceUpdatedToast: "Số dư đã được cập nhật hiện tại: ",
-    googleSignInBtn: "Đăng nhập bằng Google",
-    googleSignOutBtn: "Đăng xuất",
-    notSignedIn: "Vui lòng đăng nhập bằng Google trước",
-    signedInAs: "Đã đăng nhập: ",
-    googleLoginSuccess: "Đăng nhập Google thành công",
-    googleLoginFail: "Đăng nhập Google thất bại",
-    firebaseNotConfigured: "Vui lòng cấu hình FIREBASE_CONFIG trước",
-    globalSuiteTitle: "Biểu đồ Nến, Giá Toàn cầu hiện tại, Top 100 Coin & Giao dịch Đa chế độ",
-    globalChartTitle: "Biểu đồ Nến Trực tiếp Toàn cầu (Candlestick OHLC)",
-    marketModeTitle: "Chế độ giao dịch",
-    modeSpot: "Spot (Giao ngay)",
-    modeFutures: "Futures (Hợp đồng tương lai)",
-    modeOptions: "Options (Quyền chọn Call/Put)",
-    modeCopy: "Copy Trading (Sao chép giao dịch)",
-    modeBot: "Trading Bot (Bot Grid/DCA)",
-    gmOrderSizeLabel: "Số tiền mua / Ký quỹ (USD)",
-    budgetSplitLabel: "Chia vốn mua (DCA / Split Budget):",
-    feeRateLabel: "Tỷ lệ phí (Fee Rate):",
-    estFeeLabel: "Phí giao dịch ước tính (Fee):",
-    estCoinQtyLabel: "Số lượng coin nhận được:",
-    totalDeductionLabel: "Tổng tiền trừ (Lệnh + Phí):",
-    orderBookTitle: "Sổ lệnh Phe Mua - Phe Bán theo Giá (Order Book: Bid / Ask)",
-    obClickHint: "Nhấp vào mức giá để điền vốn",
-    obBuySideTitle: "Phe Mua (Bids / Buy Orders)",
-    obSellSideTitle: "Phe Bán (Asks / Sell Orders)",
-    obColBidPrice: "Giá Đặt Mua (Bid)",
-    obColAskPrice: "Giá Chào Bán (Ask)",
-    obColQty: "Số lượng Coin",
-    obColTotal: "Tổng (USD)",
-    colFee: "Phí GD",
-    colMarkPrice: "Giá hiện tại",
-    colLivePnl: "Lãi / Lỗ (ROI %)",
-    portfolioInvestedLabel: "Vốn đang mở (Invested)",
-    portfolioValueLabel: "Giá trị danh mục hiện tại",
-    portfolioPnlLabel: "Tổng Lãi / Lỗ (Live PnL)",
-    gmLeverageLabel: "Đòn bẩy (Futures)",
-    gmOptionDirLabel: "Hợp đồng Options",
-    gmExpiryLabel: "Thời gian hết hạn",
-    gmTraderLabel: "Nhà giao dịch dẫn đầu (Master)",
-    gmBotTypeLabel: "Chiến lược Bot",
-    gmGridStepLabel: "Bước lưới / Chu kỳ (%)",
-    executeOrderBtn: "Đặt lệnh / Kích hoạt",
-    shortOrPutBtn: "Short / PUT / Dừng",
-    activePositionsTitle: "Danh mục đã mua, Copy & Bot (Lãi/Lỗ trực tiếp)",
-    top100Title: "Top 100 Coin Toàn cầu",
-    colMode: "Chế độ",
-    colCoin: "Coin",
-    colSide: "Hướng",
-    colSize: "Quy mô",
-    colEntry: "Giá vào",
-    colExtra: "Chi tiết",
-    colPrice: "Giá toàn cầu (USD)",
-    colChange24h: "24h %",
-    colMarketCap: "Vốn hóa",
-    closePosBtn: "Đóng / Bán",
-    selectCoinBtn: "Xem biểu đồ",
-    gmOrderSuccess: "Đã gửi lệnh giao dịch toàn cầu!",
-    gmPositionClosed: "Đã đóng vị thế và cộng/trừ lãi lỗ vào ví",
-    liveFeedOk: "● Giá thị trường toàn cầu hiện tại (Live)",
-    liveFeedFallback: "● Chế độ dự phòng thị trường toàn cầu"
-  },
   en: {
     roleUser: "User View",
     modeReal: "REAL Wallet",
@@ -1096,6 +1051,7 @@ const I18N = {
     typeDeposit: "Deposit",
     typeWithdraw: "Withdraw",
     amountLabel: "Amount (USD)",
+    rateInputLabel: "Exchange Rate (Per 1 USD)",
     methodLabel: "Channel / Method",
     accountInfoLabel: "Account / Wallet / Reference Note",
     slipLabel: "Upload Transfer Slip Image",
@@ -1105,6 +1061,7 @@ const I18N = {
     colType: "Type",
     colWallet: "Wallet",
     colAmount: "Amount",
+    colRate: "Rate",
     colMethod: "Method & Ref",
     colSlip: "Slip",
     colStatus: "Status",
@@ -1175,211 +1132,19 @@ const I18N = {
     gmPositionClosed: "Position closed and realized PnL settled to wallet",
     liveFeedOk: "● Live Global Market Prices",
     liveFeedFallback: "● Global Market Fallback Feed"
-  },
-  zh: {
-    roleUser: "用户端 (User)",
-    modeReal: "真实钱包 REAL",
-    modeDemo: "模拟钱包 DEMO",
-    userWalletTitle: "账户信息与余额",
-    userRoomLabel: "已绑定 Google 账号",
-    addRoomBtn: "+ 添加房间",
-    roomBadgePrefix: "账号：",
-    newRoomPrompt: "输入新的用户房间 / ID（例如 user_room_02）：",
-    userIdLabel: "Google 账号 ID (Google UID)",
-    realBalanceLabel: "真实余额 REAL (USD)",
-    demoBalanceLabel: "模拟余额 DEMO (USD)",
-    balanceRuleHint: "充值与提现将保持 PENDING 状态，直至管理员核对凭证并批准。仅限 Google 登录。",
-    submitRequestTitle: "提交充提申请并上传凭证",
-    typeLabel: "交易类型",
-    typeDeposit: "充值 (Deposit)",
-    typeWithdraw: "提现 (Withdraw)",
-    amountLabel: "金额 (USD)",
-    methodLabel: "转账渠道",
-    accountInfoLabel: "账号 / 钱包 / 备注",
-    slipLabel: "上传转账凭证图片",
-    sendRequestBtn: "发送申请给管理员",
-    myRequestsTitle: "我的充提记录",
-    colTime: "时间",
-    colType: "类型",
-    colWallet: "钱包",
-    colAmount: "金额",
-    colMethod: "渠道与详情",
-    colSlip: "凭证",
-    colStatus: "状态",
-    colActions: "操作",
-    slipModalTitle: "转账凭证预览",
-    noSlip: "无凭证",
-    emptyText: "暂无记录",
-    sentToast: "申请已提交，等待管理员审核。",
-    insufficientToast: "余额不足（含手续费）。",
-    balanceUpdatedToast: "余额已更新为当前余额：",
-    googleSignInBtn: "使用 Google 登录",
-    googleSignOutBtn: "退出登录",
-    notSignedIn: "请先使用 Google 登录",
-    signedInAs: "已登录：",
-    googleLoginSuccess: "Google 登录成功",
-    googleLoginFail: "Google 登录失败",
-    firebaseNotConfigured: "请先配置 FIREBASE_CONFIG",
-    globalSuiteTitle: "蜡烛图、当前全球市场价格、全球前 100 币种与多模式交易",
-    globalChartTitle: "全球实时蜡烛图 (Candlestick OHLC)",
-    marketModeTitle: "交易模式",
-    modeSpot: "Spot（现货）",
-    modeFutures: "Futures（合约）",
-    modeOptions: "Options（期权 Call/Put）",
-    modeCopy: "Copy Trading（跟单交易）",
-    modeBot: "Trading Bot（网格/定投机器人）",
-    gmOrderSizeLabel: "下单 / 保证金金额 (USD)",
-    budgetSplitLabel: "分批建仓比例 (DCA):",
-    feeRateLabel: "交易手续费率 (Fee Rate):",
-    estFeeLabel: "预估手续费 (Est. Fee):",
-    estCoinQtyLabel: "预计获得币数:",
-    totalDeductionLabel: "总扣除金额 (订单 + 手续费):",
-    orderBookTitle: "买卖盘价格深度 (Live Order Book: Bid / Ask)",
-    obClickHint: "点击价格档位自动填入金额",
-    obBuySideTitle: "买盘委托 (Bids / Buy Orders)",
-    obSellSideTitle: "卖盘委托 (Asks / Sell Orders)",
-    obColBidPrice: "买入价 (Bid)",
-    obColAskPrice: "卖出价 (Ask)",
-    obColQty: "数量",
-    obColTotal: "总额 (USD)",
-    colFee: "手续费",
-    colMarkPrice: "当前价格",
-    colLivePnl: "浮动盈亏 (ROI)",
-    portfolioInvestedLabel: "持仓总本金 (Invested)",
-    portfolioValueLabel: "当前持仓总价值",
-    portfolioPnlLabel: "总浮动盈亏 (Live PnL)",
-    gmLeverageLabel: "杠杆倍数 (Futures)",
-    gmOptionDirLabel: "期权合约",
-    gmExpiryLabel: "到期周期",
-    gmTraderLabel: "全球交易员 (Master)",
-    gmBotTypeLabel: "机器人策略",
-    gmGridStepLabel: "网格 / 步长 (%)",
-    executeOrderBtn: "提交订单 / 启动",
-    shortOrPutBtn: "做空 / PUT / 停止",
-    activePositionsTitle: "已购持仓、跟单与机器人 (实时盈亏)",
-    top100Title: "全球前 100 加密货币 (Top 100 Global Coins)",
-    colMode: "模式",
-    colCoin: "币种",
-    colSide: "方向",
-    colSize: "规模",
-    colEntry: "入场价",
-    colExtra: "详情",
-    colPrice: "全球价格 (USD)",
-    colChange24h: "24小时涨跌",
-    colMarketCap: "市值",
-    closePosBtn: "平仓 / 卖出",
-    selectCoinBtn: "看图表",
-    gmOrderSuccess: "全球交易指令已执行！",
-    gmPositionClosed: "已平仓并将盈亏结算至钱包",
-    liveFeedOk: "● 当前全球实时行情 (Live)",
-    liveFeedFallback: "● 全球行情备用模式"
-  },
-  ko: {
-    roleUser: "사용자 화면 (User)",
-    modeReal: "실거래 지갑 REAL",
-    modeDemo: "모의 지갑 DEMO",
-    userWalletTitle: "계정 및 잔액",
-    userRoomLabel: "연결된 Google 계정",
-    addRoomBtn: "+ 룸 추가",
-    roomBadgePrefix: "계정: ",
-    newRoomPrompt: "새 사용자 룸 / ID 입력 (예: user_room_02):",
-    userIdLabel: "Google 계정 ID (Google UID)",
-    realBalanceLabel: "실거래 잔액 REAL (USD)",
-    demoBalanceLabel: "모의 잔액 DEMO (USD)",
-    balanceRuleHint: "입출금 요청은 관리자가 이체 증빙을 확인하고 승인할 때까지 PENDING 상태로 유지됩니다. Google 로그인만 허용됩니다.",
-    submitRequestTitle: "입출금 요청 및 증빙 업로드",
-    typeLabel: "거래 유형",
-    typeDeposit: "입금 (Deposit)",
-    typeWithdraw: "출금 (Withdraw)",
-    amountLabel: "금액 (USD)",
-    methodLabel: "결제/이체 수단",
-    accountInfoLabel: "계좌 / 지갑 / 메모",
-    slipLabel: "이체 확인증 이미지 업로드",
-    sendRequestBtn: "관리자에게 요청 전송",
-    myRequestsTitle: "내 입출금 내역",
-    colTime: "시간",
-    colType: "유형",
-    colWallet: "지갑",
-    colAmount: "금액",
-    colMethod: "수단 및 상세",
-    colSlip: "증빙",
-    colStatus: "상태",
-    colActions: "관리",
-    slipModalTitle: "이체 증빙 미리보기",
-    noSlip: "증빙 없음",
-    emptyText: "내역이 없습니다",
-    sentToast: "요청이 전송되었습니다. 관리자 승인을 기다려 주세요.",
-    insufficientToast: "잔액이 부족합니다 (수수료 포함).",
-    balanceUpdatedToast: "현재 잔액으로 업데이트되었습니다: ",
-    googleSignInBtn: "Google로 로그인",
-    googleSignOutBtn: "로그아웃",
-    notSignedIn: "먼저 Google로 로그인하세요",
-    signedInAs: "로그인됨: ",
-    googleLoginSuccess: "Google 로그인 성공",
-    googleLoginFail: "Google 로그인 실패",
-    firebaseNotConfigured: "먼저 FIREBASE_CONFIG를 설정하세요",
-    globalSuiteTitle: "캔들 차트, 현재 글로벌 시세, 글로벌 코인 Top 100 & 멀티 트레이딩",
-    globalChartTitle: "글로벌 실시간 캔들 차트 (Candlestick OHLC)",
-    marketModeTitle: "거래 모드",
-    modeSpot: "Spot (현물)",
-    modeFutures: "Futures (선물)",
-    modeOptions: "Options (옵션 Call/Put)",
-    modeCopy: "Copy Trading (카피 트레이딩)",
-    modeBot: "Trading Bot (그리드/DCA 봇)",
-    gmOrderSizeLabel: "주문 / 마진 금액 (USD)",
-    budgetSplitLabel: "분할 매수 비중 (DCA):",
-    feeRateLabel: "거래 수수료율 (Fee Rate):",
-    estFeeLabel: "예상 수수료 (Est. Fee):",
-    estCoinQtyLabel: "예상 수령 코인 수량:",
-    totalDeductionLabel: "총 차감 금액 (주문 + 수수료):",
-    orderBookTitle: "가격별 매수·매도 호가창 (Live Order Book: Bid / Ask)",
-    obClickHint: "호가 행을 클릭하면 주문 금액이 자동 입력됩니다",
-    obBuySideTitle: "매수 호가 (Bids / Buy Orders)",
-    obSellSideTitle: "매도 호가 (Asks / Sell Orders)",
-    obColBidPrice: "매수가 (Bid)",
-    obColAskPrice: "매도가 (Ask)",
-    obColQty: "수량",
-    obColTotal: "총액 (USD)",
-    colFee: "수수료",
-    colMarkPrice: "현재가",
-    colLivePnl: "실시간 손익 (ROI)",
-    portfolioInvestedLabel: "총 투자 원금 (Invested)",
-    portfolioValueLabel: "현재 포트폴리오 가치",
-    portfolioPnlLabel: "총 미실현 손익 (Live PnL)",
-    gmLeverageLabel: "레버리지 (선물)",
-    gmOptionDirLabel: "옵션 계약",
-    gmExpiryLabel: "만기 주기",
-    gmTraderLabel: "마스터 트레이더",
-    gmBotTypeLabel: "봇 전략",
-    gmGridStepLabel: "그리드 / 간격 (%)",
-    executeOrderBtn: "주문 실행 / 시작",
-    shortOrPutBtn: "숏 / PUT / 중지",
-    activePositionsTitle: "보유 포트폴리오, 카피 및 봇 (실시간 손익)",
-    top100Title: "글로벌 코인 Top 100",
-    colMode: "모드",
-    colCoin: "코인",
-    colSide: "포지션",
-    colSize: "규모",
-    colEntry: "진입가",
-    colExtra: "세부정보",
-    colPrice: "글로벌 시세 (USD)",
-    colChange24h: "24시간 %",
-    colMarketCap: "시가총액",
-    closePosBtn: "종료 / 매도",
-    selectCoinBtn: "차트 보기",
-    gmOrderSuccess: "글로벌 거래 주문이 체결되었습니다!",
-    gmPositionClosed: "포지션이 종료되고 실현 손익이 지갑에 반영되었습니다",
-    liveFeedOk: "● 현재 글로벌 실시간 시세 (Live)",
-    liveFeedFallback: "● 글로벌 시세 보조 모드"
   }
 };
+I18N.vi = { ...I18N.en, roleUser: "Người dùng (User)", rateInputLabel: "Tỷ giá quy đổi (1 USD)", colRate: "Tỷ giá" };
+I18N.zh = { ...I18N.en, roleUser: "用户端 (User)", rateInputLabel: "汇率（每 1 USD）", colRate: "汇率" };
+I18N.ko = { ...I18N.en, roleUser: "사용자 화면 (User)", rateInputLabel: "환율 (1 USD 기준)", colRate: "환율" };
 
 const sharedState = {
   lang: "lo",
   walletMode: "real",
   users: {},
   requests: [],
-  globalPositions: []
+  globalPositions: [],
+  channelRates: { ...DEFAULT_CHANNEL_RATES }
 };
 
 let currentSlipBase64 = "";
@@ -1563,7 +1328,8 @@ function broadcastLocalStateSync() {
           walletMode: sharedState.walletMode,
           users: sharedState.users,
           requests: sharedState.requests,
-          globalPositions: sharedState.globalPositions
+          globalPositions: sharedState.globalPositions,
+          channelRates: sharedState.channelRates
         },
         sentAt: Date.now()
       });
@@ -1578,7 +1344,8 @@ function saveSharedState() {
       walletMode: sharedState.walletMode,
       users: sharedState.users,
       requests: sharedState.requests,
-      globalPositions: sharedState.globalPositions
+      globalPositions: sharedState.globalPositions,
+      channelRates: sharedState.channelRates
     }));
   } catch (_) {}
   broadcastLocalStateSync();
@@ -1591,6 +1358,9 @@ function loadSharedState() {
     const parsed = JSON.parse(raw);
     if (parsed.lang && I18N[parsed.lang]) sharedState.lang = parsed.lang;
     if (parsed.walletMode) sharedState.walletMode = parsed.walletMode;
+    if (parsed.channelRates && typeof parsed.channelRates === "object") {
+      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...parsed.channelRates };
+    }
     if (parsed.users) {
       const cleanUsers = {};
       Object.keys(parsed.users).forEach((k) => {
@@ -1605,6 +1375,48 @@ function loadSharedState() {
       sharedState.globalPositions = parsed.globalPositions.filter((p) => p && String(p.uid || "").startsWith("google_"));
     }
   } catch (_) {}
+}
+
+function getRateMetaForMethod(method) {
+  const m = String(method || "");
+  if (sharedState.channelRates && sharedState.channelRates[m]) {
+    return sharedState.channelRates[m];
+  }
+  if (m.includes("PromptPay") || m.includes("VietQR")) return { rate: 34.5, currency: "THB" };
+  if (m.includes("USDT")) return { rate: 1, currency: "USD" };
+  return { rate: 21800, currency: "LAK" };
+}
+
+function updateDepositRatePreview() {
+  const methodEl = document.getElementById("txMethod");
+  const rateInputEl = document.getElementById("txRateInput");
+  const amountEl = document.getElementById("txAmount");
+  const headerBadge = document.getElementById("depositHeaderRateBadge");
+  const formulaEl = document.getElementById("txRateFormulaText");
+  const calcEl = document.getElementById("txConvertedAmountText");
+
+  const meta = getRateMetaForMethod(methodEl ? methodEl.value : "");
+  const rateVal = Math.max(0.0001, Number(rateInputEl && rateInputEl.value ? rateInputEl.value : meta.rate) || meta.rate);
+  const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
+  const converted = usdAmt * rateVal;
+
+  const formattedRate = rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
+  const formattedConv = meta.currency === "LAK"
+    ? Math.round(converted).toLocaleString()
+    : converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  if (headerBadge) headerBadge.textContent = `1 USD = ${formattedRate} ${meta.currency}`;
+  if (formulaEl) formulaEl.textContent = `ເລດປະຈຸບັນ: 1 USD = ${formattedRate} ${meta.currency}`;
+  if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${formattedConv} ${meta.currency}`;
+}
+
+function handleDepositMethodChange() {
+  const methodEl = document.getElementById("txMethod");
+  const rateInputEl = document.getElementById("txRateInput");
+  if (!methodEl || !rateInputEl) return;
+  const meta = getRateMetaForMethod(methodEl.value);
+  rateInputEl.value = String(meta.rate);
+  updateDepositRatePreview();
 }
 
 function setSyncBadge(text, isLive = false) {
@@ -1670,6 +1482,9 @@ function initBroadcastRealtimeSync(onUpdate) {
       isApplyingRemoteSync = true;
       if (msg.payload.lang && I18N[msg.payload.lang]) sharedState.lang = msg.payload.lang;
       if (msg.payload.walletMode) sharedState.walletMode = msg.payload.walletMode;
+      if (msg.payload.channelRates && typeof msg.payload.channelRates === "object") {
+        sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...msg.payload.channelRates };
+      }
       if (msg.payload.users) {
         const cleanUsers = {};
         Object.keys(msg.payload.users).forEach((k) => {
@@ -1747,12 +1562,16 @@ async function syncFromGoogleSheets(onUpdate) {
     if (!data || !data.ok) return;
 
     isApplyingRemoteSync = true;
+    if (data.channelRates && typeof data.channelRates === "object") {
+      sharedState.channelRates = { ...DEFAULT_CHANNEL_RATES, ...data.channelRates };
+    }
     if (Array.isArray(data.requests)) {
       sharedState.requests = data.requests
         .filter((r) => r && r.id && String(r.uid || "").startsWith("google_"))
         .map((r) => ({
           ...r,
           amount: Number(r.amount || 0),
+          rate: Number(r.rate || 0),
           createdAt: Number(r.createdAt || Date.now()),
           updatedAt: Number(r.updatedAt || Date.now()),
           status: String(r.status || "pending")
@@ -1988,28 +1807,34 @@ function renderUserTable() {
   const uid = getAuthenticatedUid();
   const tbody = document.getElementById("userRequestsBody");
   if (!uid) {
-    tbody.innerHTML = `<tr><td colspan="7" class="hint">${t("notSignedIn")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("notSignedIn")}</td></tr>`;
     return;
   }
   const rows = sharedState.requests.filter((r) => r.uid === uid);
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="hint">${t("emptyText")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="hint">${t("emptyText")}</td></tr>`;
     return;
   }
-  tbody.innerHTML = rows.map((r) => `
-    <tr>
-      <td>${formatTime(r.createdAt)}</td>
-      <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
-      <td>${String(r.walletMode || "real").toUpperCase()}</td>
-      <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-      <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
-      <td>${renderSlipCell(r.slipBase64)}</td>
-      <td>
-        <span class="status-pill st-${r.status}">${r.status}</span>
-        ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
-      </td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = rows.map((r) => {
+    const meta = getRateMetaForMethod(r.method);
+    const rateVal = Number(r.rate || meta.rate || 1);
+    const curr = r.currency || meta.currency;
+    return `
+      <tr>
+        <td>${formatTime(r.createdAt)}</td>
+        <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
+        <td>${String(r.walletMode || "real").toUpperCase()}</td>
+        <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
+        <td>${rateVal.toLocaleString()} ${curr}</td>
+        <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
+        <td>${renderSlipCell(r.slipBase64)}</td>
+        <td>
+          <span class="status-pill st-${r.status}">${r.status}</span>
+          ${r.rejectReason ? `<div class="hint">${r.rejectReason}</div>` : ""}
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function getSelectedCoinObj() {
@@ -2575,6 +2400,7 @@ function renderUserAll() {
   syncUserRoomSelect();
   renderBalances();
   renderUserTable();
+  updateDepositRatePreview();
   populateGlobalCoinSelect();
   syncGlobalModeControls();
   renderCandlestickChart();
@@ -2584,10 +2410,12 @@ function renderUserAll() {
   updateFeeAndBudgetPreview();
 }
 
-async function createPaymentRequest({ type, amount, method, accountInfo, slipBase64, walletMode }) {
+async function createPaymentRequest({ type, amount, rate, method, accountInfo, slipBase64, walletMode }) {
   if (!requireGoogleLogin()) return;
   const cleanUid = ensureGoogleUser(getAuthenticatedUid());
   const numAmount = Number(amount);
+  const meta = getRateMetaForMethod(method);
+  const numRate = Math.max(0.0001, Number(rate) || meta.rate || 1);
   if (!cleanUid || isNaN(numAmount) || numAmount <= 0) return;
 
   const reqItem = {
@@ -2595,6 +2423,8 @@ async function createPaymentRequest({ type, amount, method, accountInfo, slipBas
     uid: cleanUid,
     type,
     amount: numAmount,
+    rate: numRate,
+    currency: meta.currency,
     method,
     accountInfo,
     slipBase64: slipBase64 || "",
@@ -2631,6 +2461,10 @@ document.getElementById("walletModeSelect").addEventListener("change", (e) => {
   renderUserAll();
 });
 
+document.getElementById("txMethod").addEventListener("change", handleDepositMethodChange);
+document.getElementById("txRateInput").addEventListener("input", updateDepositRatePreview);
+document.getElementById("txAmount").addEventListener("input", updateDepositRatePreview);
+
 document.getElementById("txSlipFile").addEventListener("change", async (e) => {
   if (!requireGoogleLogin()) return;
   const file = e.target.files && e.target.files[0];
@@ -2652,6 +2486,7 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
   await createPaymentRequest({
     type: document.getElementById("txType").value,
     amount: document.getElementById("txAmount").value,
+    rate: document.getElementById("txRateInput").value,
     method: document.getElementById("txMethod").value,
     accountInfo: document.getElementById("txAccount").value,
     slipBase64: currentSlipBase64,
@@ -2660,6 +2495,7 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
   const keepUid = getAuthenticatedUid();
   e.target.reset();
   document.getElementById("userIdInput").value = keepUid || "google_not_signed_in";
+  handleDepositMethodChange();
   currentSlipBase64 = "";
   const preview = document.getElementById("slipPreview");
   preview.style.display = "none";
@@ -2710,6 +2546,7 @@ document.getElementById("slipModal").addEventListener("click", (e) => {
 loadSharedState();
 document.getElementById("langSelect").value = sharedState.lang;
 document.getElementById("walletModeSelect").value = sharedState.walletMode;
+handleDepositMethodChange();
 initSheetsSync(renderUserAll);
 renderUserAll();
 </script>
