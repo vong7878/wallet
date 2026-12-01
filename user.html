@@ -471,7 +471,7 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
     <div class="card">
       <h2 class="card-title">
         <span data-i18n="submitRequestTitle">Submit Deposit / Withdraw + Slip</span>
-        <span class="rate-badge" id="depositHeaderRateBadge">1 USD = 21,800 LAK</span>
+        <span class="rate-badge" id="depositHeaderRateBadge">1 USD = 21,900 LAK</span>
       </h2>
       <form id="paymentForm" class="form-grid">
         <div class="grid-2" style="gap:10px;">
@@ -494,21 +494,22 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             <select id="txMethod">
               <option value="BCEL / Bank Transfer">BCEL / Bank Transfer (LAK)</option>
               <option value="QR PromptPay / VietQR">QR PromptPay / VietQR (THB)</option>
+              <option value="VietQR / VN Bank (VND)">VietQR / VN Bank (VND)</option>
               <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20) (USD)</option>
             </select>
           </label>
           <label>
-            <span data-i18n="rateInputLabel">Exchange Rate (Per 1 USD)</span>
-            <input id="txRateInput" type="number" min="0.0001" step="0.01" value="21800" readonly aria-readonly="true" required />
+            <span data-i18n="rateInputLabel">Exchange Rate (Per 1 USD — Read-Only)</span>
+            <input id="txRateInput" type="number" min="0.0001" step="0.01" value="21900" readonly aria-readonly="true" required />
           </label>
         </div>
 
         <div class="rate-box">
           <div class="rate-top">
-            <span class="hint" id="txRateFormulaText">ເລດປະຈຸບັນ: 1 USD = 21,800 LAK</span>
+            <span class="hint" id="txRateFormulaText">ເລດຝາກຈາກ Admin: 1 USD = 21,900 LAK</span>
             <span class="rate-calc" id="txConvertedAmountText">ຍອດໂອນ/ຮັບ: 0 LAK</span>
           </div>
-          <div class="hint" id="txRateHintText">ເລດຖືກກຳນົດໂດຍ Admin (ຜູ້ໃຊ້ບໍ່ສາມາດແກ້ໄຂເລດເອງໄດ້)</div>
+          <div class="hint" id="txRateHintText">ເລດຖືກແຍກຝາກ-ຖອນໂດຍ Admin ແລະ ລັອກບໍ່ໃຫ້ຜູ້ໃຊ້ແກ້ໄຂເອງ</div>
         </div>
 
         <label>
@@ -824,9 +825,10 @@ const SHARED_STORAGE_KEY = "vongtrade_shared_project_state_v1";
 const REALTIME_CHANNEL_NAME = "vongtrade_realtime_channel_v1";
 
 const DEFAULT_CHANNEL_RATES = {
-  "BCEL / Bank Transfer": { rate: 21800, currency: "LAK" },
-  "QR PromptPay / VietQR": { rate: 34.5, currency: "THB" },
-  "USDT (TRC20 / BEP20)": { rate: 1, currency: "USD" }
+  "BCEL / Bank Transfer": { depositRate: 21900, withdrawRate: 21600, rate: 21800, currency: "LAK" },
+  "QR PromptPay / VietQR": { depositRate: 34.8, withdrawRate: 34.2, rate: 34.5, currency: "THB" },
+  "VietQR / VN Bank (VND)": { depositRate: 25500, withdrawRate: 25100, rate: 25300, currency: "VND" },
+  "USDT (TRC20 / BEP20)": { depositRate: 1, withdrawRate: 1, rate: 1, currency: "USD" }
 };
 
 const FEE_RATES = {
@@ -1382,27 +1384,62 @@ function loadSharedState() {
   } catch (_) {}
 }
 
-function getRateMetaForMethod(method) {
+function getRateMetaForMethod(method, txType = null) {
   const m = String(method || "");
+  const typeEl = document.getElementById("txType");
+  const activeType = txType || (typeEl ? typeEl.value : "deposit");
+
+  let base = null;
   if (sharedState.channelRates && sharedState.channelRates[m]) {
-    return sharedState.channelRates[m];
+    base = sharedState.channelRates[m];
+  } else if (m.includes("VND") || m.includes("VN Bank")) {
+    base = DEFAULT_CHANNEL_RATES["VietQR / VN Bank (VND)"];
+  } else if (m.includes("PromptPay")) {
+    base = DEFAULT_CHANNEL_RATES["QR PromptPay / VietQR"];
+  } else if (m.includes("USDT")) {
+    base = DEFAULT_CHANNEL_RATES["USDT (TRC20 / BEP20)"];
+  } else {
+    base = DEFAULT_CHANNEL_RATES["BCEL / Bank Transfer"];
   }
-  if (m.includes("PromptPay") || m.includes("VietQR")) return { rate: 34.5, currency: "THB" };
-  if (m.includes("USDT")) return { rate: 1, currency: "USD" };
-  return { rate: 21800, currency: "LAK" };
+
+  const currency = base.currency || "LAK";
+  const fallbackRate = Number(base.rate || 1);
+  const pickedRate = activeType === "withdraw"
+    ? Number(base.withdrawRate ?? base.rate ?? fallbackRate)
+    : Number(base.depositRate ?? base.rate ?? fallbackRate);
+
+  return {
+    rate: Math.max(0.0001, pickedRate || fallbackRate),
+    depositRate: Number(base.depositRate ?? pickedRate),
+    withdrawRate: Number(base.withdrawRate ?? pickedRate),
+    currency
+  };
+}
+
+function formatConvertedCurrency(amount, currency) {
+  const curr = String(currency || "LAK");
+  if (curr === "LAK" || curr === "VND") {
+    return Math.round(Number(amount || 0)).toLocaleString();
+  }
+  return Number(amount || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
 function syncLockedRateFromAdmin() {
   const methodEl = document.getElementById("txMethod");
+  const typeEl = document.getElementById("txType");
   const rateInputEl = document.getElementById("txRateInput");
-  const meta = getRateMetaForMethod(methodEl ? methodEl.value : "");
+  const activeType = typeEl ? typeEl.value : "deposit";
+  const meta = getRateMetaForMethod(methodEl ? methodEl.value : "", activeType);
   const lockedRate = Math.max(0.0001, Number(meta.rate) || 1);
   if (rateInputEl) {
     rateInputEl.readOnly = true;
     rateInputEl.setAttribute("aria-readonly", "true");
     rateInputEl.value = String(lockedRate);
   }
-  return { rate: lockedRate, currency: meta.currency || "LAK" };
+  return { rate: lockedRate, currency: meta.currency || "LAK", txType: activeType };
 }
 
 function updateDepositRatePreview() {
@@ -1411,17 +1448,18 @@ function updateDepositRatePreview() {
   const formulaEl = document.getElementById("txRateFormulaText");
   const calcEl = document.getElementById("txConvertedAmountText");
 
-  const { rate: rateVal, currency } = syncLockedRateFromAdmin();
+  const { rate: rateVal, currency, txType } = syncLockedRateFromAdmin();
   const usdAmt = Math.max(0, Number(amountEl && amountEl.value ? amountEl.value : 0) || 0);
   const converted = usdAmt * rateVal;
 
-  const formattedRate = rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
-  const formattedConv = currency === "LAK"
-    ? Math.round(converted).toLocaleString()
-    : converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formattedRate = (currency === "LAK" || currency === "VND")
+    ? Math.round(rateVal).toLocaleString()
+    : rateVal.toLocaleString(undefined, { maximumFractionDigits: 4 });
+  const formattedConv = formatConvertedCurrency(converted, currency);
+  const sideLabel = txType === "withdraw" ? "ເລດຖອນ (ຕ່ຳ)" : "ເລດຝາກ (ສູງ)";
 
   if (headerBadge) headerBadge.textContent = `1 USD = ${formattedRate} ${currency}`;
-  if (formulaEl) formulaEl.textContent = `ເລດຈາກ Admin: 1 USD = ${formattedRate} ${currency}`;
+  if (formulaEl) formulaEl.textContent = `${sideLabel}ຈາກ Admin: 1 USD = ${formattedRate} ${currency}`;
   if (calcEl) calcEl.textContent = `ຍອດໂອນ/ຮັບ: ${formattedConv} ${currency}`;
 }
 
@@ -1827,7 +1865,7 @@ function renderUserTable() {
     return;
   }
   tbody.innerHTML = rows.map((r) => {
-    const meta = getRateMetaForMethod(r.method);
+    const meta = getRateMetaForMethod(r.method, r.type);
     const rateVal = Number(r.rate || meta.rate || 1);
     const curr = r.currency || meta.currency;
     return `
@@ -1836,7 +1874,7 @@ function renderUserTable() {
         <td>${r.type === "deposit" ? t("typeDeposit") : t("typeWithdraw")}</td>
         <td>${String(r.walletMode || "real").toUpperCase()}</td>
         <td><strong>$${Number(r.amount).toFixed(2)}</strong></td>
-        <td>${rateVal.toLocaleString()} ${curr}</td>
+        <td>${formatConvertedCurrency(rateVal, curr)} ${curr}</td>
         <td><div>${r.method || ""}</div><div class="hint">${r.accountInfo || ""}</div></td>
         <td>${renderSlipCell(r.slipBase64)}</td>
         <td>
@@ -2471,6 +2509,7 @@ document.getElementById("walletModeSelect").addEventListener("change", (e) => {
   renderUserAll();
 });
 
+document.getElementById("txType").addEventListener("change", updateDepositRatePreview);
 document.getElementById("txMethod").addEventListener("change", handleDepositMethodChange);
 document.getElementById("txAmount").addEventListener("input", updateDepositRatePreview);
 
