@@ -401,6 +401,41 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
       </table>
     </div>
   </section>
+  <section class="card" id="adminPaymentManager" style="margin-top:16px;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+    <strong>ຈັດການບ່ອນຊຳລະເງິນ &amp; QR Code (Admin Payment Methods)</strong>
+    <button type="button" id="pmResetDefaultBtn">+ ຄ່າເລີ່ມຕົ້ນ</button>
+  </div>
+
+  <form id="pmForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin-bottom:12px;align-items:center;">
+    <input type="hidden" id="pmEditId" />
+    <input type="text" id="pmName" placeholder="ຊື່ຊ່ອງທາງ (ເຊັ່ນ BCEL One)" required />
+    <select id="pmType">
+      <option value="bank">ທະນາຄານ / QR</option>
+      <option value="wallet">E-Wallet</option>
+      <option value="crypto">Crypto (USDT)</option>
+    </select>
+    <input type="text" id="pmAccount" placeholder="ເລກບັນຊີ / Wallet / Address" required />
+    <input type="text" id="pmHolder" placeholder="ຊື່ບັນຊີ / ໝາຍເຫດ" />
+    <input type="text" id="pmQrUrl" placeholder="ລິ້ງຮູບ QR (ຫຼື ເລືອກໄຟລ໌)" />
+    <label style="display:inline-flex;align-items:center;gap:6px;background:#172238;border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:7px 10px;font-size:.82rem;cursor:pointer;">
+      <span>📷 ເລືອກຮູບ QR</span>
+      <input type="file" id="pmQrFile" accept="image/*" style="display:none;" />
+    </label>
+    <select id="pmActive">
+      <option value="true">ເປີດໃຊ້ງານ</option>
+      <option value="false">ປິດຊົ່ວຄາວ</option>
+    </select>
+    <div style="display:flex;gap:6px;">
+      <button type="submit" id="pmSubmitBtn" style="flex:1;background:#38bdf8;color:#05101d;border:none;border-radius:8px;padding:8px;font-weight:700;cursor:pointer;">+ ເພີ່ມ</button>
+      <button type="button" id="pmCancelBtn" style="display:none;border-radius:8px;padding:8px;cursor:pointer;">ຍົກເລີກ</button>
+    </div>
+    <img id="pmQrPreview" alt="QR Preview" style="display:none;width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid rgba(56,189,248,.4);" />
+  </form>
+
+  <div id="pmList" style="display:grid;gap:8px;"></div>
+  </section>
+  
 </main>
 
 <div id="slipModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1163,6 +1198,160 @@ loadSharedState();
 document.getElementById("langSelect").value = sharedState.lang;
 initSheetsSync(renderAdminAll);
 renderAdminAll();
+  (function initAdminPaymentMethods() {
+  const PM_KEY = "vongtrade_payment_methods_v1";
+  const CH_NAME = "vongtrade_realtime_channel_v1";
+  const ch = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CH_NAME) : null;
+
+  const DEFAULT_PMS = [
+    { id: "pm-1", name: "BCEL OnePay", type: "bank", account: "010-12-00-XXXXXXX-001", holder: "SAISATHONE VONGVILAY", qr: "", active: true },
+    { id: "pm-2", name: "USDT (TRC20)", type: "crypto", account: "Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx", holder: "Network: TRON (TRC20)", qr: "", active: true }
+  ];
+
+  const form = document.getElementById("pmForm");
+  const listEl = document.getElementById("pmList");
+  const editIdEl = document.getElementById("pmEditId");
+  const nameEl = document.getElementById("pmName");
+  const typeEl = document.getElementById("pmType");
+  const accEl = document.getElementById("pmAccount");
+  const holderEl = document.getElementById("pmHolder");
+  const qrUrlEl = document.getElementById("pmQrUrl");
+  const qrFileEl = document.getElementById("pmQrFile");
+  const qrPreviewEl = document.getElementById("pmQrPreview");
+  const activeEl = document.getElementById("pmActive");
+  const submitBtn = document.getElementById("pmSubmitBtn");
+  const cancelBtn = document.getElementById("pmCancelBtn");
+  const resetBtn = document.getElementById("pmResetDefaultBtn");
+  if (!form || !listEl) return;
+
+  function setPreview(src) {
+    if (!qrPreviewEl) return;
+    if (src) { qrPreviewEl.src = src; qrPreviewEl.style.display = "block"; }
+    else { qrPreviewEl.removeAttribute("src"); qrPreviewEl.style.display = "none"; }
+  }
+
+  function loadPms() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+      if (Array.isArray(raw)) return raw;
+    } catch (_) {}
+    localStorage.setItem(PM_KEY, JSON.stringify(DEFAULT_PMS));
+    return DEFAULT_PMS.slice();
+  }
+
+  function savePms(arr) {
+    try {
+      localStorage.setItem(PM_KEY, JSON.stringify(arr));
+      ch?.postMessage({ type: "PAYMENT_METHODS_SYNC", methods: arr, sentAt: Date.now() });
+    } catch (_) {}
+    renderPms();
+  }
+
+  function resetForm() {
+    editIdEl.value = "";
+    form.reset();
+    activeEl.value = "true";
+    submitBtn.textContent = "+ ເພີ່ມ";
+    cancelBtn.style.display = "none";
+    setPreview("");
+  }
+
+  qrFileEl?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      if (qrUrlEl) qrUrlEl.value = dataUrl;
+      setPreview(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  qrUrlEl?.addEventListener("input", (e) => setPreview(e.target.value.trim()));
+
+  window.pmEdit = function(id) {
+    const item = loadPms().find((x) => x.id === id);
+    if (!item) return;
+    editIdEl.value = item.id;
+    nameEl.value = item.name;
+    typeEl.value = item.type || "bank";
+    accEl.value = item.account;
+    holderEl.value = item.holder || "";
+    if (qrUrlEl) qrUrlEl.value = item.qr || "";
+    setPreview(item.qr || "");
+    activeEl.value = String(!!item.active);
+    submitBtn.textContent = "ບັນທຶກ";
+    cancelBtn.style.display = "inline-block";
+    nameEl.focus();
+  };
+
+  window.pmDelete = function(id) {
+    if (!confirm("ຕ້ອງການລົບບ່ອນຊຳລະນີ້ແທ້ບໍ່?")) return;
+    const next = loadPms().filter((x) => x.id !== id);
+    if (editIdEl.value === id) resetForm();
+    savePms(next);
+  };
+
+  window.pmToggle = function(id) {
+    savePms(loadPms().map((x) => (x.id === id ? { ...x, active: !x.active } : x)));
+  };
+
+  function renderPms() {
+    const items = loadPms();
+    if (!items.length) {
+      listEl.innerHTML = `<div style="color:#94a3b8;font-size:.85rem;">ຍັງບໍ່ມີບ່ອນຊຳລະເງິນ</div>`;
+      return;
+    }
+    const badge = { bank: "ທະນາຄານ/QR", wallet: "E-Wallet", crypto: "Crypto" };
+    listEl.innerHTML = items.map((x) => `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#172238;border:1px solid rgba(148,163,184,.18);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${x.qr ? `<img src="${x.qr}" alt="QR ${x.name}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(56,189,248,.35);" />` : ""}
+          <div>
+            <div style="font-weight:700;">${x.name} <span style="font-size:.75rem;padding:2px 7px;border-radius:99px;background:rgba(56,189,248,.16);color:#7dd3fc;">${badge[x.type] || x.type}</span> <span style="font-size:.75rem;color:${x.active ? "#4ade80" : "#f87171"};">${x.active ? "● ເປີດ" : "● ປິດ"}</span></div>
+            <div style="font-size:.82rem;color:#cbd5e1;margin-top:2px;">ບັນຊີ: <strong>${x.account}</strong>${x.holder ? ` — ${x.holder}` : ""}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="pmToggle('${x.id}')" style="padding:5px 9px;border-radius:7px;cursor:pointer;">${x.active ? "ປິດ" : "ເປີດ"}</button>
+          <button type="button" onclick="pmEdit('${x.id}')" style="padding:5px 9px;border-radius:7px;cursor:pointer;">ແກ້ໄຂ</button>
+          <button type="button" onclick="pmDelete('${x.id}')" style="padding:5px 9px;border-radius:7px;background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.4);cursor:pointer;">ລົບ</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = nameEl.value.trim();
+    const account = accEl.value.trim();
+    if (!name || !account) return;
+    const items = loadPms();
+    const payload = {
+      id: editIdEl.value || ("pm-" + Date.now()),
+      name,
+      type: typeEl.value,
+      account,
+      holder: holderEl.value.trim(),
+      qr: (qrUrlEl?.value || "").trim(),
+      active: activeEl.value === "true"
+    };
+    const next = items.some((x) => x.id === payload.id)
+      ? items.map((x) => (x.id === payload.id ? payload : x))
+      : [payload, ...items];
+    resetForm();
+    savePms(next);
+  });
+
+  cancelBtn?.addEventListener("click", resetForm);
+  resetBtn?.addEventListener("click", () => {
+    if (confirm("ຣີເຊັດບ່ອນຊຳລະເປັນຄ່າເລີ່ມຕົ້ນ?")) { resetForm(); savePms(DEFAULT_PMS.slice()); }
+  });
+
+  renderPms();
+})();
+    
 </script>
 </body>
 </html>
