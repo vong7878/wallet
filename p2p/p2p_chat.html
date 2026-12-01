@@ -109,7 +109,7 @@
         </div>
     </main>
 
-    <!-- Bottom Navigation Bar -->
+   <!-- Bottom Navigation Bar -->
     <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-bgCard/95 backdrop-blur border-t border-gray-200 dark:border-borderMain">
         <div class="max-w-3xl mx-auto grid grid-cols-5 h-14 text-[11px]">
             <a href="../p2p.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
@@ -120,17 +120,17 @@
                 <i data-lucide="file-clock" class="w-4 h-4"></i>
                 <span>ຄຳສັ່ງ</span>
             </a>
-            <a href="my_ads.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
+            <button type="button" onclick="renderAdsList()" class="flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
                 <i data-lucide="megaphone" class="w-4 h-4"></i>
                 <span>ໂຄສະນາ</span>
-            </a>
-            <button type="button" onclick="renderChatRooms()" class="relative flex flex-col items-center justify-center gap-0.5 font-extrabold text-[#1e2329] dark:text-textPrimary">
+            </button>
+            <a href="p2p_chat.html" class="relative flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
                 <div class="relative">
                     <i data-lucide="message-square" class="w-4 h-4"></i>
-                    <span id="bottom-unread-badge" class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
+                    <span class="absolute -top-1.5 -right-2.5 px-1 rounded-full bg-[#f6465d] text-white text-[9px] font-bold num">5</span>
                 </div>
                 <span>ສົນທະນາ</span>
-            </button>
+            </a>
             <a href="p2p_profile.html" class="flex flex-col items-center justify-center gap-0.5 font-medium text-gray-500 dark:text-textSecondary hover:text-[#1e2329] dark:hover:text-textPrimary">
                 <i data-lucide="user" class="w-4 h-4"></i>
                 <span>ໂປຣໄຟລ໌</span>
@@ -452,6 +452,6 @@
     </script>
 </body>
 </html>
-```[cite: 1, 3]
+
 
 ຕ້ອງການໃຫ້ເພີ່ມ `localStorage` ເພື່ອບັນທຶກຂໍ້ຄວາມ ແລະ ຫ້ອງແຊັດໄວ້ເວລາປ່ຽນໄປໜ້າອື່ນນຳບໍ່?
