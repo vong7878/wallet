@@ -3804,6 +3804,87 @@ renderUserAll();
   applyAdminPaymentToForm();
   setInterval(applyAdminPaymentToForm, 1500);
 })(); 
+  (function forceSyncAdminPaymentMethods() {
+  const PM_KEY = "vongtrade_payment_methods_v1";
+  const CH_NAME = "vongtrade_realtime_channel_v1";
+
+  function readAdminMethods() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
+      if (Array.isArray(raw)) {
+        return raw.filter((item) => item && item.active && String(item.name || "").trim());
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function applyNow() {
+    const list = readAdminMethods();
+    const sel = document.getElementById("txMethod");
+    const typeEl = document.getElementById("txType");
+    const boxEl = document.getElementById("paymentReceivingBox");
+    const nameEl = document.getElementById("recvAccountName");
+    const numEl = document.getElementById("recvAccountNumber");
+    const noteEl = document.getElementById("recvNetworkNote");
+    const qrWrap = document.getElementById("recvQrWrap");
+    const qrImg = document.getElementById("recvQrImg");
+
+    if (!list.length || !sel) return;
+
+    const prevVal = sel.value;
+    const htmlOpts = list
+      .map((m) => `<option value="${String(m.name).replace(/"/g, "&quot;")}">${m.name}</option>`)
+      .join("");
+
+    if (sel.innerHTML !== htmlOpts) {
+      sel.innerHTML = htmlOpts;
+    }
+
+    if (list.some((m) => m.name === prevVal)) {
+      sel.value = prevVal;
+    } else {
+      sel.value = list[0].name;
+    }
+
+    const chosen = list.find((m) => m.name === sel.value) || list[0];
+    const isWithdraw = Boolean(typeEl && typeEl.value === "withdraw");
+
+    if (boxEl) boxEl.style.display = isWithdraw ? "none" : "grid";
+    if (nameEl) nameEl.textContent = chosen.name;
+    if (numEl) numEl.textContent = chosen.account || "-";
+    if (noteEl) noteEl.textContent = chosen.holder || "ໂອນເງິນຕາມຊ່ອງທາງທີ່ເລືອກ ແລະ ແນບບິນຫຼັກຖານ";
+
+    if (qrWrap && qrImg) {
+      if (chosen.qr && !isWithdraw) {
+        qrImg.src = chosen.qr;
+        qrWrap.style.display = "block";
+      } else {
+        qrImg.removeAttribute("src");
+        qrWrap.style.display = "none";
+      }
+    }
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target && (e.target.id === "txMethod" || e.target.id === "txType")) {
+      setTimeout(applyNow, 0);
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === PM_KEY) applyNow();
+  });
+
+  if (typeof BroadcastChannel !== "undefined") {
+    const ch = new BroadcastChannel(CH_NAME);
+    ch.addEventListener("message", (ev) => {
+      if (ev.data?.type === "PAYMENT_METHODS_SYNC") applyNow();
+    });
+  }
+
+  applyNow();
+  setInterval(applyNow, 1000);
+})();
 </script>
 </body>
 </html>
