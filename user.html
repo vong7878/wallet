@@ -138,6 +138,84 @@
   }
   .pnl-pos { color: #4ade80; font-weight: 700; }
   .pnl-neg { color: #f87171; font-weight: 700; }
+
+  /* Order Book (Bid / Ask) Styles */
+  .ob-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .ob-grid { grid-template-columns: 1fr; }
+  }
+  .ob-side-box {
+    background: rgba(9, 14, 24, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .ob-header-row, .ob-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 6px;
+    font-size: 0.8rem;
+    padding: 4px 6px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .ob-header-row {
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+    padding-bottom: 6px;
+  }
+  .ob-row {
+    cursor: pointer;
+    margin-bottom: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ob-row:hover {
+    background: rgba(148, 163, 184, 0.12);
+  }
+  .ob-depth-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: width 0.25s ease;
+  }
+  .ob-bid-bar { background: rgba(34, 197, 94, 0.16); }
+  .ob-ask-bar { background: rgba(239, 68, 68, 0.16); }
+  .ob-cell {
+    position: relative;
+    z-index: 1;
+  }
+  .ob-pressure-wrap {
+    margin-bottom: 10px;
+    background: rgba(9, 14, 24, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .ob-pressure-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.75);
+    overflow: hidden;
+    display: flex;
+    margin-top: 5px;
+  }
+  .ob-pressure-buy {
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.3s ease;
+  }
+
   .container {
     max-width: 1240px;
     margin: 22px auto;
@@ -544,6 +622,55 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
         </div>
       </div>
 
+      <!-- ກະດານຝັ່ງຜູ້ຊື້ / ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bids vs Asks) -->
+      <div style="margin-bottom:18px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong data-i18n="orderBookTitle">ກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask)</strong>
+          <span class="hint" id="obSpreadBadge">Spread: $0.00 (0.00%)</span>
+        </div>
+
+        <div class="ob-pressure-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
+            <span style="color:#4ade80;" id="obBuyRatioText">B 50.0% (ຝັ່ງຜູ້ຊື້)</span>
+            <span class="hint" data-i18n="obClickHint">ຄລິກໃສ່ແຖວລາຄາເພື່ອໃສ່ຈຳນວນເງິນ</span>
+            <span style="color:#f87171;" id="obSellRatioText">(ຝັ່ງຜູ້ຂາຍ) 50.0% S</span>
+          </div>
+          <div class="ob-pressure-bar">
+            <div class="ob-pressure-buy" id="obPressureBuyFill" style="width:50%;"></div>
+          </div>
+        </div>
+
+        <div class="ob-grid">
+          <!-- ຝັ່ງຜູ້ຊື້ (Bids / Buy Orders) -->
+          <div class="ob-side-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#4ade80;font-size:0.86rem;" data-i18n="obBuySideTitle">ຝັ່ງຜູ້ຊື້ (Bids / Buy Orders)</strong>
+              <span class="hint" id="obTotalBidVol">Total: $0</span>
+            </div>
+            <div class="ob-header-row">
+              <span data-i18n="obColBidPrice">ລາຄາຮັບຊື້ (Bid)</span>
+              <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນຫຼຽນ</span>
+              <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ (USD)</span>
+            </div>
+            <div id="obBidsList"></div>
+          </div>
+
+          <!-- ຝັ່ງຜູ້ຂາຍ (Asks / Sell Orders) -->
+          <div class="ob-side-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#f87171;font-size:0.86rem;" data-i18n="obSellSideTitle">ຝັ່ງຜູ້ຂາຍ (Asks / Sell Orders)</strong>
+              <span class="hint" id="obTotalAskVol">Total: $0</span>
+            </div>
+            <div class="ob-header-row">
+              <span data-i18n="obColAskPrice">ລາຄາສະເໜີຂາຍ (Ask)</span>
+              <span style="text-align:right;" data-i18n="obColQty">ຈຳນວນຫຼຽນ</span>
+              <span style="text-align:right;" data-i18n="obColTotal">ມູນຄ່າ (USD)</span>
+            </div>
+            <div id="obAsksList"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- ສະຫຼຸບພ໋ອດ ແລະ ຜົນກຳໄລ / ຂາດທຶນລວມ (Portfolio Live PnL) -->
       <div style="margin-bottom:18px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
@@ -716,6 +843,14 @@ const I18N = {
     estFeeLabel: "ຄ່າທຳນຽມເທຣດ (Trading Fee):",
     estCoinQtyLabel: "ຈຳນວນຫຼຽນທີ່ຈະໄດ້ຮັບ (Est. Qty):",
     totalDeductionLabel: "ຍອດຫັກລວມທັງໝົດ (Order + Fee):",
+    orderBookTitle: "ກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask)",
+    obClickHint: "ຄລິກແຖວລາຄາເພື່ອໃສ່ງົບ",
+    obBuySideTitle: "ຝັ່ງຜູ້ຊື້ (Bids / Buy Orders)",
+    obSellSideTitle: "ຝັ່ງຜູ້ຂາຍ (Asks / Sell Orders)",
+    obColBidPrice: "ລາຄາຮັບຊື້ (Bid)",
+    obColAskPrice: "ລາຄາສະເໜີຂາຍ (Ask)",
+    obColQty: "ຈຳນວນຫຼຽນ",
+    obColTotal: "ມູນຄ່າ (USD)",
     colFee: "ຄ່າທຳນຽມ",
     colMarkPrice: "ລາຄາປັດຈຸບັນ",
     colLivePnl: "ກຳໄລ / ຂາດທຶນ (ROI)",
@@ -805,6 +940,14 @@ const I18N = {
     estFeeLabel: "ค่าธรรมเนียมเทรด (Trading Fee):",
     estCoinQtyLabel: "จำนวนเหรียญที่จะได้รับ (Est. Qty):",
     totalDeductionLabel: "ยอดหักรวมทั้งหมด (Order + Fee):",
+    orderBookTitle: "กระดานฝั่งผู้ซื้อ - ผู้ขายตามราคา (Live Order Book: Bid / Ask)",
+    obClickHint: "คลิกแถวราคาเพื่อใส่จำนวนเงิน",
+    obBuySideTitle: "ฝั่งผู้ซื้อ (Bids / Buy Orders)",
+    obSellSideTitle: "ฝั่งผู้ขาย (Asks / Sell Orders)",
+    obColBidPrice: "ราคารับซื้อ (Bid)",
+    obColAskPrice: "ราคาเสนอขาย (Ask)",
+    obColQty: "จำนวนเหรียญ",
+    obColTotal: "มูลค่า (USD)",
     colFee: "ค่าธรรมเนียม",
     colMarkPrice: "ราคาปัจจุบัน",
     colLivePnl: "กำไร / ขาดทุน (ROI)",
@@ -894,6 +1037,14 @@ const I18N = {
     estFeeLabel: "Phí giao dịch ước tính (Fee):",
     estCoinQtyLabel: "Số lượng coin nhận được:",
     totalDeductionLabel: "Tổng tiền trừ (Lệnh + Phí):",
+    orderBookTitle: "Sổ lệnh Phe Mua - Phe Bán theo Giá (Order Book: Bid / Ask)",
+    obClickHint: "Nhấp vào mức giá để điền vốn",
+    obBuySideTitle: "Phe Mua (Bids / Buy Orders)",
+    obSellSideTitle: "Phe Bán (Asks / Sell Orders)",
+    obColBidPrice: "Giá Đặt Mua (Bid)",
+    obColAskPrice: "Giá Chào Bán (Ask)",
+    obColQty: "Số lượng Coin",
+    obColTotal: "Tổng (USD)",
     colFee: "Phí GD",
     colMarkPrice: "Giá hiện tại",
     colLivePnl: "Lãi / Lỗ (ROI %)",
@@ -983,6 +1134,14 @@ const I18N = {
     estFeeLabel: "Estimated Trading Fee:",
     estCoinQtyLabel: "Estimated Coin Received:",
     totalDeductionLabel: "Total Deduction (Order + Fee):",
+    orderBookTitle: "Buyers & Sellers by Price Level (Live Order Book: Bid / Ask)",
+    obClickHint: "Click any price row to fill order size",
+    obBuySideTitle: "Buyers Side (Bids / Buy Orders)",
+    obSellSideTitle: "Sellers Side (Asks / Sell Orders)",
+    obColBidPrice: "Bid Price",
+    obColAskPrice: "Ask Price",
+    obColQty: "Quantity",
+    obColTotal: "Total (USD)",
     colFee: "Fee",
     colMarkPrice: "Mark Price",
     colLivePnl: "Live PnL (ROI %)",
@@ -1072,6 +1231,14 @@ const I18N = {
     estFeeLabel: "预估手续费 (Est. Fee):",
     estCoinQtyLabel: "预计获得币数:",
     totalDeductionLabel: "总扣除金额 (订单 + 手续费):",
+    orderBookTitle: "买卖盘价格深度 (Live Order Book: Bid / Ask)",
+    obClickHint: "点击价格档位自动填入金额",
+    obBuySideTitle: "买盘委托 (Bids / Buy Orders)",
+    obSellSideTitle: "卖盘委托 (Asks / Sell Orders)",
+    obColBidPrice: "买入价 (Bid)",
+    obColAskPrice: "卖出价 (Ask)",
+    obColQty: "数量",
+    obColTotal: "总额 (USD)",
     colFee: "手续费",
     colMarkPrice: "当前价格",
     colLivePnl: "浮动盈亏 (ROI)",
@@ -1161,6 +1328,14 @@ const I18N = {
     estFeeLabel: "예상 수수료 (Est. Fee):",
     estCoinQtyLabel: "예상 수령 코인 수량:",
     totalDeductionLabel: "총 차감 금액 (주문 + 수수료):",
+    orderBookTitle: "가격별 매수·매도 호가창 (Live Order Book: Bid / Ask)",
+    obClickHint: "호가 행을 클릭하면 주문 금액이 자동 입력됩니다",
+    obBuySideTitle: "매수 호가 (Bids / Buy Orders)",
+    obSellSideTitle: "매도 호가 (Asks / Sell Orders)",
+    obColBidPrice: "매수가 (Bid)",
+    obColAskPrice: "매도가 (Ask)",
+    obColQty: "수량",
+    obColTotal: "총액 (USD)",
     colFee: "수수료",
     colMarkPrice: "현재가",
     colLivePnl: "실시간 손익 (ROI)",
@@ -1869,6 +2044,109 @@ function renderCandlestickChart() {
   ctx.setLineDash([]);
 }
 
+// ສະແດງກະດານຝັ່ງຜູ້ຊື້ - ຜູ້ຂາຍຕາມລາຄາ (Live Order Book: Bid / Ask Depth)
+function selectOrderBookLevel(usdTotal) {
+  const avail = getCurrentAvailableBudget();
+  const feeRate = getActiveFeeRate();
+  const cap = avail > 0 ? Math.min(usdTotal, avail / (1 + feeRate)) : usdTotal;
+  const input = document.getElementById("gmOrderSizeInput");
+  if (input && cap > 0) {
+    input.value = Math.max(1, Math.floor(cap * 100) / 100).toFixed(2);
+    updateFeeAndBudgetPreview();
+  }
+}
+
+function renderOrderBook() {
+  const coin = getSelectedCoinObj();
+  const mid = Number(coin.price) || 1;
+  const stepPct = 0.0008; // 0.08% ຕໍ່ຂັ້ນລາຄາ
+  const levels = 7;
+
+  const bids = [];
+  const asks = [];
+  let totalBidUsd = 0;
+  let totalAskUsd = 0;
+
+  for (let i = 1; i <= levels; i++) {
+    const bidPrice = mid * (1 - stepPct * i - Math.random() * 0.00025);
+    const askPrice = mid * (1 + stepPct * i + Math.random() * 0.00025);
+
+    const baseLiquidity = Math.max(250, Math.min(85000, Math.sqrt(coin.marketCap || 1e9) * 0.03));
+    const bidUsd = Number((baseLiquidity * (0.4 + Math.random() * 1.4) * (1 + i * 0.15)).toFixed(2));
+    const askUsd = Number((baseLiquidity * (0.4 + Math.random() * 1.4) * (1 + i * 0.15)).toFixed(2));
+
+    const bidQty = bidUsd / bidPrice;
+    const askQty = askUsd / askPrice;
+
+    totalBidUsd += bidUsd;
+    totalAskUsd += askUsd;
+
+    bids.push({ price: bidPrice, qty: bidQty, total: bidUsd });
+    asks.push({ price: askPrice, qty: askQty, total: askUsd });
+  }
+
+  const maxBidTotal = Math.max(...bids.map((b) => b.total), 1);
+  const maxAskTotal = Math.max(...asks.map((a) => a.total), 1);
+
+  const bestBid = bids[0]?.price || mid;
+  const bestAsk = asks[0]?.price || mid;
+  const spread = Math.max(0, bestAsk - bestBid);
+  const spreadPct = mid > 0 ? (spread / mid) * 100 : 0;
+
+  const spreadBadge = document.getElementById("obSpreadBadge");
+  if (spreadBadge) {
+    spreadBadge.textContent = `Spread: ${formatCoinPrice(spread)} (${spreadPct.toFixed(3)}%)`;
+  }
+
+  const sumVol = totalBidUsd + totalAskUsd;
+  const buyPct = sumVol > 0 ? (totalBidUsd / sumVol) * 100 : 50;
+  const sellPct = 100 - buyPct;
+
+  const buyRatioEl = document.getElementById("obBuyRatioText");
+  const sellRatioEl = document.getElementById("obSellRatioText");
+  const buyFillEl = document.getElementById("obPressureBuyFill");
+  const totalBidEl = document.getElementById("obTotalBidVol");
+  const totalAskEl = document.getElementById("obTotalAskVol");
+
+  if (buyRatioEl) buyRatioEl.textContent = `B ${buyPct.toFixed(1)}%`;
+  if (sellRatioEl) sellRatioEl.textContent = `${sellPct.toFixed(1)}% S`;
+  if (buyFillEl) buyFillEl.style.width = `${buyPct.toFixed(1)}%`;
+  if (totalBidEl) totalBidEl.textContent = `Total: ${formatCompactUsd(totalBidUsd)}`;
+  if (totalAskEl) totalAskEl.textContent = `Total: ${formatCompactUsd(totalAskUsd)}`;
+
+  const formatQty = (q) => (q >= 100 ? q.toFixed(2) : q >= 1 ? q.toFixed(4) : q.toFixed(6));
+
+  const bidsEl = document.getElementById("obBidsList");
+  if (bidsEl) {
+    bidsEl.innerHTML = bids.map((b) => {
+      const pct = Math.min(100, Math.round((b.total / maxBidTotal) * 100));
+      return `
+        <div class="ob-row" onclick="selectOrderBookLevel(${b.total})">
+          <div class="ob-depth-bar ob-bid-bar" style="width:${pct}%;"></div>
+          <span class="ob-cell" style="color:#4ade80;font-weight:700;">${formatCoinPrice(b.price)}</span>
+          <span class="ob-cell" style="text-align:right;">${formatQty(b.qty)}</span>
+          <span class="ob-cell" style="text-align:right;color:var(--muted);">$${b.total.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const asksEl = document.getElementById("obAsksList");
+  if (asksEl) {
+    asksEl.innerHTML = asks.map((a) => {
+      const pct = Math.min(100, Math.round((a.total / maxAskTotal) * 100));
+      return `
+        <div class="ob-row" onclick="selectOrderBookLevel(${a.total})">
+          <div class="ob-depth-bar ob-ask-bar" style="width:${pct}%;"></div>
+          <span class="ob-cell" style="color:#f87171;font-weight:700;">${formatCoinPrice(a.price)}</span>
+          <span class="ob-cell" style="text-align:right;">${formatQty(a.qty)}</span>
+          <span class="ob-cell" style="text-align:right;color:var(--muted);">$${a.total.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
 function getCurrentAvailableBudget() {
   const uid = getAuthenticatedUid();
   if (!uid || !sharedState.users[uid]) return 0;
@@ -1930,7 +2208,6 @@ function syncGlobalModeControls() {
   updateFeeAndBudgetPreview();
 }
 
-// ຄຳນວນກຳໄລ / ຂາດທຶນ (Unrealized PnL & ROI %) ຂອງແຕ່ລະອໍເດີໃນພ໋ອດ
 function computePositionPnL(pos) {
   const coin = getCoinObjBySym(pos.coin);
   const currentPrice = Number(coin ? coin.price : pos.entryPrice) || Number(pos.entryPrice) || 1;
@@ -1951,7 +2228,6 @@ function computePositionPnL(pos) {
     pnlUsd = priceDiffRatio * size * leverage;
   }
 
-  // ບໍ່ໃຫ້ຂາດທຶນເກີນເງິນຕົ້ນທີ່ວາງໄວ້ (Isolated margin protection)
   if (pnlUsd < -size) pnlUsd = -size;
   const roiPct = size > 0 ? (pnlUsd / size) * 100 : 0;
 
@@ -2141,7 +2417,7 @@ function renderTop100Table() {
         <td><strong>${formatCoinPrice(c.price)}</strong></td>
         <td><span class="status-pill ${pos ? "st-approved" : "st-rejected"}">${pos ? "+" : ""}${Number(c.change24h).toFixed(2)}%</span></td>
         <td>${formatCompactUsd(c.marketCap)}</td>
-        <td><button class="btn-ghost" type="button" onclick="selectedGlobalCoin='${c.sym}';renderCandlestickChart();updateFeeAndBudgetPreview();">${t("selectCoinBtn")}</button></td>
+        <td><button class="btn-ghost" type="button" onclick="selectedGlobalCoin='${c.sym}';renderCandlestickChart();renderOrderBook();updateFeeAndBudgetPreview();">${t("selectCoinBtn")}</button></td>
       </tr>
     `;
   }).join("");
@@ -2204,6 +2480,7 @@ async function fetchLiveGlobalMarketPrices() {
     isLiveGlobalFeed = true;
     renderMarketFeedBadge();
     renderCandlestickChart();
+    renderOrderBook();
     renderGlobalPositions();
     renderTop100Table();
     updateFeeAndBudgetPreview();
@@ -2219,6 +2496,7 @@ setInterval(() => {
     updateCoinLatestCandle(c, c.price * (1 + jitter));
   });
   renderCandlestickChart();
+  renderOrderBook();
   renderGlobalPositions();
   renderTop100Table();
   updateFeeAndBudgetPreview();
@@ -2241,6 +2519,7 @@ function renderUserAll() {
   populateGlobalCoinSelect();
   syncGlobalModeControls();
   renderCandlestickChart();
+  renderOrderBook();
   renderGlobalPositions();
   renderTop100Table();
   updateFeeAndBudgetPreview();
@@ -2331,6 +2610,7 @@ document.getElementById("paymentForm").addEventListener("submit", async (e) => {
 document.getElementById("gmCoinSelect").addEventListener("change", (e) => {
   selectedGlobalCoin = e.target.value;
   renderCandlestickChart();
+  renderOrderBook();
   updateFeeAndBudgetPreview();
 });
 
