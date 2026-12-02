@@ -899,9 +899,11 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
               <label>
                 <span data-i18n="gmExpiryLabel">Expiry Window</span>
                 <select id="gmExpirySelect">
-                  <option value="5m">5m</option>
-                  <option value="15m">15m</option>
-                  <option value="1h">1h</option>
+                  <option value="3m">3 ນາທີ (3m)</option>
+                  <option value="5m" selected>5 ນາທີ (5m)</option>
+                  <option value="10m">10 ນາທີ (10m)</option>
+                  <option value="30m">30 ນາທີ (30m)</option>
+                  <option value="60m">60 ນາທີ (60m)</option>
                 </select>
               </label>
             </div>
@@ -2102,9 +2104,7 @@ function initBroadcastRealtimeSync(onUpdate) {
       }
       if (Array.isArray(msg.payload.globalPositions)) {
         const nowTs = Date.now();
-        const existingMap = new Map(
-          (sharedState.globalPositions || []).filter((item) => item && item.id).map((item) => [item.id, item])
-        );
+        const prevMap = new Map((sharedState.globalPositions || []).filter((x) => x && x.id).map((x) => [x.id, x]));
         sharedState.globalPositions = msg.payload.globalPositions
           .filter((p) => {
             if (!p || !p.id || !String(p.uid || "").startsWith("google_")) return false;
@@ -2112,21 +2112,15 @@ function initBroadcastRealtimeSync(onUpdate) {
             return !(closedAt && nowTs - closedAt < 30000);
           })
           .map((p) => {
-            const localMatch = existingMap.get(p.id);
-            if (p.mode === "options") {
-              const expMatch = String(p.extra || "").match(/Expiry\s*[:\s-]*([0-9]+[smhd])/i);
-              const expKey = expMatch ? expMatch[1].toLowerCase() : "5m";
-              const durMs = expKey === "1h" ? 3600000 : expKey === "15m" ? 900000 : 300000;
-              const anchor = Number(localMatch?.openedAt || p.openedAt || p.createdAt || nowTs);
-              const safeAnchor = anchor > nowTs + 5000 ? nowTs : anchor;
-              const expTs = Number(localMatch?.expiresAt || p.expiresAt || (safeAnchor + durMs));
-              return {
-                ...p,
-                openedAt: safeAnchor,
-                expiresAt: expTs > safeAnchor ? expTs : (safeAnchor + durMs)
-              };
-            }
-            return p;
+            const loc = prevMap.get(p.id);
+            if (!loc) return p;
+            return {
+              ...p,
+              createdAt: Number(loc.createdAt || p.createdAt || nowTs),
+              openedAt: Number(loc.openedAt || p.openedAt || 0),
+              expiryMs: Number(loc.expiryMs || p.expiryMs || 0),
+              expiresAt: Number(loc.expiresAt || p.expiresAt || 0)
+            };
           });
       }
       saveSharedState();
@@ -2229,10 +2223,6 @@ async function syncFromGoogleSheets(onUpdate) {
         if (nowTs - tsVal > 30000) recentlyClosedIds.delete(idKey);
       }
 
-      const localById = new Map(
-        (sharedState.globalPositions || []).filter((item) => item && item.id).map((item) => [item.id, item])
-      );
-
       const remotePos = data.positions
         .filter((p) => {
           if (!p || !p.id || !String(p.uid || "").startsWith("google_")) return false;
@@ -2240,22 +2230,7 @@ async function syncFromGoogleSheets(onUpdate) {
           return !(closedAt && nowTs - closedAt < 30000);
         })
         .map((p) => {
-          const localMatch = localById.get(String(p.id));
-          const baseCreated = Number(localMatch?.createdAt || p.createdAt || nowTs);
-          const safeCreated = baseCreated > nowTs + 5000 ? nowTs : baseCreated;
-          let openedAt = Number(localMatch?.openedAt || p.openedAt || safeCreated);
-          if (openedAt > nowTs + 5000) openedAt = safeCreated;
-
-          let expiresAt = Number(localMatch?.expiresAt || p.expiresAt || 0);
-          if (p.mode === "options") {
-            const expMatch = String(p.extra || "").match(/Expiry\s*[:\s-]*([0-9]+[smhd])/i);
-            const expKey = expMatch ? expMatch[1].toLowerCase() : "5m";
-            const durMs = expKey === "1h" ? 3600000 : expKey === "15m" ? 900000 : 300000;
-            if (!expiresAt || expiresAt <= openedAt || expiresAt > openedAt + durMs + 2000) {
-              expiresAt = openedAt + durMs;
-            }
-          }
-
+          const existingLocal = (sharedState.globalPositions || []).find((lp) => lp && lp.id === p.id);
           return {
             ...p,
             orderType: p.orderType === "limit" ? "limit" : "market",
@@ -2264,9 +2239,10 @@ async function syncFromGoogleSheets(onUpdate) {
             size: Number(p.size || 0),
             fee: Number(p.fee || 0),
             entryPrice: Number(p.entryPrice || 0),
-            createdAt: safeCreated,
-            openedAt,
-            expiresAt
+            createdAt: Number((existingLocal && existingLocal.createdAt) || p.createdAt || Date.now()),
+            openedAt: Number((existingLocal && existingLocal.openedAt) || p.openedAt || 0),
+            expiryMs: Number((existingLocal && existingLocal.expiryMs) || p.expiryMs || 0),
+            expiresAt: Number((existingLocal && existingLocal.expiresAt) || p.expiresAt || 0)
           };
         });
 
@@ -3028,9 +3004,6 @@ async function executeGlobalModeOrder(directionOverride) {
 
     let side = directionOverride || "BUY";
     let extra = "";
-    const nowTs = Date.now();
-    let openedAt = nowTs;
-    let expiresAt = 0;
 
     if (mode === "futures") {
       const lev = document.getElementById("gmLeverageSelect").value;
@@ -3038,11 +3011,9 @@ async function executeGlobalModeOrder(directionOverride) {
       extra = `${lev}x Leverage`;
     } else if (mode === "options") {
       const optDir = directionOverride === "PUT" ? "PUT" : document.getElementById("gmOptionDirSelect").value;
-      const exp = document.getElementById("gmExpirySelect").value || "5m";
-      const durMs = exp === "1h" ? 3600000 : exp === "15m" ? 900000 : 300000;
+      const exp = document.getElementById("gmExpirySelect").value;
       side = optDir;
       extra = `Expiry ${exp}`;
-      expiresAt = nowTs + durMs;
     } else if (mode === "copy") {
       const trader = document.getElementById("gmTraderSelect").value;
       side = "COPY";
@@ -3077,7 +3048,7 @@ async function executeGlobalModeOrder(directionOverride) {
     }
 
     const posItem = {
-      id: "gpos_" + nowTs + "_" + Math.random().toString(36).slice(2, 6),
+      id: "gpos_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       uid,
       walletMode: walletKey,
       mode,
@@ -3090,9 +3061,7 @@ async function executeGlobalModeOrder(directionOverride) {
       fee: feeUsd,
       entryPrice,
       extra,
-      createdAt: nowTs,
-      openedAt,
-      expiresAt
+      createdAt: Date.now()
     };
 
     recentlyClosedIds.delete(posItem.id);
@@ -4040,7 +4009,8 @@ renderUserAll();
       holder: "VONGVILAY SAISATHONE — Agribank (Đà nẵng)",
       qr: "https://lh3.googleusercontent.com/d/1gJdwxCppU2_vfIZAb3uDkPXBRZ--2U-e",
       active: true
-    }
+    },
+
   ];
 
   function toDirectQrUrl(url) {
@@ -4229,6 +4199,7 @@ renderUserAll();
 
   window.__renderUnifiedPaymentForm = renderForm;
 
+  // Sanitize stale placeholder values if any exist in localStorage
   try {
     const raw = JSON.parse(localStorage.getItem(PM_KEY) || "null");
     if (Array.isArray(raw)) {
@@ -4572,8 +4543,11 @@ renderUserAll();
 
 (function initOptionsExpiryCountdownAutoClose() {
   const EXPIRY_MS_MAP = {
+    "3m": 3 * 60 * 1000,
     "5m": 5 * 60 * 1000,
-    "15m": 15 * 60 * 1000,
+    "10m": 10 * 60 * 1000,
+    "30m": 30 * 60 * 1000,
+    "60m": 60 * 60 * 1000,
     "1h": 60 * 60 * 1000
   };
 
@@ -4584,6 +4558,9 @@ renderUserAll();
   }
 
   function parseExpiryDurationMs(pos) {
+    if (pos && Number(pos.expiryMs) >= 3 * 60 * 1000) {
+      return Number(pos.expiryMs);
+    }
     const extraStr = String((pos && pos.extra) || "");
     const match = extraStr.match(/Expiry\s*[:\s-]*([0-9]+[smhd])/i);
     const key = match ? match[1].toLowerCase() : "5m";
@@ -4591,9 +4568,9 @@ renderUserAll();
   }
 
   function getAnchorStartTime(pos) {
-    const created = Number(pos && pos.createdAt) || 0;
-    const savedStart = Number(pos && pos.openedAt) || 0;
     const now = Date.now();
+    const savedStart = Number(pos && pos.openedAt) || 0;
+    const created = Number(pos && pos.createdAt) || 0;
     if (savedStart > 0 && savedStart <= now + 5000) return savedStart;
     if (created > 0 && created <= now + 5000) return created;
     return now;
@@ -4602,13 +4579,16 @@ renderUserAll();
   function ensureOptionsMetadata(pos) {
     if (!pos || pos.mode !== "options") return pos;
     const dur = parseExpiryDurationMs(pos);
+    pos.expiryMs = dur;
     const startTs = getAnchorStartTime(pos);
     if (!pos.openedAt || Number(pos.openedAt) > Date.now() + 5000) {
       pos.openedAt = startTs;
     }
+    const expectedExp = startTs + dur;
     const existingExp = Number(pos.expiresAt || 0);
-    if (!existingExp || existingExp <= startTs || existingExp > startTs + dur + 2000) {
-      pos.expiresAt = startTs + dur;
+    // ບັງຄັບໃຫ້ expiresAt ກົງກັບເວລາເປີດ + ໄລຍະເວລາທີ່ເລືອກ (3, 5, 10, 30, 60 ນາທີ) ສະເໝີ
+    if (!existingExp || Math.abs(existingExp - expectedExp) > 2000) {
+      pos.expiresAt = expectedExp;
     }
     return pos;
   }
@@ -4625,6 +4605,7 @@ renderUserAll();
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
 
+  // ບັນທຶກເວລາເປີດອໍເດີ ແລະ ໄລຍະເວລາ 3, 5, 10, 30, 60 ນາທີທັນທີຕອນສັ່ງຊື້ Options
   if (typeof window.executeGlobalModeOrder === "function" && !window.executeGlobalModeOrder.__optTimerWrapped) {
     const origExecOrder = window.executeGlobalModeOrder;
     const wrappedExecOrder = async function (...args) {
@@ -4642,9 +4623,8 @@ renderUserAll();
           if (p && p.id && !beforeIds.has(p.id) && p.mode === "options") {
             p.openedAt = nowTs;
             p.createdAt = nowTs;
-            if (!/Expiry\s+[0-9]+[smhd]/i.test(String(p.extra || ""))) {
-              p.extra = `Expiry ${chosenExpKey}`;
-            }
+            p.expiryMs = chosenDur;
+            p.extra = `Expiry ${chosenExpKey}`;
             p.expiresAt = nowTs + chosenDur;
           }
         });
@@ -4654,6 +4634,40 @@ renderUserAll();
     };
     wrappedExecOrder.__optTimerWrapped = true;
     window.executeGlobalModeOrder = wrappedExecOrder;
+  }
+
+  function recordAutoClosedOptionHistory(pos, calc, pnlUsd) {
+    try {
+      const TH_STORAGE_KEY = "vongtrade_trade_history_v1";
+      const raw = JSON.parse(localStorage.getItem(TH_STORAGE_KEY) || "[]");
+      const list = Array.isArray(raw) ? raw : [];
+      const fmtP = typeof formatCoinPrice === "function"
+        ? formatCoinPrice
+        : (v) => "$" + Number(v || 0).toFixed(2);
+      const entryItem = {
+        id: "th_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        uid: String(pos.uid),
+        walletMode: String(pos.walletMode || "real").toLowerCase(),
+        actionType: "closed",
+        statusLabel: "CLOSED",
+        mode: "OPTIONS",
+        orderType: String(pos.orderType || "market").toUpperCase(),
+        coin: String(pos.coin || "BTC").toUpperCase(),
+        side: String(pos.side || "CALL").toUpperCase(),
+        size: Number(pos.size || 0),
+        price: Number(calc.currentPrice || pos.entryPrice || 0),
+        fee: Number(pos.fee || 0),
+        pnlUsd: Number(pnlUsd || 0),
+        roiPct: Number(calc.roiPct || 0),
+        extra: `${pos.extra || ""} • Entry: ${fmtP(pos.entryPrice)} → Close: ${fmtP(calc.currentPrice)}`,
+        createdAt: Date.now()
+      };
+      list.unshift(entryItem);
+      localStorage.setItem(TH_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
+      if (typeof sheetsPost === "function" && pos.uid !== GUEST_DEMO_UID && String(pos.uid).startsWith("google_")) {
+        sheetsPost({ action: "addTradeHistory", trade: entryItem }).catch(() => {});
+      }
+    } catch (_) {}
   }
 
   async function settleExpiredOptionsOrders() {
@@ -4667,8 +4681,10 @@ renderUserAll();
     const expiredList = sharedState.globalPositions.filter((p) => {
       if (!p || p.mode !== "options" || p.uid !== uid || p.status === "pending_limit") return false;
       ensureOptionsMetadata(p);
-      const elapsed = now - Number(p.openedAt || p.createdAt || now);
-      return elapsed >= 1000 && now >= Number(p.expiresAt || 0);
+      const dur = parseExpiryDurationMs(p);
+      const startTs = getAnchorStartTime(p);
+      // ຕ້ອງຄົບເວລາເຕັມຕາມທີ່ເລືອກ (3, 5, 10, 30, 60 ນາທີ) ຈຶ່ງປິດອໍເດີ
+      return (now - startTs) >= dur && now >= Number(p.expiresAt || 0);
     });
 
     if (!expiredList.length) return;
@@ -4690,12 +4706,16 @@ renderUserAll();
         ? computePositionPnL(pos)
         : { pnlUsd: 0, roiPct: 0, currentPrice: Number(pos.entryPrice || 0) };
 
-      const pnlUsd = Number(calc.pnlUsd || 0);
+      // ຄືນທຶນເດີມ (size) + ບວກ/ລົບກຳໄລຂາດທຶນ (pnlUsd) ກັບເຂົ້າກະເປົ໋າ
       const size = Number(pos.size || 0);
-      const payout = Math.max(0, size + pnlUsd);
+      const rawPnl = Number(calc.pnlUsd || 0);
+      const clampedPnl = Math.max(-size, rawPnl);
+      const walletReturn = Math.max(0, Number((size + clampedPnl).toFixed(4)));
 
-      sharedState.users[uid][wKey] = Number((curBal + payout).toFixed(4));
+      sharedState.users[uid][wKey] = Number((curBal + walletReturn).toFixed(4));
       sharedState.globalPositions.splice(idx, 1);
+
+      recordAutoClosedOptionHistory(pos, calc, clampedPnl);
 
       if (typeof saveSharedState === "function") saveSharedState();
       if (uid !== GUEST_DEMO_UID) {
@@ -4707,9 +4727,9 @@ renderUserAll();
         }
       }
 
-      const sign = pnlUsd >= 0 ? "+" : "";
+      const sign = clampedPnl >= 0 ? "+" : "";
       if (typeof showToast === "function") {
-        showToast(`⏱️ ໝົດເວລາ Options (${pos.coin} ${pos.side}) — ປິດອໍເດີອັດຕະໂນມັດ: ${sign}$${pnlUsd.toFixed(2)}`);
+        showToast(`⏱️ ຄົບເວລາ Options (${pos.coin} ${pos.side}) — ຄືນທຶນ $${size.toFixed(2)} (${sign}$${clampedPnl.toFixed(2)}) ເຂົ້າກະເປົ໋າແລ້ວ`);
       }
     }
 
@@ -5016,9 +5036,9 @@ renderUserAll();
           <td>${x.orderType}</td>
           <td><strong>${x.coin}</strong></td>
           <td>${x.side}</td>
-          <td>$${Number(x.size).toFixed(2)}</td>
+          <td>$${Number(x.size || 0).toFixed(2)}</td>
           <td>${fmtPriceSafe(x.price)}</td>
-          <td style="color:#fcd34d;">$${Number(x.fee).toFixed(4)}</td>
+          <td style="color:#fcd34d;">$${Number(x.fee || 0).toFixed(4)}</td>
           <td>${pnlHtml}</td>
           <td class="hint">${x.extra || ""}</td>
         </tr>
@@ -5026,29 +5046,25 @@ renderUserAll();
     }).join("");
   }
 
-  window.appendTradeHistory = appendTradeHistory;
-  window.renderTradeHistory = renderTradeHistory;
-  window.exportTradeHistoryCsv = exportTradeHistoryCsv;
-
-  if (typeof window.executeGlobalModeOrder === "function" && !window.executeGlobalModeOrder.__thWrapped) {
-    const origExec = window.executeGlobalModeOrder;
-    const wrappedExec = async function (...args) {
-      const beforeIds = new Set(
-        (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
-          ? sharedState.globalPositions.map((p) => p && p.id)
-          : []
-      );
-      const res = await origExec.apply(this, args);
-      if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
-        sharedState.globalPositions.forEach((p) => {
-          if (p && p.id && !beforeIds.has(p.id)) {
-            const isLimitWait = p.status === "pending_limit";
+  function hookTradingFunctions() {
+    if (typeof window.executeGlobalModeOrder === "function" && !window.executeGlobalModeOrder.__thWrapped) {
+      const origExec = window.executeGlobalModeOrder;
+      const wrappedExec = async function (...args) {
+        const beforeIds = new Set(
+          (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
+            ? sharedState.globalPositions.map((p) => p && p.id)
+            : []
+        );
+        const res = await origExec.apply(this, args);
+        if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+          const added = sharedState.globalPositions.filter((p) => p && p.id && !beforeIds.has(p.id));
+          added.forEach((p) => {
+            const isQueued = p.status === "pending_limit";
             appendTradeHistory({
-              id: "th_open_" + p.id,
               uid: p.uid,
               walletMode: p.walletMode,
-              actionType: isLimitWait ? "queued" : "opened",
-              statusLabel: isLimitWait ? "QUEUED" : "OPENED",
+              actionType: isQueued ? "queued" : "opened",
+              statusLabel: isQueued ? "LIMIT QUEUED" : "OPENED",
               mode: p.mode,
               orderType: p.orderType,
               coin: p.coin,
@@ -5061,171 +5077,110 @@ renderUserAll();
               extra: p.extra || "",
               createdAt: p.createdAt || Date.now()
             });
+          });
+        }
+        return res;
+      };
+      wrappedExec.__thWrapped = true;
+      window.executeGlobalModeOrder = wrappedExec;
+    }
+
+    if (typeof window.closeGlobalPosition === "function" && !window.closeGlobalPosition.__thWrapped) {
+      const origClose = window.closeGlobalPosition;
+      const wrappedClose = async function (posId, ...rest) {
+        let snap = null;
+        let calc = { currentPrice: 0, pnlUsd: 0, roiPct: 0 };
+        if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+          snap = sharedState.globalPositions.find((p) => p && p.id === posId) || null;
+          if (snap && snap.status !== "pending_limit" && typeof computePositionPnL === "function") {
+            calc = computePositionPnL(snap);
           }
-        });
-      }
-      return res;
-    };
-    wrappedExec.__thWrapped = true;
-    window.executeGlobalModeOrder = wrappedExec;
-  }
-
-  if (typeof window.closeGlobalPosition === "function") {
-    const origClose = window.closeGlobalPosition;
-    window.closeGlobalPosition = async function (posId, ...rest) {
-      const target = (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
-        ? sharedState.globalPositions.find((p) => p && p.id === posId)
-        : null;
-
-      let snapshot = null;
-      if (target) {
-        const isPending = target.status === "pending_limit";
-        const calc = (!isPending && typeof computePositionPnL === "function")
-          ? computePositionPnL(target)
-          : { currentPrice: target.entryPrice, pnlUsd: 0, roiPct: 0 };
-
-        snapshot = {
-          id: "th_close_" + target.id + "_" + Date.now(),
-          uid: target.uid,
-          walletMode: target.walletMode,
-          actionType: isPending ? "cancelled" : "closed",
-          statusLabel: isPending ? "CANCELLED" : "CLOSED",
-          mode: target.mode,
-          orderType: target.orderType,
-          coin: target.coin,
-          side: target.side,
-          size: target.size,
-          price: isPending ? target.entryPrice : calc.currentPrice,
-          fee: isPending ? 0 : target.fee,
-          pnlUsd: isPending ? 0 : calc.pnlUsd,
-          roiPct: isPending ? 0 : calc.roiPct,
-          extra: isPending
-            ? `ຍົກເລີກ Limit @ ${fmtPriceSafe(target.entryPrice)}`
-            : `ເຂົ້າ ${fmtPriceSafe(target.entryPrice)} → ປິດ ${fmtPriceSafe(calc.currentPrice)}`,
-          createdAt: Date.now()
-        };
-      }
-
-      const res = await origClose.apply(this, [posId, ...rest]);
-
-      const stillExists = (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
-        ? sharedState.globalPositions.some((p) => p && p.id === posId)
-        : false;
-      if (snapshot && !stillExists) {
-        appendTradeHistory(snapshot);
-      }
-      return res;
-    };
-  }
-
-  if (typeof window.checkAndFillPendingLimitOrders === "function") {
-    const origCheckLimit = window.checkAndFillPendingLimitOrders;
-    window.checkAndFillPendingLimitOrders = function (...args) {
-      const pendingBefore = new Map();
-      if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
-        sharedState.globalPositions.forEach((p) => {
-          if (p && p.status === "pending_limit") pendingBefore.set(p.id, { ...p });
-        });
-      }
-      const res = origCheckLimit.apply(this, args);
-      if (pendingBefore.size && typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
-        sharedState.globalPositions.forEach((p) => {
-          if (p && pendingBefore.has(p.id) && p.status === "open") {
-            appendTradeHistory({
-              id: "th_fill_" + p.id,
-              uid: p.uid,
-              walletMode: p.walletMode,
-              actionType: "filled",
-              statusLabel: "FILLED",
-              mode: p.mode,
-              orderType: "LIMIT",
-              coin: p.coin,
-              side: p.side,
-              size: p.size,
-              price: p.entryPrice,
-              fee: p.fee,
-              pnlUsd: null,
-              roiPct: null,
-              extra: `ຈັບຄູ່ Limit @ ${fmtPriceSafe(p.entryPrice)}`,
-              createdAt: Date.now()
-            });
-          }
-        });
-      }
-      return res;
-    };
-  }
-
-  const knownPositionsSnapshot = new Map();
-  function trackAutoClosedPositions() {
-    if (typeof sharedState === "undefined" || !Array.isArray(sharedState.globalPositions)) return;
-    const uid = currentUidSafe();
-    const currentIds = new Set();
-
-    sharedState.globalPositions.forEach((p) => {
-      if (!p || p.uid !== uid) return;
-      currentIds.add(p.id);
-      const calc = (p.status !== "pending_limit" && typeof computePositionPnL === "function")
-        ? computePositionPnL(p)
-        : { currentPrice: p.entryPrice, pnlUsd: 0, roiPct: 0 };
-      knownPositionsSnapshot.set(p.id, { pos: { ...p }, calc });
-    });
-
-    for (const [id, snap] of knownPositionsSnapshot.entries()) {
-      if (!currentIds.has(id)) {
-        knownPositionsSnapshot.delete(id);
-        const alreadyLogged = tradeHistoryList.some((h) => h.id && (h.id.includes("th_close_" + id) || h.id.includes("th_auto_" + id)));
-        if (!alreadyLogged && snap && snap.pos) {
+        }
+        const res = await origClose.call(this, posId, ...rest);
+        if (snap) {
+          const wasPending = snap.status === "pending_limit";
           appendTradeHistory({
-            id: "th_auto_" + id + "_" + Date.now(),
-            uid: snap.pos.uid,
-            walletMode: snap.pos.walletMode,
-            actionType: "closed",
-            statusLabel: "CLOSED",
-            mode: snap.pos.mode,
-            orderType: snap.pos.orderType,
-            coin: snap.pos.coin,
-            side: snap.pos.side,
-            size: snap.pos.size,
-            price: snap.calc.currentPrice,
-            fee: snap.pos.fee,
-            pnlUsd: snap.calc.pnlUsd,
-            roiPct: snap.calc.roiPct,
-            extra: `ປິດອັດຕະໂນມັດ (${snap.pos.extra || ""})`,
+            uid: snap.uid,
+            walletMode: snap.walletMode,
+            actionType: wasPending ? "cancelled" : "closed",
+            statusLabel: wasPending ? "CANCELLED" : "CLOSED",
+            mode: snap.mode,
+            orderType: snap.orderType,
+            coin: snap.coin,
+            side: snap.side,
+            size: snap.size,
+            price: wasPending ? (snap.limitPrice || snap.entryPrice) : (calc.currentPrice || snap.entryPrice),
+            fee: wasPending ? 0 : snap.fee,
+            pnlUsd: wasPending ? 0 : calc.pnlUsd,
+            roiPct: wasPending ? 0 : calc.roiPct,
+            extra: wasPending
+              ? "ຍົກເລີກອໍເດີ Limit ແລະ ຄືນເງິນແລ້ວ"
+              : `Entry: ${fmtPriceSafe(snap.entryPrice)} → Close: ${fmtPriceSafe(calc.currentPrice)}`,
             createdAt: Date.now()
           });
         }
-      }
+        return res;
+      };
+      wrappedClose.__thWrapped = true;
+      window.closeGlobalPosition = wrappedClose;
+    }
+
+    if (typeof window.checkAndFillPendingLimitOrders === "function" && !window.checkAndFillPendingLimitOrders.__thWrapped) {
+      const origCheckLimit = window.checkAndFillPendingLimitOrders;
+      const wrappedCheckLimit = function (...args) {
+        const pendingBefore = new Set(
+          (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
+            ? sharedState.globalPositions.filter((p) => p && p.status === "pending_limit").map((p) => p.id)
+            : []
+        );
+        const res = origCheckLimit.apply(this, args);
+        if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+          sharedState.globalPositions.forEach((p) => {
+            if (p && pendingBefore.has(p.id) && p.status === "open") {
+              appendTradeHistory({
+                uid: p.uid,
+                walletMode: p.walletMode,
+                actionType: "filled",
+                statusLabel: "LIMIT FILLED",
+                mode: p.mode,
+                orderType: p.orderType,
+                coin: p.coin,
+                side: p.side,
+                size: p.size,
+                price: p.entryPrice,
+                fee: 0,
+                pnlUsd: null,
+                roiPct: null,
+                extra: `ຈັບຄູ່ລາຄາ Limit ທີ່ ${fmtPriceSafe(p.entryPrice)}`,
+                createdAt: Date.now()
+              });
+            }
+          });
+        }
+        return res;
+      };
+      wrappedCheckLimit.__thWrapped = true;
+      window.checkAndFillPendingLimitOrders = wrappedCheckLimit;
+    }
+
+    if (typeof window.renderUserAll === "function" && !window.renderUserAll.__thWrapped) {
+      const origRenderAll = window.renderUserAll;
+      const wrappedRenderAll = function (...args) {
+        const res = origRenderAll.apply(this, args);
+        renderTradeHistory();
+        return res;
+      };
+      wrappedRenderAll.__thWrapped = true;
+      window.renderUserAll = wrappedRenderAll;
     }
   }
-
-  if (typeof window.renderUserAll === "function") {
-    const origRenderAll = window.renderUserAll;
-    window.renderUserAll = function (...args) {
-      const r = origRenderAll.apply(this, args);
-      trackAutoClosedPositions();
-      renderTradeHistory();
-      return r;
-    };
-  }
-
-  document.getElementById("thSearchInput")?.addEventListener("input", renderTradeHistory);
-  document.getElementById("thStatusFilter")?.addEventListener("change", renderTradeHistory);
-  document.getElementById("thWalletFilter")?.addEventListener("change", renderTradeHistory);
-  document.getElementById("thExportCsvBtn")?.addEventListener("click", exportTradeHistoryCsv);
-  document.getElementById("thClearBtn")?.addEventListener("click", () => {
-    const uid = currentUidSafe();
-    tradeHistoryList = tradeHistoryList.filter((x) => x && x.uid !== uid);
-    saveTradeHistory(true);
-    renderTradeHistory();
-    if (typeof showToast === "function") showToast("ລ້າງປະຫວັດການເທຣດແລ້ວ");
-  });
 
   if (typeof BroadcastChannel !== "undefined") {
     thChannel = new BroadcastChannel(TH_CHANNEL_NAME);
     thChannel.addEventListener("message", (ev) => {
-      if (ev.data && ev.data.type === "TRADE_HISTORY_SYNC" && Array.isArray(ev.data.items)) {
-        tradeHistoryList = ev.data.items;
+      const msg = ev.data;
+      if (msg && msg.type === "TRADE_HISTORY_SYNC" && Array.isArray(msg.items)) {
+        tradeHistoryList = msg.items;
         saveTradeHistory(false);
         renderTradeHistory();
       }
@@ -5233,14 +5188,35 @@ renderUserAll();
   }
 
   window.addEventListener("storage", (e) => {
-    if (e.key === TH_STORAGE_KEY) {
+    if (e.key === TH_STORAGE_KEY && e.newValue) {
       loadTradeHistory();
       renderTradeHistory();
     }
   });
 
+  document.getElementById("thSearchInput")?.addEventListener("input", renderTradeHistory);
+  document.getElementById("thWalletFilter")?.addEventListener("change", renderTradeHistory);
+  document.getElementById("thStatusFilter")?.addEventListener("change", renderTradeHistory);
+  document.getElementById("thExportCsvBtn")?.addEventListener("click", exportTradeHistoryCsv);
+  document.getElementById("thClearBtn")?.addEventListener("click", () => {
+    const uid = currentUidSafe();
+    tradeHistoryList = tradeHistoryList.filter((x) => x && x.uid !== uid);
+    saveTradeHistory(true);
+    renderTradeHistory();
+    if (
+      typeof sheetsPost === "function" &&
+      typeof GUEST_DEMO_UID !== "undefined" &&
+      uid !== GUEST_DEMO_UID &&
+      String(uid).startsWith("google_")
+    ) {
+      sheetsPost({ action: "clearTradeHistory", uid }).catch(() => {});
+    }
+  });
+
   loadTradeHistory();
+  hookTradingFunctions();
   renderTradeHistory();
+  setInterval(hookTradingFunctions, 2000);
 })();
 
 </script>
