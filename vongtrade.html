@@ -4933,8 +4933,7 @@ renderUserAll();
     const startTs = Number((pos && pos.openedAt) || (pos && pos.createdAt) || (item && item.createdAt) || now);
     return Math.max(0, (startTs + durMs) - now);
   }
-
-  function evaluateOptionCancelEligibility(pos, item) {
+function evaluateOptionCancelEligibility(pos, item) {
     const isOpt = String((pos && pos.mode) || (item && item.mode) || "").toUpperCase() === "OPTIONS";
     if (!isOpt) {
       return { allowed: true, reason: "", cancelFee: 0, remainingMs: 0 };
@@ -4943,26 +4942,11 @@ renderUserAll();
     const cancelFee = Number((size * OPTION_EARLY_CANCEL_FEE_RATE).toFixed(4));
     const remMs = getOptionRemainingMs(pos, item);
 
-    if (remMs <= 0) {
-      return {
-        allowed: false,
-        reason: "ຄົບເວລາໝົດອາຍຸແລ້ວ (Expired)",
-        cancelFee,
-        remainingMs: 0
-      };
-    }
-    if (remMs <= OPTION_CANCEL_LOCKOUT_MS) {
-      const secLeft = Math.ceil(remMs / 1000);
-      return {
-        allowed: false,
-        reason: `ຫ້າມຍົກເລີກໃນ ${secLeft}ວິ ສຸດທ້າຍ`,
-        cancelFee,
-        remainingMs: remMs
-      };
-    }
     return {
       allowed: true,
-      reason: `ຄ່າທຳນຽມຍົກເລີກ ${(OPTION_EARLY_CANCEL_FEE_RATE * 100).toFixed(1)}% ($${cancelFee.toFixed(2)})`,
+      reason: remMs <= 0
+        ? `ຄົບເວລາ • ຄືນຍອດ + ຄ່າຍົກເລີກ $${cancelFee.toFixed(2)}`
+        : `ຄ່າທຳນຽມຍົກເລີກ ${(OPTION_EARLY_CANCEL_FEE_RATE * 100).toFixed(1)}% ($${cancelFee.toFixed(2)})`,
       cancelFee,
       remainingMs: remMs
     };
