@@ -4537,6 +4537,11 @@ renderUserAll();
 })();
 
 (function initOptionsExpiryCountdownAutoClose() {
+  const TH_STORAGE_KEY = "vongtrade_trade_history_v1";
+  const TH_CHANNEL_NAME = typeof REALTIME_CHANNEL_NAME !== "undefined"
+    ? REALTIME_CHANNEL_NAME
+    : "vongtrade_realtime_channel_v1";
+
   const EXPIRY_MS_MAP = {
     "3m": 3 * 60 * 1000,
     "5m": 5 * 60 * 1000,
@@ -4546,6 +4551,9 @@ renderUserAll();
     "1h": 60 * 60 * 1000
   };
 
+  const settledOptionIds = new Set();
+  let isSettlingOptions = false;
+
   function getSelectedExpiryKey() {
     const sel = document.getElementById("gmExpirySelect");
     const raw = String(sel && sel.value ? sel.value : "5m").trim().toLowerCase();
@@ -4553,7 +4561,7 @@ renderUserAll();
   }
 
   function parseExpiryDurationMs(pos) {
-    if (pos && Number(pos.expiryMs) >= 3 * 60 * 1000) {
+    if (pos && Number(pos.expiryMs) >= 60 * 1000) {
       return Number(pos.expiryMs);
     }
     const extraStr = String((pos && pos.extra) || "");
@@ -4572,12 +4580,15 @@ renderUserAll();
   }
 
   function ensureOptionsMetadata(pos) {
-    if (!pos || pos.mode !== "options") return pos;
+    if (!pos || String(pos.mode || "").toLowerCase() !== "options") return pos;
     const dur = parseExpiryDurationMs(pos);
     pos.expiryMs = dur;
     const startTs = getAnchorStartTime(pos);
     if (!pos.openedAt || Number(pos.openedAt) > Date.now() + 5000) {
       pos.openedAt = startTs;
+    }
+    if (!pos.createdAt) {
+      pos.createdAt = startTs;
     }
     const expectedExp = startTs + dur;
     const existingExp = Number(pos.expiresAt || 0);
@@ -4599,72 +4610,79 @@ renderUserAll();
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
 
-  if (typeof window.executeGlobalModeOrder === "function" && !window.executeGlobalModeOrder.__optTimerWrapped) {
-    const origExecOrder = window.executeGlobalModeOrder;
-    const wrappedExecOrder = async function (...args) {
-      const chosenExpKey = getSelectedExpiryKey();
-      const chosenDur = EXPIRY_MS_MAP[chosenExpKey] || EXPIRY_MS_MAP["5m"];
-      const beforeIds = new Set(
-        (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
-          ? sharedState.globalPositions.map((p) => p && p.id)
-          : []
-      );
-      const res = await origExecOrder.apply(this, args);
-      if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
-        const nowTs = Date.now();
-        sharedState.globalPositions.forEach((p) => {
-          if (p && p.id && !beforeIds.has(p.id) && p.mode === "options") {
-            p.openedAt = nowTs;
-            p.createdAt = nowTs;
-            p.expiryMs = chosenDur;
-            p.extra = `Expiry ${chosenExpKey}`;
-            p.expiresAt = nowTs + chosenDur;
-          }
-        });
-        if (typeof saveSharedState === "function") saveSharedState();
-      }
-      return res;
-    };
-    wrappedExecOrder.__optTimerWrapped = true;
-    window.executeGlobalModeOrder = wrappedExecOrder;
-  }
-
-  function recordAutoCancelledOptionHistory(pos, calc, clampedPnl) {
+  function appendAutoExpiredHistoryRecord(pos, calc, clampedPnl, walletReturn) {
     try {
-      const TH_STORAGE_KEY = "vongtrade_trade_history_v1";
       const raw = JSON.parse(localStorage.getItem(TH_STORAGE_KEY) || "[]");
       const list = Array.isArray(raw) ? raw : [];
       const fmtP = typeof formatCoinPrice === "function"
         ? formatCoinPrice
         : (v) => "$" + Number(v || 0).toFixed(2);
+      const size = Number(pos.size || 0);
+      const roiPct = size > 0 ? Number(((clampedPnl / size) * 100).toFixed(2)) : 0;
       const sign = clampedPnl >= 0 ? "+" : "";
+      const pnlLabel = clampedPnl > 0 ? "ກຳໄລ" : clampedPnl < 0 ? "ຂາດທຶນ" : "ເທົ່າທຶນ";
+
+      // ອັບເດດແຖວ OPENED ທີ່ກົງກັນໃຫ້ເປັນສະຖານະໝົດເວລາ
+      list.forEach((row) => {
+        if (
+          row &&
+          (row.positionId === pos.id ||
+            (row.uid === pos.uid &&
+              row.coin === pos.coin &&
+              Math.abs(Number(row.createdAt || 0) - Number(pos.createdAt || 0)) < 5000)) &&
+          (row.actionType === "opened" || row.actionType === "queued" || row.actionType === "filled")
+        ) {
+          row.actionType = "cancelled";
+          row.statusLabel = "EXPIRED (AUTO)";
+          row.pnlUsd = clampedPnl;
+          row.roiPct = roiPct;
+        }
+      });
+
       const entryItem = {
         id: "th_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        positionId: pos.id,
         uid: String(pos.uid),
         walletMode: String(pos.walletMode || "real").toLowerCase(),
         actionType: "cancelled",
-        statusLabel: "CANCELLED (EXPIRED)",
+        statusLabel: "EXPIRED (AUTO)",
         mode: "OPTIONS",
         orderType: String(pos.orderType || "market").toUpperCase(),
         coin: String(pos.coin || "BTC").toUpperCase(),
         side: String(pos.side || "CALL").toUpperCase(),
-        size: Number(pos.size || 0),
+        size,
         price: Number(calc.currentPrice || pos.entryPrice || 0),
         fee: Number(pos.fee || 0),
-        pnlUsd: Number(clampedPnl || 0),
-        roiPct: Number(calc.roiPct || 0),
-        extra: `ຍົກເລີກອໍໂຕເມື່ອຄົບເວລາ (${pos.extra || ""}) • Entry: ${fmtP(pos.entryPrice)} → Close: ${fmtP(calc.currentPrice)} • PnL: ${sign}$${Number(clampedPnl || 0).toFixed(2)}`,
+        pnlUsd: clampedPnl,
+        roiPct,
+        extra: `ຄົບກຳນົດເວລາ • ຍົກເລີກອໍໂຕ • ຄືນຍອດ $${walletReturn.toFixed(2)} • ${pnlLabel}: ${sign}$${clampedPnl.toFixed(2)} (${sign}${roiPct.toFixed(2)}%) • Entry ${fmtP(pos.entryPrice)} → Close ${fmtP(calc.currentPrice)}`,
+        expiresAt: Number(pos.expiresAt || Date.now()),
         createdAt: Date.now()
       };
+
       list.unshift(entryItem);
-      localStorage.setItem(TH_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
-      if (typeof sheetsPost === "function" && pos.uid !== GUEST_DEMO_UID && String(pos.uid).startsWith("google_")) {
+      const trimmed = list.slice(0, 500);
+      localStorage.setItem(TH_STORAGE_KEY, JSON.stringify(trimmed));
+
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel(TH_CHANNEL_NAME);
+        ch.postMessage({ type: "TRADE_HISTORY_SYNC", items: trimmed, sentAt: Date.now() });
+        ch.close();
+      }
+
+      if (
+        typeof sheetsPost === "function" &&
+        typeof GUEST_DEMO_UID !== "undefined" &&
+        pos.uid !== GUEST_DEMO_UID &&
+        String(pos.uid).startsWith("google_")
+      ) {
         sheetsPost({ action: "addTradeHistory", trade: entryItem }).catch(() => {});
       }
     } catch (_) {}
   }
 
   async function settleExpiredOptionsOrders() {
+    if (isSettlingOptions) return;
     if (typeof sharedState === "undefined" || !Array.isArray(sharedState.globalPositions)) return;
     if (typeof isSubmittingOrder !== "undefined" && isSubmittingOrder) return;
 
@@ -4673,7 +4691,9 @@ renderUserAll();
     if (!uid) return;
 
     const expiredList = sharedState.globalPositions.filter((p) => {
-      if (!p || p.mode !== "options" || p.uid !== uid || p.status === "pending_limit") return false;
+      if (!p || !p.id || String(p.mode || "").toLowerCase() !== "options") return false;
+      if (p.uid !== uid || p.status === "pending_limit") return false;
+      if (settledOptionIds.has(p.id)) return false;
       ensureOptionsMetadata(p);
       const dur = parseExpiryDurationMs(p);
       const startTs = getAnchorStartTime(p);
@@ -4682,51 +4702,63 @@ renderUserAll();
 
     if (!expiredList.length) return;
 
-    for (const pos of expiredList) {
-      const idx = sharedState.globalPositions.findIndex((item) => item && item.id === pos.id);
-      if (idx === -1) continue;
+    isSettlingOptions = true;
+    try {
+      for (const pos of expiredList) {
+        if (settledOptionIds.has(pos.id)) continue;
+        settledOptionIds.add(pos.id);
 
-      if (typeof recentlyClosedIds !== "undefined" && recentlyClosedIds && typeof recentlyClosedIds.set === "function") {
-        recentlyClosedIds.set(pos.id, Date.now());
-      }
+        const idx = sharedState.globalPositions.findIndex((item) => item && item.id === pos.id);
+        if (idx === -1) continue;
 
-      const wKey = pos.walletMode === "demo" ? "demo" : "real";
-      if (!sharedState.users[uid]) {
-        sharedState.users[uid] = { real: 0, demo: 10000 };
-      }
-      const curBal = Number(sharedState.users[uid][wKey] || 0);
-      const calc = typeof computePositionPnL === "function"
-        ? computePositionPnL(pos)
-        : { pnlUsd: 0, roiPct: 0, currentPrice: Number(pos.entryPrice || 0) };
-
-      const size = Number(pos.size || 0);
-      const rawPnl = Number(calc.pnlUsd || 0);
-      const clampedPnl = Math.max(-size, rawPnl);
-      const walletReturn = Math.max(0, Number((size + clampedPnl).toFixed(4)));
-
-      sharedState.users[uid][wKey] = Number((curBal + walletReturn).toFixed(4));
-      sharedState.globalPositions.splice(idx, 1);
-
-      recordAutoCancelledOptionHistory(pos, calc, clampedPnl);
-
-      if (typeof saveSharedState === "function") saveSharedState();
-      if (uid !== GUEST_DEMO_UID) {
-        if (typeof syncUserWalletToSheets === "function") {
-          await syncUserWalletToSheets(uid, sharedState.users[uid]);
+        if (typeof recentlyClosedIds !== "undefined" && recentlyClosedIds && typeof recentlyClosedIds.set === "function") {
+          recentlyClosedIds.set(pos.id, Date.now());
         }
-        if (typeof deletePositionFromSheets === "function") {
-          await deletePositionFromSheets(pos.id);
+
+        const wKey = pos.walletMode === "demo" ? "demo" : "real";
+        if (!sharedState.users[uid]) {
+          sharedState.users[uid] = { real: 0, demo: 10000 };
+        }
+        const curBal = Number(sharedState.users[uid][wKey] || 0);
+        const calc = typeof computePositionPnL === "function"
+          ? computePositionPnL(pos)
+          : { pnlUsd: 0, roiPct: 0, currentPrice: Number(pos.entryPrice || 0) };
+
+        const size = Number(pos.size || 0);
+        const rawPnl = Number(calc.pnlUsd || 0);
+        const clampedPnl = Number(Math.max(-size, rawPnl).toFixed(4));
+        // ຄືນຍອດປະຈຸບັນ (ຕົ້ນທຶນ + ກຳໄລ/ຂາດທຶນສຸດທິ) ສູ່ກະເປົ່າ
+        const walletReturn = Math.max(0, Number((size + clampedPnl).toFixed(4)));
+
+        sharedState.users[uid][wKey] = Number((curBal + walletReturn).toFixed(4));
+        sharedState.globalPositions.splice(idx, 1);
+
+        appendAutoExpiredHistoryRecord(pos, calc, clampedPnl, walletReturn);
+
+        if (typeof saveSharedState === "function") saveSharedState();
+        if (uid !== GUEST_DEMO_UID) {
+          if (typeof syncUserWalletToSheets === "function") {
+            await syncUserWalletToSheets(uid, sharedState.users[uid]);
+          }
+          if (typeof deletePositionFromSheets === "function") {
+            await deletePositionFromSheets(pos.id);
+          }
+        }
+
+        const sign = clampedPnl >= 0 ? "+" : "";
+        const statusText = clampedPnl > 0 ? "ກຳໄລ" : clampedPnl < 0 ? "ຂາດທຶນ" : "ເທົ່າທຶນ";
+        if (typeof showToast === "function") {
+          showToast(
+            `⏹️ ອັອບຊັ່ນຄົບກຳນົດເວລາ (${pos.coin} ${pos.side}) • ຍົກເລີກອໍໂຕ • ຄືນຍອດ $${walletReturn.toFixed(2)} • ${statusText}: ${sign}$${clampedPnl.toFixed(2)}`
+          );
         }
       }
 
-      const sign = clampedPnl >= 0 ? "+" : "";
-      if (typeof showToast === "function") {
-        showToast(`⏹️ ຄົບເວລາ — ຍົກເລີກອໍເດີ Options (${pos.coin} ${pos.side}) • ຄິດ PnL ${sign}$${clampedPnl.toFixed(2)} • ຄືນເຂົ້າກະເປົ໋າ $${walletReturn.toFixed(2)}`);
+      if (typeof renderUserAll === "function") {
+        renderUserAll();
       }
-    }
-
-    if (typeof renderUserAll === "function") {
-      renderUserAll();
+    } finally {
+      isSettlingOptions = false;
     }
   }
 
@@ -4740,10 +4772,10 @@ renderUserAll();
     const userPositions = sharedState.globalPositions.filter((p) => p && p.uid === uid);
     rows.forEach((tr, idx) => {
       const pos = userPositions[idx];
-      if (!pos || pos.mode !== "options") return;
+      if (!pos || String(pos.mode || "").toLowerCase() !== "options") return;
       ensureOptionsMetadata(pos);
       const leftMs = Math.max(0, Number(pos.expiresAt || now) - now);
-      const badgeText = `⏱️ ນັບຖອຍຫຼັງ: ${formatRemainingTime(leftMs)}`;
+      const badgeText = `⏱️ ຄົບກຳນົດໃນ: ${formatRemainingTime(leftMs)}`;
       const extraCell = tr.children[10];
       if (extraCell) {
         let timerSpan = extraCell.querySelector(".opt-countdown-tag");
@@ -4765,7 +4797,7 @@ renderUserAll();
     window.renderGlobalPositions = function (...args) {
       if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
         sharedState.globalPositions.forEach((p) => {
-          if (p && p.mode === "options") ensureOptionsMetadata(p);
+          if (p && String(p.mode || "").toLowerCase() === "options") ensureOptionsMetadata(p);
         });
       }
       const res = origRenderPositions.apply(this, args);
