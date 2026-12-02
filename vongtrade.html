@@ -4535,7 +4535,6 @@ renderUserAll();
   renderMountainChart();
   setInterval(renderMountainChart, 2500);
 })();
-
 (function initOptionsExpiryCountdownAutoClose() {
   const TH_STORAGE_KEY = "vongtrade_trade_history_v1";
   const TH_CHANNEL_NAME = typeof REALTIME_CHANNEL_NAME !== "undefined"
@@ -4561,39 +4560,34 @@ renderUserAll();
   }
 
   function parseExpiryDurationMs(pos) {
-    if (pos && Number(pos.expiryMs) >= 60 * 1000) {
+    if (pos && Number(pos.expiryMs) >= 15000) {
       return Number(pos.expiryMs);
     }
     const extraStr = String((pos && pos.extra) || "");
-    const match = extraStr.match(/Expiry\s*[:\s-]*([0-9]+[smhd])/i);
-    const key = match ? match[1].toLowerCase() : "5m";
-    return EXPIRY_MS_MAP[key] || EXPIRY_MS_MAP["5m"];
-  }
-
-  function getAnchorStartTime(pos) {
-    const now = Date.now();
-    const savedStart = Number(pos && pos.openedAt) || 0;
-    const created = Number(pos && pos.createdAt) || 0;
-    if (savedStart > 0 && savedStart <= now + 5000) return savedStart;
-    if (created > 0 && created <= now + 5000) return created;
-    return now;
+    const match = extraStr.match(/Expiry\s*[:\s-]*([0-9]+)\s*([smhd])/i);
+    if (match) {
+      const val = Math.max(1, Number(match[1]));
+      const unit = match[2].toLowerCase();
+      if (unit === "s") return val * 1000;
+      if (unit === "m") return val * 60 * 1000;
+      if (unit === "h") return val * 60 * 60 * 1000;
+      if (unit === "d") return val * 24 * 60 * 60 * 1000;
+    }
+    return EXPIRY_MS_MAP["5m"];
   }
 
   function ensureOptionsMetadata(pos) {
     if (!pos || String(pos.mode || "").toLowerCase() !== "options") return pos;
     const dur = parseExpiryDurationMs(pos);
     pos.expiryMs = dur;
-    const startTs = getAnchorStartTime(pos);
-    if (!pos.openedAt || Number(pos.openedAt) > Date.now() + 5000) {
-      pos.openedAt = startTs;
-    }
+    const now = Date.now();
+    const startTs = Number(pos.openedAt || pos.createdAt || now);
+    pos.openedAt = startTs;
     if (!pos.createdAt) {
       pos.createdAt = startTs;
     }
-    const expectedExp = startTs + dur;
-    const existingExp = Number(pos.expiresAt || 0);
-    if (!existingExp || Math.abs(existingExp - expectedExp) > 2000) {
-      pos.expiresAt = expectedExp;
+    if (!pos.expiresAt || Number(pos.expiresAt) <= 0) {
+      pos.expiresAt = startTs + dur;
     }
     return pos;
   }
@@ -4610,6 +4604,36 @@ renderUserAll();
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
 
+  if (typeof window.executeGlobalModeOrder === "function" && !window.executeGlobalModeOrder.__optExpiryWrapped) {
+    const origExecOrder = window.executeGlobalModeOrder;
+    const wrappedExecOrder = async function (...args) {
+      const chosenKey = getSelectedExpiryKey();
+      const chosenDur = EXPIRY_MS_MAP[chosenKey] || EXPIRY_MS_MAP["5m"];
+      const beforeIds = new Set(
+        (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
+          ? sharedState.globalPositions.map((p) => p && p.id)
+          : []
+      );
+      const res = await origExecOrder.apply(this, args);
+      if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+        const nowTs = Date.now();
+        sharedState.globalPositions.forEach((p) => {
+          if (p && p.id && !beforeIds.has(p.id) && String(p.mode || "").toLowerCase() === "options") {
+            p.openedAt = nowTs;
+            p.createdAt = nowTs;
+            p.expiryMs = chosenDur;
+            p.extra = `Expiry ${chosenKey}`;
+            p.expiresAt = nowTs + chosenDur;
+          }
+        });
+        if (typeof saveSharedState === "function") saveSharedState();
+      }
+      return res;
+    };
+    wrappedExecOrder.__optExpiryWrapped = true;
+    window.executeGlobalModeOrder = wrappedExecOrder;
+  }
+
   function appendAutoExpiredHistoryRecord(pos, calc, clampedPnl, walletReturn) {
     try {
       const raw = JSON.parse(localStorage.getItem(TH_STORAGE_KEY) || "[]");
@@ -4622,14 +4646,13 @@ renderUserAll();
       const sign = clampedPnl >= 0 ? "+" : "";
       const pnlLabel = clampedPnl > 0 ? "ກຳໄລ" : clampedPnl < 0 ? "ຂາດທຶນ" : "ເທົ່າທຶນ";
 
-      // ອັບເດດແຖວ OPENED ທີ່ກົງກັນໃຫ້ເປັນສະຖານະໝົດເວລາ
       list.forEach((row) => {
         if (
           row &&
           (row.positionId === pos.id ||
             (row.uid === pos.uid &&
               row.coin === pos.coin &&
-              Math.abs(Number(row.createdAt || 0) - Number(pos.createdAt || 0)) < 5000)) &&
+              Math.abs(Number(row.createdAt || 0) - Number(pos.createdAt || 0)) < 8000)) &&
           (row.actionType === "opened" || row.actionType === "queued" || row.actionType === "filled")
         ) {
           row.actionType = "cancelled";
@@ -4664,6 +4687,12 @@ renderUserAll();
       const trimmed = list.slice(0, 500);
       localStorage.setItem(TH_STORAGE_KEY, JSON.stringify(trimmed));
 
+      // ແຈ້ງ storage event ພາຍໃນ tab ດຽວກັນເພື່ອໃຫ້ initTradeHistoryFeature ໂຫຼດທັນທີ
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: TH_STORAGE_KEY,
+        newValue: JSON.stringify(trimmed)
+      }));
+
       if (typeof BroadcastChannel !== "undefined") {
         const ch = new BroadcastChannel(TH_CHANNEL_NAME);
         ch.postMessage({ type: "TRADE_HISTORY_SYNC", items: trimmed, sentAt: Date.now() });
@@ -4695,9 +4724,7 @@ renderUserAll();
       if (p.uid !== uid || p.status === "pending_limit") return false;
       if (settledOptionIds.has(p.id)) return false;
       ensureOptionsMetadata(p);
-      const dur = parseExpiryDurationMs(p);
-      const startTs = getAnchorStartTime(p);
-      return (now - startTs) >= dur && now >= Number(p.expiresAt || 0);
+      return now >= Number(p.expiresAt || 0);
     });
 
     if (!expiredList.length) return;
@@ -4727,7 +4754,6 @@ renderUserAll();
         const size = Number(pos.size || 0);
         const rawPnl = Number(calc.pnlUsd || 0);
         const clampedPnl = Number(Math.max(-size, rawPnl).toFixed(4));
-        // ຄືນຍອດປະຈຸບັນ (ຕົ້ນທຶນ + ກຳໄລ/ຂາດທຶນສຸດທິ) ສູ່ກະເປົ່າ
         const walletReturn = Math.max(0, Number((size + clampedPnl).toFixed(4)));
 
         sharedState.users[uid][wKey] = Number((curBal + walletReturn).toFixed(4));
@@ -4736,7 +4762,7 @@ renderUserAll();
         appendAutoExpiredHistoryRecord(pos, calc, clampedPnl, walletReturn);
 
         if (typeof saveSharedState === "function") saveSharedState();
-        if (uid !== GUEST_DEMO_UID) {
+        if (typeof GUEST_DEMO_UID !== "undefined" && uid !== GUEST_DEMO_UID) {
           if (typeof syncUserWalletToSheets === "function") {
             await syncUserWalletToSheets(uid, sharedState.users[uid]);
           }
