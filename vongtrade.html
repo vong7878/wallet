@@ -5754,6 +5754,237 @@ function evaluateOptionCancelEligibility(pos, item) {
   syncActiveHoldingsSnapshot();
   setInterval(syncActiveHoldingsSnapshot, 1500);
 })();
+
+(function enhanceActiveHoldingsDisplay() {
+  const HOLDINGS_UI_KEY = "vongtrade_active_holdings_v1";
+  const CLOSED_IDS_KEY = "vongtrade_permanently_closed_pos_v1";
+  const CH_NAME = typeof REALTIME_CHANNEL_NAME !== "undefined"
+    ? REALTIME_CHANNEL_NAME
+    : "vongtrade_realtime_channel_v1";
+
+  function getClosedSet() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CLOSED_IDS_KEY) || "{}");
+      return new Set(Object.keys(raw || {}).map(String));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function currentUid() {
+    if (typeof getAuthenticatedUid === "function") return getAuthenticatedUid();
+    if (typeof currentGoogleUser !== "undefined" && currentGoogleUser && currentGoogleUser.uid) {
+      return "google_" + String(currentGoogleUser.uid).trim();
+    }
+    return typeof GUEST_DEMO_UID !== "undefined" ? GUEST_DEMO_UID : "demo_guest_user";
+  }
+
+  function fmtUsd(n) {
+    const num = Number(n) || 0;
+    return "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtPrice(p) {
+    if (typeof formatCoinPrice === "function") return formatCoinPrice(p);
+    const num = Number(p) || 0;
+    return num < 1 ? "$" + num.toFixed(5) : "$" + num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function ensureHoldingsPanel() {
+    if (document.getElementById("activeHoldingsPanel")) return document.getElementById("activeHoldingsPanel");
+    const posBody = document.getElementById("gmPositionsBody");
+    const tableWrap = posBody ? posBody.closest("div") : null;
+    if (!tableWrap || !tableWrap.parentElement) return null;
+
+    const panel = document.createElement("div");
+    panel.id = "activeHoldingsPanel";
+    panel.style.cssText = "margin-bottom:16px;background:rgba(9,14,24,0.82);border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:12px 14px;";
+    panel.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <div>
+          <strong style="font-size:0.96rem;color:#e2e8f0;">🪙 ຫຼຽນທີ່ກຳລັງຖືຄອງ (Active Coin Holdings)</strong>
+          <span class="hint" id="activeHoldingsWalletHint" style="margin-left:8px;"></span>
+        </div>
+        <span class="hint" id="activeHoldingsSummaryBadge">0 ຫຼຽນ • ມູນຄ່າ $0.00</span>
+      </div>
+      <div id="activeHoldingsCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;"></div>
+    `;
+
+    tableWrap.parentElement.insertBefore(panel, tableWrap);
+    return panel;
+  }
+
+  function collectActiveHoldings() {
+    const uid = currentUid();
+    const closedSet = getClosedSet();
+    const now = Date.now();
+    const allPos = (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
+      ? sharedState.globalPositions
+      : [];
+
+    const activePos = allPos.filter((p) => {
+      if (!p || !p.id) return false;
+      if (uid && String(p.uid) !== String(uid)) return false;
+      if (closedSet.has(String(p.id))) return false;
+      if (["closed", "cancelled", "expired"].includes(String(p.status || "").toLowerCase())) return false;
+      if (String(p.mode || "").toLowerCase() === "options" && Number(p.expiresAt || 0) > 0 && now >= Number(p.expiresAt)) {
+        return false;
+      }
+      return true;
+    });
+
+    const groupedMap = new Map();
+    activePos.forEach((p) => {
+      const sym = String(p.coin || "BTC").toUpperCase();
+      const wallet = String(p.walletMode || "real").toUpperCase();
+      const key = `${wallet}_${sym}`;
+      const size = Number(p.size || 0);
+      const entry = Number(p.entryPrice || 0) || 1;
+      const calc = (typeof computePositionPnL === "function")
+        ? computePositionPnL(p)
+        : { currentPrice: entry, pnlUsd: 0, roiPct: 0 };
+
+      const curPrice = Number(calc.currentPrice || entry) || entry;
+      const pnlUsd = p.status === "pending_limit" ? 0 : Number(calc.pnlUsd || 0);
+      const estQty = size / entry;
+
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          key,
+          coin: sym,
+          walletMode: wallet,
+          positionsCount: 0,
+          totalSizeUsd: 0,
+          estQty: 0,
+          currentPrice: curPrice,
+          totalPnlUsd: 0,
+          modes: []
+        });
+      }
+
+      const g = groupedMap.get(key);
+      g.positionsCount += 1;
+      g.totalSizeUsd = Number((g.totalSizeUsd + size).toFixed(4));
+      g.estQty = Number((g.estQty + estQty).toFixed(8));
+      g.currentPrice = curPrice;
+      g.totalPnlUsd = Number((g.totalPnlUsd + pnlUsd).toFixed(4));
+      const modeTag = `${String(p.mode || "SPOT").toUpperCase()} ${String(p.side || "")}`.trim();
+      if (!g.modes.includes(modeTag)) g.modes.push(modeTag);
+    });
+
+    const holdingsByCoin = Array.from(groupedMap.values());
+    const snapshot = {
+      uid: uid || "",
+      updatedAt: now,
+      positions: activePos,
+      holdingsByCoin
+    };
+
+    try {
+      localStorage.setItem(HOLDINGS_UI_KEY, JSON.stringify(snapshot));
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel(CH_NAME);
+        ch.postMessage({ type: "HOLDINGS_SYNC", snapshot, sentAt: now });
+        ch.close();
+      }
+    } catch (_) {}
+
+    return snapshot;
+  }
+
+  window.focusCoinChartFromHolding = function (sym) {
+    const cleanSym = String(sym || "").toUpperCase();
+    if (!cleanSym) return;
+    if (typeof selectedGlobalCoin !== "undefined") {
+      window.selectedGlobalCoin = cleanSym;
+    }
+    const sel = document.getElementById("gmCoinSelect");
+    if (sel) {
+      sel.value = cleanSym;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (typeof renderCandlestickChart === "function") renderCandlestickChart();
+    if (typeof renderOrderBook === "function") renderOrderBook();
+    if (typeof updateFeeAndBudgetPreview === "function") updateFeeAndBudgetPreview();
+    document.getElementById("gmChartCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  function renderHoldingsPanel() {
+    ensureHoldingsPanel();
+    const cardsEl = document.getElementById("activeHoldingsCards");
+    const badgeEl = document.getElementById("activeHoldingsSummaryBadge");
+    const walletHintEl = document.getElementById("activeHoldingsWalletHint");
+    if (!cardsEl) return;
+
+    const snap = collectActiveHoldings();
+    const list = snap.holdingsByCoin || [];
+    const activeWallet = String((typeof sharedState !== "undefined" && sharedState.walletMode) || "real").toUpperCase();
+
+    if (walletHintEl) {
+      walletHintEl.textContent = `• ກະເປົາທີ່ເລືອກ: ${activeWallet}`;
+    }
+
+    if (!list.length) {
+      if (badgeEl) badgeEl.textContent = "0 ຫຼຽນ • ມູນຄ່າ $0.00";
+      cardsEl.innerHTML = `<div class="hint" style="padding:8px 2px;">ຍັງບໍ່ມີຫຼຽນທີ່ກຳລັງຖືຄອງ — ເມື່ອເປີດອໍເດີເທຣດ ຫຼຽນຈະມາສະແດງ ແລະ ເກັບໄວ້ບ່ອນນີ້ອັດຕະໂນມັດ</div>`;
+      return;
+    }
+
+    const totalInvested = list.reduce((s, x) => s + Number(x.totalSizeUsd || 0), 0);
+    const totalPnl = list.reduce((s, x) => s + Number(x.totalPnlUsd || 0), 0);
+    const totalVal = Math.max(0, totalInvested + totalPnl);
+    const pnlSign = totalPnl >= 0 ? "+" : "";
+
+    if (badgeEl) {
+      badgeEl.innerHTML = `${list.length} ຫຼຽນ • ມູນຄ່າ <strong>${fmtUsd(totalVal)}</strong> (<span class="${totalPnl >= 0 ? "pnl-pos" : "pnl-neg"}">${pnlSign}${fmtUsd(totalPnl)}</span>)`;
+    }
+
+    cardsEl.innerHTML = list.map((item) => {
+      const valNow = Math.max(0, Number(item.totalSizeUsd || 0) + Number(item.totalPnlUsd || 0));
+      const roi = item.totalSizeUsd > 0 ? (item.totalPnlUsd / item.totalSizeUsd) * 100 : 0;
+      const isPos = item.totalPnlUsd >= 0;
+      const sign = isPos ? "+" : "";
+      const qtyStr = item.estQty >= 100 ? item.estQty.toFixed(2) : item.estQty >= 1 ? item.estQty.toFixed(4) : item.estQty.toFixed(6);
+
+      return `
+        <div style="background:rgba(18,26,43,0.92);border:1px solid rgba(148,163,184,0.2);border-radius:10px;padding:10px 12px;display:grid;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <strong style="font-size:0.98rem;color:#f8fafc;">${item.coin}</strong>
+              <span class="status-pill st-approved" style="margin-left:5px;font-size:0.68rem;">${item.walletMode}</span>
+            </div>
+            <button type="button" class="btn-copy" onclick="focusCoinChartFromHolding('${item.coin}')">ກາຟ</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+            <span class="hint">ຕົ້ນທຶນ / ມູນຄ່າ:</span>
+            <strong>${fmtUsd(item.totalSizeUsd)} → ${fmtUsd(valNow)}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+            <span class="hint">ປະລິມານ / ລາຄາ:</span>
+            <span>${qtyStr} ${item.coin} @ ${fmtPrice(item.currentPrice)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;border-top:1px dashed rgba(148,163,184,0.16);padding-top:5px;">
+            <span class="hint">${item.positionsCount} ອໍເດີ (${item.modes.join(", ")})</span>
+            <span class="${isPos ? "pnl-pos" : "pnl-neg"}">${sign}${fmtUsd(item.totalPnlUsd)} (${sign}${roi.toFixed(2)}%)</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const origRenderPos = window.renderGlobalPositions;
+  if (typeof origRenderPos === "function" && !window.renderGlobalPositions.__holdingsPanelHooked) {
+    window.renderGlobalPositions = function (...args) {
+      const res = origRenderPos.apply(this, args);
+      renderHoldingsPanel();
+      return res;
+    };
+    window.renderGlobalPositions.__holdingsPanelHooked = true;
+  }
+
+  renderHoldingsPanel();
+  setInterval(renderHoldingsPanel, 1500);
+})();
 </script>
 </body>
 </html>
