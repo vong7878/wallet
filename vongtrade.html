@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -1070,6 +1071,72 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
             </tr>
           </thead>
           <tbody id="userRequestsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="tradeHistoryCard" style="grid-column: 1 / -1;">
+      <h2 class="card-title">
+        <span>ປະຫວັດການເທຣດ (Trade History)</span>
+        <div class="actions" style="align-items:center;">
+          <span class="hint" id="thCountBadge">0 ລາຍການ</span>
+          <button id="thExportCsvBtn" class="btn-ok" type="button">⬇ ສົ່ງອອກ CSV</button>
+          <button id="thClearBtn" class="btn-ghost" type="button">ລ້າງປະຫວັດ</button>
+        </div>
+      </h2>
+
+      <div class="pnl-summary-grid">
+        <div class="pnl-card">
+          <div class="stat-label">ຈຳນວນການເທຣດທັງໝົດ</div>
+          <div class="stat-val" id="thTotalTradesVal" style="font-size:1.08rem;">0</div>
+        </div>
+        <div class="pnl-card">
+          <div class="stat-label">ຄ່າທຳນຽມທັງໝົດ (Total Fees)</div>
+          <div class="stat-val" id="thTotalFeesVal" style="font-size:1.08rem;color:#fcd34d;">$0.0000</div>
+        </div>
+        <div class="pnl-card">
+          <div class="stat-label">ກຳໄລ / ຂາດທຶນສຸດທິ (Realized PnL)</div>
+          <div class="stat-val" id="thRealizedPnlVal" style="font-size:1.08rem;">+$0.00</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <input id="thSearchInput" type="search" placeholder="ຄົ້ນຫາຫຼຽນ, ໂໝດ, ຝັ່ງ (BTC, SPOT, LONG, CLOSED...)" style="max-width:320px;flex:1;" />
+        <div class="actions">
+          <select id="thWalletFilter" aria-label="Filter Wallet">
+            <option value="all">ທຸກກະເປົາ (REAL &amp; DEMO)</option>
+            <option value="real">REAL Wallet</option>
+            <option value="demo">DEMO Wallet</option>
+          </select>
+          <select id="thStatusFilter" aria-label="Filter Trade History">
+            <option value="all">ທຸກສະຖານະ (All)</option>
+            <option value="opened">ເປີດ / ຕັ້ງອໍເດີ (OPENED)</option>
+            <option value="queued">ລໍຖ້າ Limit (QUEUED)</option>
+            <option value="filled">ຈັບຄູ່ Limit (FILLED)</option>
+            <option value="closed">ປິດອໍເດີ / ໝົດເວລາ (CLOSED)</option>
+            <option value="cancelled">ຍົກເລີກ (CANCELLED)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ເວລາ</th>
+              <th>ກະເປົາ</th>
+              <th>ສະຖານະ</th>
+              <th>ໂໝດ</th>
+              <th>ປະເພດ</th>
+              <th>ຫຼຽນ</th>
+              <th>ຝັ່ງ</th>
+              <th>ຂະໜາດ</th>
+              <th>ລາຄາ</th>
+              <th>ຄ່າທຳນຽມ</th>
+              <th>ກຳໄລ/ຂາດທຶນ (PnL)</th>
+              <th>ລາຍລະອຽດ</th>
+            </tr>
+          </thead>
+          <tbody id="tradeHistoryBody"></tbody>
         </table>
       </div>
     </div>
@@ -4602,6 +4669,438 @@ renderUserAll();
     settleExpiredOptionsOrders();
     updateOptionsCountdownBadges();
   }, 1000);
+})();
+
+
+(function initTradeHistoryFeature() {
+  const TH_STORAGE_KEY = "vongtrade_trade_history_v1";
+  const TH_CHANNEL_NAME = typeof REALTIME_CHANNEL_NAME !== "undefined"
+    ? REALTIME_CHANNEL_NAME
+    : "vongtrade_realtime_channel_v1";
+
+  let tradeHistoryList = [];
+  let thChannel = null;
+
+  function loadTradeHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(TH_STORAGE_KEY) || "[]");
+      tradeHistoryList = Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      tradeHistoryList = [];
+    }
+  }
+
+  function saveTradeHistory(broadcast = true) {
+    try {
+      localStorage.setItem(TH_STORAGE_KEY, JSON.stringify(tradeHistoryList.slice(0, 500)));
+    } catch (_) {}
+    if (broadcast && thChannel) {
+      try {
+        thChannel.postMessage({
+          type: "TRADE_HISTORY_SYNC",
+          items: tradeHistoryList.slice(0, 500),
+          sentAt: Date.now()
+        });
+      } catch (_) {}
+    }
+  }
+
+  function currentUidSafe() {
+    if (typeof getAuthenticatedUid === "function") return getAuthenticatedUid();
+    if (typeof currentGoogleUser !== "undefined" && currentGoogleUser && currentGoogleUser.uid) {
+      return "google_" + String(currentGoogleUser.uid).trim();
+    }
+    return typeof GUEST_DEMO_UID !== "undefined" ? GUEST_DEMO_UID : "demo_guest_user";
+  }
+
+  function fmtPriceSafe(val) {
+    if (typeof formatCoinPrice === "function") return formatCoinPrice(val);
+    const n = Number(val) || 0;
+    return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  }
+
+  function fmtTimeSafe(ts) {
+    if (typeof formatTime === "function") return formatTime(ts);
+    try {
+      return new Date(Number(ts) || Date.now()).toLocaleString();
+    } catch (_) {
+      return String(ts || "");
+    }
+  }
+
+  function getFilteredTradeHistory() {
+    const uid = currentUidSafe();
+    const userItems = tradeHistoryList.filter((x) => x && x.uid === uid);
+    const query = String(document.getElementById("thSearchInput")?.value || "").trim().toLowerCase();
+    const statusFilter = String(document.getElementById("thStatusFilter")?.value || "all");
+    const walletFilter = String(document.getElementById("thWalletFilter")?.value || "all");
+
+    const filtered = userItems.filter((x) => {
+      if (walletFilter !== "all" && String(x.walletMode || "real").toLowerCase() !== walletFilter) return false;
+      if (statusFilter !== "all" && x.actionType !== statusFilter) return false;
+      if (!query) return true;
+      const hay = `${x.coin} ${x.mode} ${x.orderType} ${x.side} ${x.statusLabel} ${x.walletMode} ${x.extra}`.toLowerCase();
+      return hay.includes(query);
+    });
+
+    return { uid, userItems, filtered };
+  }
+
+  function exportTradeHistoryCsv() {
+    const { uid, filtered } = getFilteredTradeHistory();
+    if (!filtered.length) {
+      if (typeof showToast === "function") {
+        showToast("ບໍ່ມີຂໍ້ມູນປະຫວັດການເທຣດສຳລັບສົ່ງອອກ CSV");
+      }
+      return;
+    }
+
+    const escCsv = (val) => {
+      const s = val === null || val === undefined ? "" : String(val);
+      if (/[",\n\r]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    };
+
+    const headers = [
+      "ID",
+      "User_ID",
+      "Time_ISO",
+      "Time_Local",
+      "Wallet",
+      "Status",
+      "Mode",
+      "Order_Type",
+      "Coin",
+      "Side",
+      "Size_USD",
+      "Price_USD",
+      "Fee_USD",
+      "Realized_PnL_USD",
+      "ROI_Percent",
+      "Details"
+    ];
+
+    const rows = filtered.map((x) => [
+      x.id,
+      x.uid,
+      new Date(Number(x.createdAt || Date.now())).toISOString(),
+      fmtTimeSafe(x.createdAt),
+      String(x.walletMode || "real").toUpperCase(),
+      x.statusLabel,
+      x.mode,
+      x.orderType,
+      x.coin,
+      x.side,
+      Number(x.size || 0).toFixed(2),
+      Number(x.price || 0),
+      Number(x.fee || 0).toFixed(4),
+      typeof x.pnlUsd === "number" && !Number.isNaN(x.pnlUsd) ? x.pnlUsd.toFixed(4) : "",
+      typeof x.roiPct === "number" && !Number.isNaN(x.roiPct) ? x.roiPct.toFixed(2) : "",
+      x.extra || ""
+    ]);
+
+    const csvLines = [headers.map(escCsv).join(",")]
+      .concat(rows.map((r) => r.map(escCsv).join(",")));
+    const csvContent = "\uFEFF" + csvLines.join("\r\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const safeUid = String(uid || "user").replace(/[^a-zA-Z0-9_-]/g, "_");
+    a.href = url;
+    a.download = `vongtrade-history-${safeUid}-${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    if (typeof showToast === "function") {
+      showToast(`⬇ ສົ່ງອອກໄຟລ໌ CSV ສຳເລັດ (${filtered.length} ລາຍການ)`);
+    }
+  }
+
+  function appendTradeHistory(entry) {
+    if (!entry || !entry.uid) return;
+    const item = {
+      id: entry.id || ("th_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+      uid: String(entry.uid),
+      walletMode: String(entry.walletMode || "real").toLowerCase(),
+      actionType: entry.actionType || "closed",
+      statusLabel: entry.statusLabel || "CLOSED",
+      mode: String(entry.mode || "spot").toUpperCase(),
+      orderType: String(entry.orderType || "market").toUpperCase(),
+      coin: String(entry.coin || "BTC").toUpperCase(),
+      side: String(entry.side || "BUY").toUpperCase(),
+      size: Number(entry.size || 0),
+      price: Number(entry.price || 0),
+      fee: Number(entry.fee || 0),
+      pnlUsd: entry.pnlUsd === null || entry.pnlUsd === undefined ? null : Number(entry.pnlUsd),
+      roiPct: entry.roiPct === null || entry.roiPct === undefined ? null : Number(entry.roiPct),
+      extra: String(entry.extra || ""),
+      createdAt: Number(entry.createdAt || Date.now())
+    };
+
+    tradeHistoryList.unshift(item);
+    if (tradeHistoryList.length > 500) {
+      tradeHistoryList = tradeHistoryList.slice(0, 500);
+    }
+    saveTradeHistory(true);
+    renderTradeHistory();
+
+    if (
+      typeof sheetsPost === "function" &&
+      typeof GUEST_DEMO_UID !== "undefined" &&
+      item.uid !== GUEST_DEMO_UID &&
+      String(item.uid).startsWith("google_")
+    ) {
+      sheetsPost({ action: "addTradeHistory", trade: item }).catch(() => {});
+    }
+  }
+
+  function renderTradeHistory() {
+    const tbody = document.getElementById("tradeHistoryBody");
+    const countBadge = document.getElementById("thCountBadge");
+    const totalTradesEl = document.getElementById("thTotalTradesVal");
+    const totalFeesEl = document.getElementById("thTotalFeesVal");
+    const realizedPnlEl = document.getElementById("thRealizedPnlVal");
+
+    if (!tbody) return;
+
+    const { userItems, filtered } = getFilteredTradeHistory();
+
+    let sumFees = 0;
+    let sumRealizedPnl = 0;
+    filtered.forEach((x) => {
+      sumFees += Number(x.fee || 0);
+      if (typeof x.pnlUsd === "number" && !Number.isNaN(x.pnlUsd)) {
+        sumRealizedPnl += x.pnlUsd;
+      }
+    });
+
+    if (countBadge) countBadge.textContent = `${filtered.length} / ${userItems.length} ລາຍການ`;
+    if (totalTradesEl) totalTradesEl.textContent = String(filtered.length);
+    if (totalFeesEl) totalFeesEl.textContent = `$${sumFees.toFixed(4)}`;
+
+    if (realizedPnlEl) {
+      const sign = sumRealizedPnl >= 0 ? "+" : "";
+      realizedPnlEl.textContent = `${sign}$${sumRealizedPnl.toFixed(2)}`;
+      realizedPnlEl.className = "stat-val " + (sumRealizedPnl >= 0 ? "pnl-pos" : "pnl-neg");
+    }
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="12" class="hint">ຍັງບໍ່ມີປະຫວັດການເທຣດ</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((x) => {
+      let pillClass = "st-approved";
+      if (x.actionType === "queued") pillClass = "st-pending";
+      else if (x.actionType === "cancelled") pillClass = "st-rejected";
+
+      const wLabel = String(x.walletMode || "real").toUpperCase();
+      let pnlHtml = `<span class="hint">—</span>`;
+      if (typeof x.pnlUsd === "number" && !Number.isNaN(x.pnlUsd)) {
+        const pos = x.pnlUsd >= 0;
+        const s = pos ? "+" : "";
+        const roiTxt = typeof x.roiPct === "number" && !Number.isNaN(x.roiPct)
+          ? ` (${s}${x.roiPct.toFixed(2)}%)`
+          : "";
+        pnlHtml = `<span class="${pos ? "pnl-pos" : "pnl-neg"}">${s}$${x.pnlUsd.toFixed(2)}${roiTxt}</span>`;
+      }
+
+      return `
+        <tr>
+          <td>${fmtTimeSafe(x.createdAt)}</td>
+          <td><span class="status-pill ${wLabel === "REAL" ? "st-approved" : "st-pending"}">${wLabel}</span></td>
+          <td><span class="status-pill ${pillClass}">${x.statusLabel}</span></td>
+          <td><strong>${x.mode}</strong></td>
+          <td>${x.orderType}</td>
+          <td><strong>${x.coin}</strong></td>
+          <td>${x.side}</td>
+          <td>$${Number(x.size || 0).toFixed(2)}</td>
+          <td>${fmtPriceSafe(x.price)}</td>
+          <td style="color:#fcd34d;">$${Number(x.fee || 0).toFixed(4)}</td>
+          <td>${pnlHtml}</td>
+          <td class="hint">${x.extra || ""}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function hookTradingFunctions() {
+    if (typeof window.executeGlobalModeOrder === "function" && !window.executeGlobalModeOrder.__thWrapped) {
+      const origExec = window.executeGlobalModeOrder;
+      const wrappedExec = async function (...args) {
+        const beforeIds = new Set(
+          (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
+            ? sharedState.globalPositions.map((p) => p && p.id)
+            : []
+        );
+        const res = await origExec.apply(this, args);
+        if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+          const added = sharedState.globalPositions.filter((p) => p && p.id && !beforeIds.has(p.id));
+          added.forEach((p) => {
+            const isQueued = p.status === "pending_limit";
+            appendTradeHistory({
+              uid: p.uid,
+              walletMode: p.walletMode,
+              actionType: isQueued ? "queued" : "opened",
+              statusLabel: isQueued ? "LIMIT QUEUED" : "OPENED",
+              mode: p.mode,
+              orderType: p.orderType,
+              coin: p.coin,
+              side: p.side,
+              size: p.size,
+              price: p.entryPrice,
+              fee: p.fee,
+              pnlUsd: null,
+              roiPct: null,
+              extra: p.extra || "",
+              createdAt: p.createdAt || Date.now()
+            });
+          });
+        }
+        return res;
+      };
+      wrappedExec.__thWrapped = true;
+      window.executeGlobalModeOrder = wrappedExec;
+    }
+
+    if (typeof window.closeGlobalPosition === "function" && !window.closeGlobalPosition.__thWrapped) {
+      const origClose = window.closeGlobalPosition;
+      const wrappedClose = async function (posId, ...rest) {
+        let snap = null;
+        let calc = { currentPrice: 0, pnlUsd: 0, roiPct: 0 };
+        if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+          snap = sharedState.globalPositions.find((p) => p && p.id === posId) || null;
+          if (snap && snap.status !== "pending_limit" && typeof computePositionPnL === "function") {
+            calc = computePositionPnL(snap);
+          }
+        }
+        const res = await origClose.call(this, posId, ...rest);
+        if (snap) {
+          const wasPending = snap.status === "pending_limit";
+          appendTradeHistory({
+            uid: snap.uid,
+            walletMode: snap.walletMode,
+            actionType: wasPending ? "cancelled" : "closed",
+            statusLabel: wasPending ? "CANCELLED" : "CLOSED",
+            mode: snap.mode,
+            orderType: snap.orderType,
+            coin: snap.coin,
+            side: snap.side,
+            size: snap.size,
+            price: wasPending ? (snap.limitPrice || snap.entryPrice) : (calc.currentPrice || snap.entryPrice),
+            fee: wasPending ? 0 : snap.fee,
+            pnlUsd: wasPending ? 0 : calc.pnlUsd,
+            roiPct: wasPending ? 0 : calc.roiPct,
+            extra: wasPending
+              ? "ຍົກເລີກອໍເດີ Limit ແລະ ຄືນເງິນແລ້ວ"
+              : `Entry: ${fmtPriceSafe(snap.entryPrice)} → Close: ${fmtPriceSafe(calc.currentPrice)}`,
+            createdAt: Date.now()
+          });
+        }
+        return res;
+      };
+      wrappedClose.__thWrapped = true;
+      window.closeGlobalPosition = wrappedClose;
+    }
+
+    if (typeof window.checkAndFillPendingLimitOrders === "function" && !window.checkAndFillPendingLimitOrders.__thWrapped) {
+      const origCheckLimit = window.checkAndFillPendingLimitOrders;
+      const wrappedCheckLimit = function (...args) {
+        const pendingBefore = new Set(
+          (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions))
+            ? sharedState.globalPositions.filter((p) => p && p.status === "pending_limit").map((p) => p.id)
+            : []
+        );
+        const res = origCheckLimit.apply(this, args);
+        if (typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+          sharedState.globalPositions.forEach((p) => {
+            if (p && pendingBefore.has(p.id) && p.status === "open") {
+              appendTradeHistory({
+                uid: p.uid,
+                walletMode: p.walletMode,
+                actionType: "filled",
+                statusLabel: "LIMIT FILLED",
+                mode: p.mode,
+                orderType: p.orderType,
+                coin: p.coin,
+                side: p.side,
+                size: p.size,
+                price: p.entryPrice,
+                fee: 0,
+                pnlUsd: null,
+                roiPct: null,
+                extra: `ຈັບຄູ່ລາຄາ Limit ທີ່ ${fmtPriceSafe(p.entryPrice)}`,
+                createdAt: Date.now()
+              });
+            }
+          });
+        }
+        return res;
+      };
+      wrappedCheckLimit.__thWrapped = true;
+      window.checkAndFillPendingLimitOrders = wrappedCheckLimit;
+    }
+
+    if (typeof window.renderUserAll === "function" && !window.renderUserAll.__thWrapped) {
+      const origRenderAll = window.renderUserAll;
+      const wrappedRenderAll = function (...args) {
+        const res = origRenderAll.apply(this, args);
+        renderTradeHistory();
+        return res;
+      };
+      wrappedRenderAll.__thWrapped = true;
+      window.renderUserAll = wrappedRenderAll;
+    }
+  }
+
+  if (typeof BroadcastChannel !== "undefined") {
+    thChannel = new BroadcastChannel(TH_CHANNEL_NAME);
+    thChannel.addEventListener("message", (ev) => {
+      const msg = ev.data;
+      if (msg && msg.type === "TRADE_HISTORY_SYNC" && Array.isArray(msg.items)) {
+        tradeHistoryList = msg.items;
+        saveTradeHistory(false);
+        renderTradeHistory();
+      }
+    });
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === TH_STORAGE_KEY && e.newValue) {
+      loadTradeHistory();
+      renderTradeHistory();
+    }
+  });
+
+  document.getElementById("thSearchInput")?.addEventListener("input", renderTradeHistory);
+  document.getElementById("thWalletFilter")?.addEventListener("change", renderTradeHistory);
+  document.getElementById("thStatusFilter")?.addEventListener("change", renderTradeHistory);
+  document.getElementById("thExportCsvBtn")?.addEventListener("click", exportTradeHistoryCsv);
+  document.getElementById("thClearBtn")?.addEventListener("click", () => {
+    const uid = currentUidSafe();
+    tradeHistoryList = tradeHistoryList.filter((x) => x && x.uid !== uid);
+    saveTradeHistory(true);
+    renderTradeHistory();
+    if (
+      typeof sheetsPost === "function" &&
+      typeof GUEST_DEMO_UID !== "undefined" &&
+      uid !== GUEST_DEMO_UID &&
+      String(uid).startsWith("google_")
+    ) {
+      sheetsPost({ action: "clearTradeHistory", uid }).catch(() => {});
+    }
+  });
+
+  loadTradeHistory();
+  hookTradingFunctions();
+  renderTradeHistory();
+  setInterval(hookTradingFunctions, 2000);
 })();
 
 </script>
