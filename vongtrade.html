@@ -5665,6 +5665,95 @@ function evaluateOptionCancelEligibility(pos, item) {
   renderTradeHistory();
   setInterval(renderTradeHistory, 1500);
 })();
+  (function activeHoldingsTracker() {
+  const HOLDINGS_KEY = "vongtrade_active_holdings_v1";
+  const CLOSED_IDS_KEY = "vongtrade_permanently_closed_pos_v1";
+
+  function getClosedSet() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CLOSED_IDS_KEY) || "{}");
+      return new Set(Object.keys(raw || {}).map(String));
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function getActiveHoldings(uid) {
+    if (typeof sharedState === "undefined" || !Array.isArray(sharedState.globalPositions)) {
+      return [];
+    }
+    const closedSet = getClosedSet();
+    const now = Date.now();
+
+    return sharedState.globalPositions.filter((p) => {
+      if (!p || !p.id) return false;
+      if (uid && String(p.uid) !== String(uid)) return false;
+      if (closedSet.has(String(p.id))) return false;
+      if (p.status === "closed" || p.status === "cancelled" || p.status === "expired") return false;
+      if (String(p.mode || "").toLowerCase() === "options" && Number(p.expiresAt || 0) > 0 && now >= Number(p.expiresAt)) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function syncActiveHoldingsSnapshot() {
+    try {
+      const uid = typeof getAuthenticatedUid === "function" ? getAuthenticatedUid() : "";
+      const activeList = getActiveHoldings(uid);
+
+      // ອັບເດດ sharedState.globalPositions ໃຫ້ເຫຼືອສະເພາະອໍເດີທີ່ຍັງຖືຄອງຢູ່ແທ້ໆ
+      if (uid && typeof sharedState !== "undefined" && Array.isArray(sharedState.globalPositions)) {
+        const activeIds = new Set(activeList.map((x) => String(x.id)));
+        sharedState.globalPositions = sharedState.globalPositions.filter((p) => {
+          if (!p || !p.id) return false;
+          if (String(p.uid) !== String(uid)) return true;
+          return activeIds.has(String(p.id));
+        });
+      }
+
+      // ຈັດກຸ່ມຕາມຫຼຽນ (Coin) ເພື່ອໃຫ້ເບິ່ງຍອດຖືຄອງແຕ່ລະຫຼຽນໄດ້ງ່າຍ
+      const byCoin = {};
+      activeList.forEach((p) => {
+        const coin = String(p.coin || "UNKNOWN").toUpperCase();
+        if (!byCoin[coin]) {
+          byCoin[coin] = {
+            coin,
+            positionsCount: 0,
+            totalSizeUsd: 0,
+            modes: []
+          };
+        }
+        byCoin[coin].positionsCount += 1;
+        byCoin[coin].totalSizeUsd = Number((byCoin[coin].totalSizeUsd + Number(p.size || 0)).toFixed(4));
+        const modeLabel = String(p.mode || "SPOT").toUpperCase();
+        if (!byCoin[coin].modes.includes(modeLabel)) {
+          byCoin[coin].modes.push(modeLabel);
+        }
+      });
+
+      localStorage.setItem(HOLDINGS_KEY, JSON.stringify({
+        uid: uid || "",
+        updatedAt: Date.now(),
+        positions: activeList,
+        byCoin
+      }));
+    } catch (_) {}
+  }
+
+  // ຫຸ້ມ renderGlobalPositions ເພື່ອໃຫ້ສະແດງສະເພາະ "ຫຼຽນທີ່ກຳລັງຖືຄອງ" ທຸກຄັ້ງທີ່ render ຫຼື reload
+  if (typeof window.renderGlobalPositions === "function" && !window.renderGlobalPositions.__holdingsOnlyHooked) {
+    const origRender = window.renderGlobalPositions;
+    window.renderGlobalPositions = function (...args) {
+      syncActiveHoldingsSnapshot();
+      return origRender.apply(this, args);
+    };
+    window.renderGlobalPositions.__holdingsOnlyHooked = true;
+  }
+
+  syncActiveHoldingsSnapshot();
+  setInterval(syncActiveHoldingsSnapshot, 1500);
+})();
 </script>
 </body>
 </html>
